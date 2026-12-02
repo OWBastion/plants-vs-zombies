@@ -79,8 +79,8 @@ globalvar Player_Respawn_Wave_Interval 48
 # 技能强化占用科技槽位与选择节奏, 但只对第 10 列英雄池里的英雄入池。
 #!define UPGRADE_KIND_SKILL 3
 #!define MAX_TECH_COUNT 4
-# 近战武器英雄: 普攻本身即近战, 近战专属科技把 PRIMARY_FIRE 命中按近战计入。
-#!define FESKA_MELEE_WEAPON_HEROES [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON]
+# 浴血奋战只对近战/贴身英雄发牌: 远程英雄不进候选池。
+#!define FESKA_BLOODBATH_HERO_POOL [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.GENJI, Hero.REAPER, Hero.VENTURE, Hero.DOOMFIST, Hero.JUNKER_QUEEN, Hero.HAZARD, Hero.MAUGA]
 
 # 属性强化的累加槽位, 下标即 Bonus_By_Stat[Stat_Bonus.*]。
 # 5 与 7 的强化已移除, 槽位保留以免数组布局变动。
@@ -145,9 +145,7 @@ enum Tech_Id:
     METHODICAL = 53
     ULTIMATE_BOT = 54
     JUDGMENT = 55
-    # 近战专属批: 只能追加在末尾。
-    MELEE_COMBO = 56
-    CLOSE_GUARD = 57
+    # 索引 56 与 57 已移除（近战连击、近身格挡），保留空位。
     BLOODBATH = 58
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
@@ -194,8 +192,8 @@ enum Stat_Upgrade_Id:
 #!define feskaBerserkPercent(p) (2100 + 21 * p.Bonus_By_Stat[Stat_Bonus.HEALTH] + 2000 * (p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR]) / p.Base_Max_Health)
 #!define feskaBerserkMaxHealth(p) (21 * feskaMaxHealth(p))
 #!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + p.Missing_Health_Percent)
-# 减伤按加算: 属性强化、一夫当关、坚韧、近身格挡、不屈意志相加后统一封顶 90%, 最低仍受 10% 伤害。
-#!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + (20 if p.Is_Close_Guard else 0) + p.Missing_Health_Percent, 90))
+# 减伤按加算: 属性强化、一夫当关、坚韧、不屈意志相加后统一封顶 90%, 最低仍受 10% 伤害。
+#!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
 # 缺失生命百分比: 分母用可计入最大生命值, 生命池吸收掉的部分不算失血(护盾挡下的伤害不该给增伤)。
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
@@ -280,10 +278,9 @@ playervar Missing_Health_Percent
 # 坚韧: 受击后的 4 秒减伤窗口。
 playervar Is_Resolute
 playervar Resolute_Until
-# 近战连击: 当前层数与窗口到期时间(绝对时间)。
+# 已移除的近战连击/近身格挡占用槽位, 保留声明以免后续玩家变量顺移。
 playervar Melee_Combo_Stacks
 playervar Melee_Combo_Expires_At
-# 近身格挡: 3 米内是否有存活僵尸, 由低频扫描维护。
 playervar Is_Close_Guard
 # 浴血奋战: 下次可回复的绝对时间。
 playervar Bloodbath_Next_At

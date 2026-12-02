@@ -59,6 +59,9 @@ def feskaBuildPool():
         Target_Player.Candidate_Upgrade_Ids = Tech_Catalog_Indexes.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
         # 技能强化只对英雄池内的当前英雄入池; 其他行的英雄池是空数组, 不会被选中。
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
+        # 浴血奋战只对近战英雄发牌; 换英雄后已持有的科技仍保留。
+        if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
         # 银质子弹与一板一眼依赖弹夹: 当前英雄没有弹夹就直接不进池, 不会抽到空卡。
         if Target_Player.getMaxAmmo(0) <= 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in [Tech_Id.SILVER_BULLET, Tech_Id.METHODICAL])
@@ -139,9 +142,6 @@ rule "Feska - Initialize player":
     eventPlayer.Missing_Health_Percent = 0
     eventPlayer.Is_Resolute = false
     eventPlayer.Resolute_Until = 0
-    eventPlayer.Melee_Combo_Stacks = 0
-    eventPlayer.Melee_Combo_Expires_At = 0
-    eventPlayer.Is_Close_Guard = false
     eventPlayer.Bloodbath_Next_At = 0
     eventPlayer.Ammo_Before_Hit = 0
     eventPlayer.Methodical_Ammo_Before_Hit = 0
@@ -498,8 +498,6 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/methodical.opy"
 #!include "feska/tech/ultimate_bot.opy"
 #!include "feska/tech/judgment.opy"
-#!include "feska/tech/melee_combo.opy"
-#!include "feska/tech/close_guard.opy"
 #!include "feska/tech/bloodbath.opy"
 
 
@@ -564,9 +562,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_METHODICAL,
         UPGRADE_ROW_ULTIMATE_BOT,
         UPGRADE_ROW_JUDGMENT,
-        # 索引 56..58: 近战专属批, 只能追加在末尾。
-        UPGRADE_ROW_MELEE_COMBO,
-        UPGRADE_ROW_CLOSE_GUARD,
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 56；近战连击已移除。
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 57；近身格挡已移除。
         UPGRADE_ROW_BLOODBATH
     ]
     Tech_Catalog_Indexes = []
