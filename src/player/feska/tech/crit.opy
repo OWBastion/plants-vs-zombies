@@ -11,5 +11,5 @@ rule "Feska - Critical strike":
     @Condition Tech_Id.CRIT in eventPlayer.Owned_Tech_Ids
     @Condition eventWasCriticalHit
 
-    playEffect(eventPlayer, DynamicEffect.BAPTISTE_BIOTIC_LAUNCHER_EXPLOSION, Color.YELLOW, victim, 0.5)
+    playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT, Color.YELLOW, victim, 0.5)
     damage(victim, eventPlayer, ceil(50 + victim.getMaxHealth() * 0.08))

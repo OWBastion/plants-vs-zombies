@@ -14,7 +14,8 @@ rule "Feska - Death rattle":
     @Condition Tech_Id.DEATH_RATTLE in eventPlayer.Owned_Tech_Ids
 
     Death_Rattle_Position = eventPlayer.getPosition()
-    playEffect(getAllPlayers(), DynamicEffect.BAD_EXPLOSION, Color.RED, Death_Rattle_Position, 1)
+    playEffect(getAllPlayers(), DynamicEffect.DVA_SELF_DESTRUCT_EXPLOSION, Color.RED, Death_Rattle_Position, 100)
+    playEffect(getAllPlayers(), DynamicEffect.DVA_SELF_DESTRUCT_EXPLOSION_SOUND, null, Death_Rattle_Position, 100)
     damage(getPlayersInRadius(Death_Rattle_Position, FESKA_DEATH_RATTLE_RADIUS, Team.1, LosCheck.SURFACES).filter(lambda player: player.isAlive()), null, eventPlayer.getMaxHealth() * FESKA_DEATH_RATTLE_SHARE)
     # 爆炸结算完再复活: 重生会改变位置并触发属性恢复, 放到最后才不会把爆炸带到出生点。
     eventPlayer.respawn()
