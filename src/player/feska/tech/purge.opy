@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_SOUL_PURGE ["心灵净化", "最后一击引爆目标，对其 5 米内的其他僵尸造成 60 + 目标最大生命值 12% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.JUNKRAT, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_SOUL_PURGE ["心灵净化", "最后一击引爆目标，对其 5 米内的其他敌人造成 60 + 12% 最大生命值伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.JUNKRAT, Button.ULTIMATE), []]
 
 rule "Feska - Soul purge":
     @Event playerDealtFinalBlow
