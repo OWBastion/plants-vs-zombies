@@ -111,9 +111,13 @@ def AITarget():
 #!define ZOMBIE_MELEE_RANGE 3.5
 #!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
 
-# 近战附加伤害: settings 的 damageDealt% 已统一回 100%, 通用近战每次命中补这段固定点数。
-# 32 点 = 原 180% 下的 72 点与当前 100% 基础 40 点的差值, 只补近战, 不放大技能伤害。
-#!define ZOMBIE_MELEE_BONUS_DAMAGE 32
+# 近战附加伤害: settings 的 damageDealt% 已统一回 100%, 通用近战每次命中再补一段。
+# 只补近战, 不放大技能伤害。口径 = 固定点数 + 目标最大生命百分比,
+# 这样按生命上限放大, 高生命前排(以及吃了生命科技的英雄)不会被固定点数卡死。
+# 参考总量(基础近战 40 不变): 200 血 106, 400 血 122, 600 血 138, 1000 血 170。
+#!define ZOMBIE_MELEE_BONUS_FLAT 50
+#!define ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT 8
+#!define zombieMeleeBonusDamage() (ZOMBIE_MELEE_BONUS_FLAT + victim.getMaxHealth() * ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT / 100)
 
 # 近战武器英雄: 普攻本身就是近战(锤子/连枷/电枪), 用主武器代替通用近战键。
 #!define ZOMBIE_WEAPON_MELEE_HEROES [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON]
