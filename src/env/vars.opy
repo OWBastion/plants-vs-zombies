@@ -80,7 +80,7 @@ globalvar Player_Respawn_Wave_Interval 48
 #!define UPGRADE_KIND_SKILL 3
 #!define MAX_TECH_COUNT 4
 # 浴血奋战只对近战/贴身英雄发牌: 远程英雄不进候选池。
-#!define FESKA_BLOODBATH_HERO_POOL [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.GENJI, Hero.REAPER, Hero.VENTURE, Hero.DOOMFIST, Hero.JUNKER_QUEEN, Hero.HAZARD, Hero.MAUGA]
+#!define FESKA_BLOODBATH_HERO_POOL [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.GENJI, Hero.REAPER, Hero.VENTURE, Hero.DOOMFIST, Hero.JUNKER_QUEEN, Hero.HAZARD, Hero.MAUGA, Hero.DMON, Hero.VENDETTA, Hero.TORBJORN, Hero.ANRAN]
 
 # 属性强化的累加槽位, 下标即 Bonus_By_Stat[Stat_Bonus.*]。
 # 5 与 7 的强化已移除, 槽位保留以免数组布局变动。
