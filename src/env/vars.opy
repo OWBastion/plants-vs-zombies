@@ -266,6 +266,8 @@ playervar Is_Berserk_Guard_Armed
 playervar Heartsteel_Stacks
 playervar Tech_Effect_Ids
 playervar Victory_Will_Effect_End
+# 神圣光辉: 罩子与音效在选牌时一次创建, 这个时间戳只负责开关可见性。
+playervar Radiant_Aura_Until
 # 生命池分两类。护甲强化与心之钢各自持一个句柄(来源唯一、整池重建, 句柄就在各自字段里);
 # 光子护盾/血肉再生/反应装甲/坚定/痛苦疗愈走下面的共用临时池表, 因为坚定与痛苦疗愈
 # 需要"一次受击一条记录、各自到期", 单句柄表达不了。
