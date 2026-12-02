@@ -12,6 +12,6 @@ rule "Feska - Regeneration":
     @Condition Tech_Id.SELF_REPAIR in eventPlayer.Owned_Tech_Ids
 
     wait(1, Wait.ABORT_WHEN_FALSE)
-    heal(eventPlayer, null, feskaMaxHealth(eventPlayer) * 0.02)
+    heal(eventPlayer, null, eventPlayer.getMaxHealth() * 0.02)
     if ruleCondition:
         loop()

@@ -11,10 +11,10 @@ rule "Feska - Victory will":
     # 狂战士优先: 激活期间胜利意志不触发, 避免禁疗状态被回血和无敌覆盖。
     @Condition not eventPlayer.Is_Berserk
     @Condition not eventPlayer.Victory_Will_Used_This_Wave
-    @Condition eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25
+    @Condition eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.25
 
     eventPlayer.Victory_Will_Used_This_Wave = true
-    heal(eventPlayer, null, feskaMaxHealth(eventPlayer))
+    heal(eventPlayer, null, eventPlayer.getMaxHealth())
     eventPlayer.setStatusEffect(eventPlayer, Status.INVINCIBLE, 8)
     eventPlayer.Victory_Will_Effect_End = getTotalTimeElapsed() + 8
     smallMessage(eventPlayer, "胜利意志：8 秒无敌")

@@ -12,6 +12,6 @@ rule "Feska - Pressure cooker":
     wait(1, Wait.ABORT_WHEN_FALSE)
     Player_List = getPlayersInRadius(eventPlayer, 15, Team.1, LosCheck.SURFACES)
     Player_List.filter(lambda player: player.isAlive() and not player.hasStatus(Status.BURNING)).setStatusEffect(null, Status.BURNING, 0.8)
-    damage(Player_List, eventPlayer, feskaMaxHealth(eventPlayer) * 0.08)
+    damage(Player_List, eventPlayer, eventPlayer.getMaxHealth() * 0.08)
     if ruleCondition:
         loop()
