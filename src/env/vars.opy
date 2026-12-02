@@ -280,3 +280,6 @@ playervar Methodical_Ammo_Before_Hit
 playervar Dharma_Orb_Id
 # 已出现过的科技: 亮出过的科技(含被刷新掉的)永久退出抽池, 不论是否选中。
 playervar Seen_Tech_Ids
+# 近战附加伤害的派生伤害开关: 挡住 damage() 产生的 playerDealtDamage 再次触发自己。
+# 追加在末尾: 变量槽位按声明顺序分配, 中间插入会挪动后续所有玩家变量的编号。
+playervar Is_Zombie_Derived_Damage

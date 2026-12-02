@@ -124,7 +124,6 @@ settings {
             },
             "ana": {
                 "enablePrimaryFire": false,
-                "damageDealt%": 130,
                 "combatUltGen%": 130,
                 "healingDealt%": 175,
                 "health%": 175,
@@ -199,7 +198,6 @@ settings {
             "juno": {
                 "health%": 115,
                 "enablePrimaryFire": false,
-                "damageDealt%": 227,
                 "jumpVerticalSpeed%": 150,
                 "enableSecondaryFire": false,
                 "ability2Cooldown%": 20
@@ -225,7 +223,6 @@ settings {
             },
             "mauga": {
                 "health%": 115,
-                "damageDealt%": 227,
                 "enablePrimaryFire": false,
                 "enableSecondaryFire": false,
                 "enableUlt": false,
@@ -233,7 +230,6 @@ settings {
             },
             "pharah": {
                 "enablePrimaryFire": false,
-                "damageDealt%": 227,
                 "damageReceived%": 105,
                 "jumpVerticalSpeed%": 80,
                 "enablePassiveUnlimitedFuel": true,
@@ -254,7 +250,6 @@ settings {
             },
             "winston": {
                 "health%": 115,
-                "enablePrimaryFire": false,
                 "ultKb%": 50,
                 "ability1Cooldown%": 225,
                 "ability1Kb%": 20,
@@ -270,7 +265,6 @@ settings {
             },
             "genji": {
                 "enablePrimaryFire": false,
-                "damageDealt%": 227,
                 "damageReceived%": 95,
                 "combatUltGen%": 180,
                 "health%": 230,
@@ -336,7 +330,6 @@ settings {
             "symmetra": {
                 "enablePrimaryFire": false,
                 "enableAbility2": false,
-                "damageDealt%": 170,
                 "ability1Cooldown%": 300,
                 "projectileSpeed%": 10,
                 "combatUltGen%": 80,
@@ -453,7 +446,7 @@ settings {
                 "health%": 115
             },
             "general": {
-                "damageDealt%": 180,
+                "damageDealt%": 100,
                 "jumpVerticalSpeed%": 190,
                 "movementSpeed%": 50,
                 "movementGravity%": 90,

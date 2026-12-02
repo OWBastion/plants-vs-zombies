@@ -106,9 +106,21 @@ def AITarget():
 # 英雄移动速度设置下限是 50%, 更慢只能靠油门系数: 实际速度 = 设置速度 × 油门。
 #!define AI_THROTTLE 0.85
 
-# 近战触发距离。贴身即停手: 近战规则用它卡距离, 持续型技能用它在贴身时让位给普攻。
+# 近战判定距离。近战规则不再按距离触发(存活即出手), 这里只剩两个用途:
+# 武器型僵尸的主武器开火距离, 以及移动卡死判定里"已经贴脸不用再算卡住"。
 #!define ZOMBIE_MELEE_RANGE 3.5
 #!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
+
+# 近战附加伤害: settings 的 damageDealt% 已统一回 100%, 通用近战每次命中补这段固定点数。
+# 32 点 = 原 180% 下的 72 点与当前 100% 基础 40 点的差值, 只补近战, 不放大技能伤害。
+#!define ZOMBIE_MELEE_BONUS_DAMAGE 32
+
+# 近战武器英雄: 普攻本身就是近战(锤子/连枷/电枪), 用主武器代替通用近战键。
+#!define ZOMBIE_WEAPON_MELEE_HEROES [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON]
+# 温斯顿电枪射程远大于挥击距离, 锤子与连枷按武器实际距离取 5 米。
+#!define zombieWeaponRange() (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+# 主武器能否打到目标: 技能规则用它在进入开火距离时收副武器, 否则盾会一直挡着自己的攻击。
+#!define zombieWeaponInRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= zombieWeaponRange())
 
 
 def AIMove():
