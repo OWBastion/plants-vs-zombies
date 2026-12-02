@@ -27,6 +27,7 @@ rule "[ai]: Base Melee":
 
 # settings 里的伤害已统一回 100%, 近战杀伤由脚本补足: 每次通用近战命中追加 固定点数 + 目标最大生命百分比。
 # 只认 MELEE 键: 主武器/技能命中不附加, 否则温斯顿电枪这类持续跳伤害会按 tick 叠加。
+# damage() 产生的伤害事件里 eventAbility 为空, 下面的 MELEE 条件本身就挡住了自我递归, 不需要额外开关。
 # 附加伤害仍走僵尸→玩家的伤害修正, 随难度和人数缩放。
 rule "[ai]: Zombie Melee Bonus Damage":
     @Event playerDealtDamage
@@ -34,14 +35,8 @@ rule "[ai]: Zombie Melee Bonus Damage":
     @Condition victim.getTeam() == Team.2
     @Condition eventAbility == Button.MELEE
     @Condition eventDamage > 0
-    # damage() 产生的派生伤害同样会以本玩家为本事件再抛一次 playerDealtDamage,
-    # 没有这道开关就是同帧自我递归(见 tech/execute.opy)。
-    @Condition not eventPlayer.Is_Zombie_Derived_Damage
 
-    eventPlayer.Is_Zombie_Derived_Damage = true
     damage(victim, eventPlayer, zombieMeleeBonusDamage())
-    wait(0.032)
-    eventPlayer.Is_Zombie_Derived_Damage = false
 
 
 # 近战武器英雄的主武器: 进入开火距离就按住, 离开就松开。
