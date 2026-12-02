@@ -51,7 +51,7 @@ globalvar Death_Rattle_Position
 globalvar Bleed_Amount
 # 共用临时生命池表: 子程序入参与重组数组时的工作变量。
 # 这里没有 Temp_Pool_Type —— Add Health Pool 的 Health Type 是枚举常量槽, 不能经变量中转,
-# 类型一律由 feskaAddTempPool 按标签分派后写内联字面量, 原因见 pools.opy 文件头。
+# 类型一律由 feskaAddTempPool 按标签分派后写内联字面量。
 globalvar Temp_Pool_Tag
 globalvar Temp_Pool_Amount
 globalvar Temp_Pool_Expire
@@ -61,7 +61,7 @@ globalvar Temp_Pool_Keep_Expire
 
 globalvar Player_Respawn_Wave_Interval 48
 
-# 目录每行的列下标。3 为唯一性标志(仅光子护盾为 1, 判定仍按 Tech_Id), 8 图标, 9 英雄池。
+# 目录每行的列下标。3 为唯一性标志(仅光子护盾为 1, 判定仍按 Tech_Id)。
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
 #!define UPGRADE_COLUMN_KIND 2
@@ -229,7 +229,6 @@ playervar No_Progress_Count
 # 成长状态属于玩家, 跨波次/死亡/换英雄保留, 离场清理伤害调整句柄与生命池。
 playervar Is_Initialized
 playervar Owned_Tech_Ids
-# 左侧队伍科技栏显示的 4 个科技图标, 持有科技变化时刷新, HUD 只读它。
 playervar Base_Max_Health
 playervar Pending_Stat_Upgrade_Count
 playervar Taken_Stat_Upgrade_Count

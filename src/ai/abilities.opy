@@ -16,7 +16,6 @@ rule "[ai]: Base Melee":
     @Condition eventPlayer.getHero() not in [Hero.SIGMA, Hero.RAMATTRA] or not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
     # 大招期间默认交给引擎判断; 源氏的普攻本身就是近战, 必须继续出手。
     @Condition not eventPlayer.isUsingUltimate() or eventPlayer.getHero() == Hero.GENJI
-    # 不再判断与目标的距离: 存活且有目标就持续挥击, 由引擎决定这一下是否命中。
 
     wait(0.15, Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.MELEE)
@@ -25,7 +24,6 @@ rule "[ai]: Base Melee":
         loop()
 
 
-# settings 里的伤害已统一回 100%, 近战杀伤由脚本补足: 每次通用近战命中追加 固定点数 + 目标最大生命百分比。
 # 只认 MELEE 键: 主武器/技能命中不附加, 否则温斯顿电枪这类持续跳伤害会按 tick 叠加。
 # damage() 产生的伤害事件里 eventAbility 为空, 下面的 MELEE 条件本身就挡住了自我递归, 不需要额外开关。
 # 附加伤害仍走僵尸→玩家的伤害修正, 随难度和人数缩放。
@@ -39,7 +37,6 @@ rule "[ai]: Zombie Melee Bonus Damage":
     damage(victim, eventPlayer, zombieMeleeBonusDamage())
 
 
-# 近战武器英雄的主武器: 进入开火距离就按住, 离开就松开。
 rule "[ai]: Zombie Weapon Attack":
     @Event eachPlayer
     @Team 1
@@ -126,7 +123,6 @@ rule "[ai]: Reinhardt Use Barrier":
         loop()
 
 
-# 布里吉塔: 同样远近分主副武器。屏障不减速, 远距离举盾接近, 进连枷射程收盾。
 rule "[ai]: Brigitte Use Barrier":
     @Event eachPlayer
     @Team 1
@@ -145,7 +141,7 @@ rule "[ai]: Brigitte Use Barrier":
         loop()
 
 
-# 标枪旋转(E): 装备设置里僵尸奥丽莎原本禁用了技能2。旋转期间无法攻击, 但冷却够长, 不再限制距离。
+# 标枪旋转(E): 旋转期间无法攻击, 但冷却够长, 不再限制距离。
 rule "[ai]: Orisa Use Ability 2":
     @Event eachPlayer
     @Team 1

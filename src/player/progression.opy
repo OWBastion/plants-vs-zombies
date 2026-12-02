@@ -57,21 +57,17 @@ def feskaBuildPool():
 
     if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
         Target_Player.Candidate_Upgrade_Ids = Tech_Catalog_Indexes.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
-        # 技能强化只对英雄池内的当前英雄入池; 其他行的英雄池是空数组, 不会被选中。
+        # 技能强化只对英雄池内的当前英雄入池。
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
-        # 浴血奋战只对近战英雄发牌; 换英雄后已持有的科技仍保留。
         if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
-        # 银质子弹与一板一眼依赖弹夹: 当前英雄没有弹夹就直接不进池, 不会抽到空卡。
         if Target_Player.getMaxAmmo(0) <= 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in [Tech_Id.SILVER_BULLET, Tech_Id.METHODICAL])
-        # 全局唯一科技: 已被任何人持有就不再进池。唯一性判定不过滤存活, 死亡不丢科技。
         # 分两条独立的 filter: 嵌套 filter(宏里带 getPlayers().filter)会共用"当前数组元素", 结果不可靠。
         if len(shieldTechHolders()) > 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SHIELD)
         if len(feskaDharmaHolders()) > 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DHARMA)
-        # 限量科技: 名额满了就不再进池, 判定同样不过滤存活。
         if feskaUltimateBotFull():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
     else:
@@ -92,7 +88,6 @@ def feskaDealCards():
         Target_Player.Current_Choice_Kind = Choice_Kind.NONE
     if Target_Player.Current_Choice_Kind != Choice_Kind.NONE:
         feskaBuildPool()
-        # 候选不足三张时不开牌, 保证界面索引不会读到空值。
         if len(Target_Player.Candidate_Upgrade_Ids) < 3:
             Target_Player.Current_Choice_Kind = Choice_Kind.NONE
             Target_Player.Card_Upgrade_Ids = []
@@ -132,7 +127,6 @@ rule "Feska - Initialize player":
     eventPlayer.Heartsteel_Flat_Health = 0
     eventPlayer.Heartsteel_Stacks = 0
     eventPlayer.Heartsteel_Health_Pool = null
-    # 共用临时池表: 必须初始化成空数组, 留默认值 0 会让后续 len() 中断整条规则。
     eventPlayer.Temp_Pool_Ids = []
     eventPlayer.Temp_Pool_Handles = []
     eventPlayer.Temp_Pool_Expire_At = []
@@ -245,7 +239,6 @@ rule "Feska - Reroll card":
             return
         eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index] = random.choice(Reroll_Candidates)
         if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
-            # 刷新出来的牌同样算已出现; 被换掉的牌在发牌时已记入。
             eventPlayer.Seen_Tech_Ids.append(eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index])
         eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index] = true
 
@@ -269,7 +262,6 @@ rule "Feska - Replace taken unique card":
         for Loop_Index in range(3):
             if feskaTechQuotaFull(eventPlayer.Card_Upgrade_Ids[Loop_Index]):
                 eventPlayer.Card_Upgrade_Ids[Loop_Index] = random.choice(Reroll_Candidates)
-                # 补位的牌也算已出现, 后续回合不再抽到。
                 eventPlayer.Seen_Tech_Ids.append(eventPlayer.Card_Upgrade_Ids[Loop_Index])
 
 
@@ -331,8 +323,6 @@ rule "Feska - Confirm card":
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING] += Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_HEALING]
         feskaApplyUpgradeStats()
     Target_Player = eventPlayer
-    # 科技数值由各科技文件在自己的规则里累加 Bonus_By_Stat 后调用 feskaApplyUpgradeStats();
-    # 条件由假变真即"获得科技", 科技不移除所以只触发一次。
     if eventPlayer.Chosen_Upgrade_Id == Tech_Id.SHIELD:
         feskaRefreshShields()
     elif eventPlayer.Chosen_Upgrade_Id == Tech_Id.HEARTSTEEL:
@@ -342,7 +332,6 @@ rule "Feska - Confirm card":
         eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR] += 1
         feskaApplyArmorPool()
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.DAMAGE_REDUCTION:
-        # 减伤改为加算: 各项相加后由 feskaReceivedPercent 统一封顶 90%, 这里只累加。
         eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] += 3
         feskaRefreshMods()
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.HEALING_RECEIVED:
@@ -375,20 +364,17 @@ rule "Feska - Restore stats on hero change or respawn":
         removeHealthPool(eventPlayer.Heartsteel_Health_Pool)
     eventPlayer.Armor_Health_Pool = null
     eventPlayer.Heartsteel_Health_Pool = null
-    # 护盾/血肉/反应装甲以及坚定、痛苦疗愈的临时池共用一张表, 一次清空后按科技状态重建。
     Target_Player = eventPlayer
     feskaClearAllTempPools()
-    # stat_dirty 是死亡后的重生路径; 英雄确实变了才是真正换英雄。
     # 换英雄后工坊重置 setMaxHealth 百分比, 清理生命池后读到的 getMaxHealth() 即新英雄原始最大生命。
     if eventPlayer.Restored_For_Hero != eventPlayer.getHero():
         eventPlayer.Base_Max_Health = eventPlayer.getMaxHealth()
     eventPlayer.Restored_For_Hero = eventPlayer.getHero()
     eventPlayer.Needs_Stat_Restore = false
     eventPlayer.Is_Choice_Locked = false
-    # 换英雄/重生都结束狂战士; 按英雄与波次恢复移动限制。
     Target_Player = eventPlayer
     feskaStopBerserk()
-    # 托比昂/狮音在进攻阶段本就自由移动, 重生后要解除油门而不是重新定点, 否则会原地卡死。
+    # 自由移动英雄重生后要解除油门而不是重新定点, 否则会原地卡死。
     if eventPlayer.getHero() in FREE_MOVE_HEROES:
         eventPlayer.clearStatusEffect(Status.ROOTED)
         eventPlayer.stopForcingThrottle()
@@ -422,7 +408,6 @@ rule "Feska - Invalidate hero on death":
     @Event playerDied
     @Team 2
 
-    # 只标记需要重放属性恢复; 不置空 stat_hero, 否则死亡后换英雄会被误判成重生而不重捕基准。
     eventPlayer.Needs_Stat_Restore = true
     eventPlayer.Is_Berserk = false
     eventPlayer.Is_Berserk_Guard_Armed = false
@@ -574,7 +559,6 @@ rule "Feska - Upgrade catalog":
         if Upgrade_Catalog[Loop_Index][UPGRADE_COLUMN_KIND] == UPGRADE_KIND_STAT:
             Stat_Catalog_Indexes.append(Loop_Index)
         else:
-            # 科技与技能强化共用同一抽池; 技能强化再按英雄池过滤。
             Tech_Catalog_Indexes.append(Loop_Index)
 
 

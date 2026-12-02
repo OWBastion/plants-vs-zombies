@@ -775,11 +775,6 @@ settings {
                 "movementSpeed%": 75,
                 "ability2Duration%": 500
             },
-            # TODO: wright 0.50.0 缺少 hero.doctrine 的 zh-CN 设置映射(报 missing setting mapping), 补上后取消注释
-            # "doctrine": {
-            #     "secondaryFireCooldown%": 50,
-            #     "ability2Cooldown%": 50
-            # },
             "enabledHeroes": [
                 "reaper"
             ],
@@ -845,7 +840,6 @@ subroutine stuckCheck 7
 #!include "mode/victory.opy"
 #!include "player/movement.opy"
 #!include "heroes/abilities.opy"
-# 生命池子程序先于 progression 引入, 科技文件与生命周期流程都能直接调用。
 #!include "player/feska/tech/shield.opy"
 #!include "player/feska/unique.opy"
 #!include "player/feska/pools.opy"

@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 不屈意志: 每损失 1% 最大生命, 获得 1% 减伤与 1% 增伤。
 # 生命值连续变化, 无法用事件触发, 只能低频重算; 0.25 秒一次, 且只在取整后的百分点变化时重建修改器。
 # 减伤与其他来源加算后统一封顶 90%, 增伤不封顶。
 #!define UPGRADE_ROW_INDOMITABLE ["不屈意志", "每损失 1% 生命值，获得 1% 伤害减免与 1% 增伤", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.RAMATTRA, Button.PRIMARY_FIRE), []]

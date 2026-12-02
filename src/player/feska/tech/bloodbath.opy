@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 浴血奋战: 造成伤害后回复 25＋45% 已损失生命值, 0.8 秒内置冷却。
 # 主武器/副武器/近战命中都触发; 抽池英雄限制见 progression.opy 的 feskaBuildPool()。
 # 狂战士禁疗期间不触发, 时间戳只在真正回复时推进。
 #!define FESKA_BLOODBATH_FLAT 25

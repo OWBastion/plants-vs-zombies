@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 生机增幅已并入本项: 原 40% + 35% 同乘区叠加, 现合并为单卡 50%。
 #!define UPGRADE_ROW_FIRST_AID_KIT ["急救用具", "造成的治疗效果提高 50%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 50, abilityIconString(Hero.MERCY, Button.PRIMARY_FIRE), []]
 
 rule "Feska - Aid kit":

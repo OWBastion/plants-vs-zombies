@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 大运来咯: 你造成的击退会把目标击倒 1 秒。
 # 工坊有击退事件, 不需要白名单也不需要坐标差分: playerDealtKnockback(Team 2) 的 Event Player 就是击退来源。
 # 击退事件不提供 Attacker, 施加者必须显式写 eventPlayer; 传 null 时 Set Status 不生效。
 # 只覆盖击退事件, 不含路霸钩拉拽、末日铁拳上勾拳这类非击退位移。

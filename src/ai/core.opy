@@ -106,8 +106,6 @@ def AITarget():
 # 英雄移动速度设置下限是 50%, 更慢只能靠油门系数: 实际速度 = 设置速度 × 油门。
 #!define AI_THROTTLE 0.85
 
-# 近战判定距离。近战规则不再按距离触发(存活即出手), 这里只剩两个用途:
-# 武器型僵尸的主武器开火距离, 以及移动卡死判定里"已经贴脸不用再算卡住"。
 #!define ZOMBIE_MELEE_RANGE 3.5
 #!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
 
@@ -119,7 +117,6 @@ def AITarget():
 #!define ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT 8
 #!define zombieMeleeBonusDamage() (ZOMBIE_MELEE_BONUS_FLAT + victim.getMaxHealth() * ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT / 100)
 
-# 近战武器英雄: 普攻本身就是近战(锤子/连枷/电枪), 用主武器代替通用近战键。
 #!define ZOMBIE_WEAPON_MELEE_HEROES [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON]
 # 温斯顿电枪射程远大于挥击距离, 锤子与连枷按武器实际距离取 5 米。
 #!define zombieWeaponRange() (8 if eventPlayer.getHero() == Hero.WINSTON else 5)

@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 技能强化: 灼蚀。E 技能造成原生伤害后, 按目标最大生命值附加持续灼烧。
 # 每次命中各起一段 3 秒的持续伤害, 由 DoT 自身时长到期, 不做额外的叠层计数。
 # 灼烧伤害本身不带 ABILITY_2 标记, 不会再次触发这里, 科技追加的派生伤害另有开关过滤。
 #!define FESKA_IGNITE_HERO_POOL [Hero.ANA, Hero.REINHARDT, Hero.HANZO, Hero.EMRE, Hero.SIERRA]
