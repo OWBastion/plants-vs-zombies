@@ -8,7 +8,7 @@
 # 40~100 按进攻波次线性插值(与 feskaGrowthAt 同一口径)。
 #!define FESKA_DEATH_DANCE_SHARE 0.5
 #!define FESKA_DEATH_DANCE_SECONDS 2
-#!define UPGRADE_ROW_DEATH_DANCE ["死亡之舞", "受到的伤害 50% 在 2 秒内以流血形式扣除\n参与消灭僵尸回复 40～100 + 10% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]
+#!define UPGRADE_ROW_DEATH_DANCE ["死亡之舞", "受到的50%伤害在 2 秒内以流血形式扣除\n参与消灭回复 40～100 + 10% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]
 
 rule "Feska - Death dance":
     @Event playerTookDamage
