@@ -274,11 +274,8 @@ playervar Is_Resolute
 playervar Resolute_Until
 # 银质子弹: 弹夹有子弹时记录的弹量; 最后一发结算后置 0, 防止重复触发。
 playervar Ammo_Before_Hit
-# 一板一眼: 选中时的原弹匣容量(换算附加伤害)与上一发命中时的弹量(同发多目标去重)。
-playervar Methodical_Original_Max_Ammo
+# 一板一眼: 上一发命中时的弹量(同发多目标去重)。
 playervar Methodical_Ammo_Before_Hit
-# 大运来咯: 打出击退的时间戳。
-playervar Knockback_Dealt_At
 # 佛法自然: 僵尸身上的"乱"特效实体(0 表示没有)。
 playervar Dharma_Orb_Id
 # 已出现过的科技: 亮出过的科技(含被刷新掉的)永久退出抽池, 不论是否选中。

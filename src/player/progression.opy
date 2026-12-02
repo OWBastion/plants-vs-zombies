@@ -140,9 +140,7 @@ rule "Feska - Initialize player":
     eventPlayer.Is_Resolute = false
     eventPlayer.Resolute_Until = 0
     eventPlayer.Ammo_Before_Hit = 0
-    eventPlayer.Methodical_Original_Max_Ammo = 0
     eventPlayer.Methodical_Ammo_Before_Hit = 0
-    eventPlayer.Knockback_Dealt_At = 0
     eventPlayer.Is_Alone = false
     eventPlayer.Is_Spawning_Derived_Damage = false
     eventPlayer.Is_Berserk = false
@@ -406,9 +404,8 @@ rule "Feska - Restore stats on hero change or respawn":
     feskaApplyShieldToPlayer()
     # 反应装甲的护甲池由 reactive.opy 的补池规则重建, 这里只清旧池句柄(见上)。
     feskaRefreshMods()
-    # 一板一眼: 重生/换英雄会重置弹匣修改, 这里重施上限; 原容量只在选到科技时记录一次。
+    # 一板一眼: 重生/换英雄会回满弹匣, 这里立即压回 1; 常驻规则随后接手。
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
-        eventPlayer.setMaxAmmo(0, 1)
         eventPlayer.setAmmo(0, 1)
 
 

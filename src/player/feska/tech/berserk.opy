@@ -23,7 +23,9 @@ rule "Feska - Berserk guard":
     if eventPlayer.isAlive() and eventPlayer.Is_Berserk == false and Is_Attack_Phase and Tech_Id.BERSERK in eventPlayer.Owned_Tech_Ids and eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25:
         eventPlayer.Is_Berserk = true
         eventPlayer.setMaxHealth(feskaBerserkPercent(eventPlayer))
-        eventPlayer.setHealth(feskaBerserkMaxHealth(eventPlayer))
+        # setMaxHealth 下一帧才生效; 填满时读游戏内的实际最大生命, 不用属性反推的点数。
+        wait()
+        eventPlayer.setHealth(eventPlayer.getMaxHealth())
         # 禁疗: 挡掉英雄治疗与模式治疗动作; setHealth 与生命池创建不受影响。
         eventPlayer.setHealingReceived(0)
         # 解除进攻定点油门; 状态结束/死亡/换英雄/波次切换时由对应规则恢复。
