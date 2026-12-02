@@ -139,6 +139,10 @@ rule "Feska - Initialize player":
     eventPlayer.Missing_Health_Percent = 0
     eventPlayer.Is_Resolute = false
     eventPlayer.Resolute_Until = 0
+    eventPlayer.Melee_Combo_Stacks = 0
+    eventPlayer.Melee_Combo_Expires_At = 0
+    eventPlayer.Is_Close_Guard = false
+    eventPlayer.Bloodbath_Next_At = 0
     eventPlayer.Ammo_Before_Hit = 0
     eventPlayer.Methodical_Ammo_Before_Hit = 0
     eventPlayer.Is_Alone = false
@@ -305,13 +309,18 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Choice_Locked = false
             return
         eventPlayer.Owned_Tech_Ids.append(eventPlayer.Chosen_Upgrade_Id)
-        if eventPlayer.Chosen_Upgrade_Id in [Tech_Id.BERSERK, Tech_Id.VICTORY_WILL, Tech_Id.LONE_WOLF]:
+        if eventPlayer.Chosen_Upgrade_Id in [Tech_Id.BERSERK, Tech_Id.VICTORY_WILL, Tech_Id.LONE_WOLF, Tech_Id.RADIANT]:
             if eventPlayer.Chosen_Upgrade_Id == Tech_Id.BERSERK:
                 createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and eventPlayer.isAlive() and eventPlayer.Is_Berserk else [], Effect.WINSTON_PRIMAL_RAGE, Color.RED, eventPlayer, 1, EffectReeval.VISIBILITY)
             elif eventPlayer.Chosen_Upgrade_Id == Tech_Id.VICTORY_WILL:
                 createEffect(getPlayers(Team.2) if isGameInProgress() and eventPlayer.isAlive() and getTotalTimeElapsed() < eventPlayer.Victory_Will_Effect_End and eventPlayer.hasStatusEffect(Status.INVINCIBLE) else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, eventPlayer, 1, EffectReeval.VISIBILITY)
-            else:
+            elif eventPlayer.Chosen_Upgrade_Id == Tech_Id.LONE_WOLF:
                 createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and eventPlayer.isAlive() and eventPlayer.Is_Alone else [], Effect.MERCY_DAMAGE_BOOSTED, Color.BLUE, eventPlayer, 1, EffectReeval.VISIBILITY)
+            else:
+                # 神圣光辉: 罩子与音效只在持有者身上各建一个, 靠 Radiant_Aura_Until 控制可见, 不重复创建销毁。
+                createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and eventPlayer.isAlive() and getTotalTimeElapsed() < eventPlayer.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, eventPlayer, 15, EffectReeval.VISIBILITY)
+                eventPlayer.Tech_Effect_Ids.append(getLastCreatedEntity())
+                createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and eventPlayer.isAlive() and getTotalTimeElapsed() < eventPlayer.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED_SOUND, Color.YELLOW, eventPlayer, 15, EffectReeval.VISIBILITY)
             eventPlayer.Tech_Effect_Ids.append(getLastCreatedEntity())
     else:
         eventPlayer.Pending_Stat_Upgrade_Count -= 1
@@ -449,7 +458,6 @@ rule "Feska - Wave end cleanup":
 # 只有目录行、没有独立规则的科技不影响规则顺序, 统一放在前面。
 #!include "feska/tech/brutal.opy"
 #!include "feska/tech/giant.opy"
-#!include "feska/tech/healing.opy"
 #!include "feska/tech/cannon.opy"
 #!include "feska/tech/basics.opy"
 #!include "feska/tech/sword.opy"
@@ -490,6 +498,9 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/methodical.opy"
 #!include "feska/tech/ultimate_bot.opy"
 #!include "feska/tech/judgment.opy"
+#!include "feska/tech/melee_combo.opy"
+#!include "feska/tech/close_guard.opy"
+#!include "feska/tech/bloodbath.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -497,7 +508,7 @@ rule "Feska - Upgrade catalog":
     Upgrade_Catalog = [
         UPGRADE_ROW_BRUTAL,
         UPGRADE_ROW_GIANT,
-        UPGRADE_ROW_HEALING,
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 2；生机增幅已并入急救用具。
         UPGRADE_ROW_SELF_REPAIR,
         UPGRADE_ROW_LIFESTEAL,
         UPGRADE_ROW_THORNS,
@@ -552,7 +563,11 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_DEATH_DANCE,
         UPGRADE_ROW_METHODICAL,
         UPGRADE_ROW_ULTIMATE_BOT,
-        UPGRADE_ROW_JUDGMENT
+        UPGRADE_ROW_JUDGMENT,
+        # 索引 56..58: 近战专属批, 只能追加在末尾。
+        UPGRADE_ROW_MELEE_COMBO,
+        UPGRADE_ROW_CLOSE_GUARD,
+        UPGRADE_ROW_BLOODBATH
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
