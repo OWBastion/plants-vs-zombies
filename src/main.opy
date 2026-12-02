@@ -38,7 +38,7 @@ settings {
             "drawTime": 300,
             "enableWallhack": true,
             "wallhackEnabledTime": 25,
-            "gamemodeStartTrigger": "manual",
+            "gamemodeStartTrigger": "allSlotsFilled",
             "enableTiebreaker": false,
             "tiebreakerTime": 300,
             "heroLimit": "2PerTeam",
