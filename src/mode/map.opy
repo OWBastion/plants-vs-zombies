@@ -139,4 +139,9 @@ rule "Player Resurrect - Move Dead Players to Brain Points":
     @Condition isGameInProgress()
     @Condition not eventPlayer.isAlive()
 
-    eventPlayer.teleport(PLAYER_SPAWN_POSITION())
+    # 延迟 1 秒再传送: 同一 playerDied 事件里排在后面的规则(亡语等)要读阵亡坐标,
+    # 立即传送会让它们读到出生点。死亡期间玩家由 disableRespawn 压住, 不会自行重生。
+    wait(1)
+    # 这 1 秒内被复活的(亡语)跳过: 已由重生流程放回出生点, 再传送会拉回刚移动的玩家。
+    if not eventPlayer.isAlive():
+        eventPlayer.teleport(PLAYER_SPAWN_POSITION())

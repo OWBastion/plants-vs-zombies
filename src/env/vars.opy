@@ -45,8 +45,6 @@ globalvar Dharma_Mod_Owner
 globalvar Dharma_Holder
 globalvar Dharma_Orb_Next_At
 globalvar Effect_Targets
-# 亡语: 阵亡瞬间的坐标(重生会把玩家传送走, 必须先快照)。
-globalvar Death_Rattle_Position
 # 死亡之舞: 本次结算转出的流血总量。
 globalvar Bleed_Amount
 # 共用临时生命池表: 子程序入参与重组数组时的工作变量。
