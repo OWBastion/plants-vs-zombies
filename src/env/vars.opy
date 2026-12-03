@@ -32,7 +32,6 @@ globalvar Pool_Index
 # OverPy 只允许单字母的隐式临时变量。需要具名的临时工作值只能显式声明。
 globalvar Player_List
 globalvar Ready_Ability_Buttons
-globalvar Reroll_Candidates
 globalvar Blocked_Player_Names
 # 动态难度: 上次生效的玩家数与波次(变化时重算僵尸伤害修正), 以及两个伤害修正句柄。
 globalvar Difficulty_Applied_Player_Count
@@ -241,6 +240,7 @@ playervar Received_Modification_Percent
 # 亮出你的剑: 把 7 米外僵尸受伤压到 0 的伤害调整句柄。
 playervar Sword_Range_Modification_Id
 playervar Card_Upgrade_Ids
+# 本轮候选: 发牌时先写入过滤后的抽池, 抽完即裁剪成本轮刷新预留(未上屏的 3 张)。
 playervar Candidate_Upgrade_Ids
 playervar Selected_Card_Index
 playervar Card_Rerolled_Flags
@@ -296,3 +296,6 @@ playervar Seen_Tech_Ids
 playervar Zombie_Health_Pool
 playervar Zombie_Health_Applied_Percent
 playervar Zombie_Health_Applied_Wave
+# 科技抽池: 只随英雄变化的子集, 与生成它的英雄一起缓存; Base_Hero 为空表示尚未生成。
+playervar Tech_Pool_Base
+playervar Tech_Pool_Base_Hero

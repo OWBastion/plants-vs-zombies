@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-# 主武器/副武器/近战命中都触发; 抽池英雄限制见 progression.opy 的 feskaBuildPool()。
+# 主武器/副武器/近战命中都触发; 抽池英雄限制见 progression.opy 的 feskaBuildBasePool()。
 # 狂战士禁疗期间不触发, 时间戳只在真正回复时推进。
 #!define FESKA_BLOODBATH_FLAT 25
 #!define FESKA_BLOODBATH_MISSING_HP_PERCENT 45

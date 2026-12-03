@@ -52,15 +52,26 @@ def feskaRefreshShields():
             feskaApplyShieldToPlayer()
 
 
+def feskaBuildBasePool():
+    @Name "Feska - build base tech pool"
+
+    # 只依赖英雄的过滤在这里做一次, 结果按英雄缓存(Tech_Pool_Base_Hero);
+    # 依赖本人已持有与他人持有状态的过滤仍在发牌时按当前局面做。
+    Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
+    if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
+        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
+    Target_Player.Tech_Pool_Base_Hero = Target_Player.getHero()
+
+
 def feskaBuildPool():
     @Name "Feska - build candidate pool"
 
+    # 换英雄或首次进入时补建静态抽池; 目录规则可能晚于玩家加入, 空池也视为未生成。
+    if Target_Player.Tech_Pool_Base_Hero != Target_Player.getHero() or len(Target_Player.Tech_Pool_Base) == 0:
+        feskaBuildBasePool()
     if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
-        Target_Player.Candidate_Upgrade_Ids = Tech_Catalog_Indexes.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
-        # 技能强化只对英雄池内的当前英雄入池。
-        Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
-        if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
+        Target_Player.Candidate_Upgrade_Ids = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
+        # 弹匣上限随英雄脚本变化, 不进静态抽池, 每次发牌按当前读数过滤。
         if Target_Player.getMaxAmmo(0) <= 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in [Tech_Id.SILVER_BULLET, Tech_Id.METHODICAL])
         # 分两条独立的 filter: 嵌套 filter(宏里带 getPlayers().filter)会共用"当前数组元素", 结果不可靠。
@@ -91,9 +102,14 @@ def feskaDealCards():
         if len(Target_Player.Candidate_Upgrade_Ids) < 3:
             Target_Player.Current_Choice_Kind = Choice_Kind.NONE
             Target_Player.Card_Upgrade_Ids = []
+            Target_Player.Candidate_Upgrade_Ids = []
         else:
-            Target_Player.Card_Upgrade_Ids = random.shuffle(Target_Player.Candidate_Upgrade_Ids).slice(0, 3)
+            # 一次抽出 6 张: 前 3 张上屏, 后 3 张留作本轮刷新预留, 刷新时不再重建抽池。
+            Target_Player.Candidate_Upgrade_Ids = random.shuffle(Target_Player.Candidate_Upgrade_Ids)
+            Target_Player.Card_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.slice(0, 3)
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.slice(3, 3)
             # 亮相即消耗: 三张牌立刻记入已出现集合, 之后不论是否选中都不会再被抽到。
+            # 预留的 3 张没上屏, 不记入, 换出来时才记。
             if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
                 for Loop_Index in range(3):
                     Target_Player.Seen_Tech_Ids.append(Target_Player.Card_Upgrade_Ids[Loop_Index])
@@ -112,6 +128,9 @@ rule "Feska - Initialize player":
     eventPlayer.Base_Max_Health = eventPlayer.getMaxHealth()
     eventPlayer.Card_Upgrade_Ids = []
     eventPlayer.Candidate_Upgrade_Ids = []
+    # 加入时预生成静态抽池, 首次发牌只叠加随局面变化的过滤。
+    eventPlayer.Tech_Pool_Base = []
+    eventPlayer.Tech_Pool_Base_Hero = null
     eventPlayer.Pending_Stat_Upgrade_Count = 0
     eventPlayer.Taken_Stat_Upgrade_Count = 0
     eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
@@ -149,6 +168,8 @@ rule "Feska - Initialize player":
     eventPlayer.Damage_Modification_Percent = 0
     eventPlayer.Received_Modification_Percent = 100
     feskaRefreshMods()
+    Target_Player = eventPlayer
+    feskaBuildBasePool()
     eventPlayer.Is_Initialized = true
 
 
@@ -231,13 +252,17 @@ rule "Feska - Reroll card":
     if eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index]:
         smallMessage(eventPlayer, "这张卡已刷新过")
     else:
-        Target_Player = eventPlayer
-        feskaBuildPool()
-        Reroll_Candidates = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in eventPlayer.Card_Upgrade_Ids)
-        if len(Reroll_Candidates) == 0:
+        # 刷新从发牌时的预留里取, 不重建抽池; 期间被他人占满的限量科技直接丢弃。
+        # 用定长 for + break: 预留最多 3 张, 循环天然有界。
+        for Loop_Index in range(len(eventPlayer.Candidate_Upgrade_Ids)):
+            if len(eventPlayer.Candidate_Upgrade_Ids) == 0 or not feskaTechQuotaFull(eventPlayer.Candidate_Upgrade_Ids[0]):
+                break
+            eventPlayer.Candidate_Upgrade_Ids = eventPlayer.Candidate_Upgrade_Ids.slice(1, len(eventPlayer.Candidate_Upgrade_Ids) - 1)
+        if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
             smallMessage(eventPlayer, "没有可刷新的卡")
             return
-        eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index] = random.choice(Reroll_Candidates)
+        eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index] = eventPlayer.Candidate_Upgrade_Ids[0]
+        eventPlayer.Candidate_Upgrade_Ids = eventPlayer.Candidate_Upgrade_Ids.slice(1, len(eventPlayer.Candidate_Upgrade_Ids) - 1)
         if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
             eventPlayer.Seen_Tech_Ids.append(eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index])
         eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index] = true
@@ -254,15 +279,10 @@ rule "Feska - Replace taken unique card":
         or (Tech_Id.ULTIMATE_BOT in eventPlayer.Card_Upgrade_Ids and feskaUltimateBotFull())
     )
 
-    # 唯一/限量科技被其他玩家先选走后, 在场候选也要换掉, 不能只在抽取时过滤。
+    # 唯一/限量科技被其他玩家先选走后, 在场候选整体重发: 抽池过滤保证新卡里没有它,
+    # 预留与刷新次数一并重置。逐张补位会重建抽池, 把本轮预留冲掉。
     Target_Player = eventPlayer
-    feskaBuildPool()
-    Reroll_Candidates = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in eventPlayer.Card_Upgrade_Ids)
-    if len(Reroll_Candidates) > 0:
-        for Loop_Index in range(3):
-            if feskaTechQuotaFull(eventPlayer.Card_Upgrade_Ids[Loop_Index]):
-                eventPlayer.Card_Upgrade_Ids[Loop_Index] = random.choice(Reroll_Candidates)
-                eventPlayer.Seen_Tech_Ids.append(eventPlayer.Card_Upgrade_Ids[Loop_Index])
+    feskaDealCards()
 
 
 rule "Feska - Confirm card":
@@ -340,6 +360,7 @@ rule "Feska - Confirm card":
     Target_Player = eventPlayer
     smallMessage(eventPlayer, "已选择：{0}".format(Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_NAME]))
     eventPlayer.Card_Upgrade_Ids = []
+    eventPlayer.Candidate_Upgrade_Ids = []
     eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
     eventPlayer.Is_Card_Panel_Visible = false
     # 必须真正松开蹲才能确认下一次; 不设超时, 防止长按跨多次发牌连续误选积攒的奖励。
