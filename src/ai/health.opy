@@ -27,8 +27,10 @@ rule "Zombie - Compute health scale":
     Zombie_Health_Percent = 0
     for Loop_Index in range(len(Player_List)):
         Zombie_Health_Percent += Player_List[Loop_Index].getMaxHealth()
-    Zombie_Health_Percent = 100 + ZOMBIE_HEALTH_SCALE_STRENGTH * (Zombie_Health_Percent / max(ZOMBIE_HEALTH_REFERENCE_PER_PLAYER * getNumberOfPlayers(Team.2), 1) - 1)
-    Zombie_Health_Percent = max(Zombie_Health_Percent, ZOMBIE_HEALTH_MIN_PERCENT)
+    Zombie_Health_Percent = 100 + ZOMBIE_HEALTH_SCALE_STRENGTH * (Zombie_Health_Percent / (ZOMBIE_HEALTH_REFERENCE_PER_PLAYER * getNumberOfPlayers(Team.2)) - 1)
+    # 用 if 而不是 max(自身, 100): 后者会被编译成"修改全局变量(较大)", 游戏无法导入该动作。
+    if Zombie_Health_Percent < ZOMBIE_HEALTH_MIN_PERCENT:
+        Zombie_Health_Percent = ZOMBIE_HEALTH_MIN_PERCENT
     if Debug_Enabled:
         logToInspector("[生命] 第 {0} 波 僵尸生命 {1}%".format(Current_Wave + 1, Zombie_Health_Percent))
 
