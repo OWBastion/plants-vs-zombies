@@ -837,6 +837,7 @@ subroutine stuckCheck 7
 #!include "ai/core.opy"
 #!include "ai/abilities.opy"
 #!include "ai/lifecycle.opy"
+#!include "ai/health.opy"
 #!include "mode/victory.opy"
 #!include "player/movement.opy"
 #!include "heroes/abilities.opy"
