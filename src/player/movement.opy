@@ -2,7 +2,8 @@
 
 # 进攻阶段仍可自由移动的英雄: 托比昂、死怨与斩仇。
 # 定点规则与重生后的移动恢复共用这一份名单, 避免两处各写一套导致复活后被重新定点。
-#!define FREE_MOVE_HEROES [Hero.TORBJORN, Hero.SHION, Hero.REAPER]
+# 死神不在名单内: 他只在开大期间由下面的 ult reset 规则临时解除定点, 结束后回到防守定点。
+#!define FREE_MOVE_HEROES [Hero.TORBJORN, Hero.SHION, Hero.VENDETTA]
 
 rule "[Player]: Stop move when under attack":
     @Event eachPlayer
