@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_FLESH_REGENERATION ["血肉再生", "每 10 秒刷新一个不可恢复生命池：50～250（随波次成长）+ 5% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.MOIRA, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_FLESH_REGENERATION ["血肉再生", "每 10 秒获得临时生命值：50～250（随波次成长）+ 5% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.MOIRA, Button.ULTIMATE), []]
 
 rule "Feska - Blood regeneration":
     @Event eachPlayer

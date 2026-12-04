@@ -5,7 +5,7 @@
 # 唯一性由 unique.opy 的 feskaUniqueTechTaken() 保证, 光环中心就是唯一的存活持有者。
 #!define FESKA_DHARMA_RADIUS 15
 #!define FESKA_DHARMA_PERCENT 125
-#!define UPGRADE_ROW_DHARMA ["佛法自然", "15 米内的敌人视为易损，受到的伤害增加 25%", UPGRADE_KIND_TECH, 1, 1, 0, 0, 0, abilityIconString(Hero.ZENYATTA, Button.ABILITY_1), []]
+#!define UPGRADE_ROW_DHARMA ["佛法自然", "使 15 米内的敌人受到的伤害增加 25%", UPGRADE_KIND_TECH, 1, 1, 0, 0, 0, abilityIconString(Hero.ZENYATTA, Button.ABILITY_1), []]
 
 rule "Feska - Dharma aura":
     @Event eachPlayer

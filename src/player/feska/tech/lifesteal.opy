@@ -12,4 +12,4 @@ rule "Feska - Lifesteal on elimination":
     @Condition not eventPlayer.Is_Berserk
     @Condition Tech_Id.LIFESTEAL in eventPlayer.Owned_Tech_Ids
 
-    heal(eventPlayer, null, eventPlayer.getMaxHealth() * 0.15)
+    heal(eventPlayer, eventPlayer, eventPlayer.getMaxHealth() * 0.15)
