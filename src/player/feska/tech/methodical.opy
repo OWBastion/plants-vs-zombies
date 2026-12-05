@@ -4,8 +4,8 @@
 # 每帧把当前弹药压回 1; 上限只有 1 发的英雄不受影响。
 # 附加伤害按 getMaxAmmo(0) 实时换算, 换英雄后自动跟随新英雄容量。
 # 技能与副武器不触发。无弹夹英雄在选牌池里排除(与银质子弹同一处过滤)。
-#!define FESKA_METHODICAL_DAMAGE_PER_AMMO 1.5
-#!define UPGRADE_ROW_METHODICAL ["一板一眼", "弹匣上限变为 1，每次命中时附加 1.5 × 失去弹药数的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.WIDOWMAKER, Button.PRIMARY_FIRE), []]
+#!define FESKA_METHODICAL_DAMAGE_PER_AMMO 3
+#!define UPGRADE_ROW_METHODICAL ["一板一眼", "弹匣上限变为 1，每次命中时附加 3 × 失去弹药数的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.WIDOWMAKER, Button.PRIMARY_FIRE), []]
 
 rule "Feska - Methodical clip":
     @Event eachPlayer
