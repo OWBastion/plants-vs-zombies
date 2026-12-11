@@ -19,6 +19,8 @@ rule "Initialize global variables":
     Player_Respawn_Wave_Interval = createWorkshopSettingInt("模式", "玩家复活间隔（波）", 1, 1, 2, 16)
     Wave_Prep_Time_Left = Wave_Prep_Duration
     Wave_Attack_Time_Left = Wave_Attack_Duration
+    # 第一波开场时计算规则还没跑, 先给未缩放值; 0 会被当成 0% 上限, 僵尸只剩 1 点血。
+    Zombie_Health_Percent = 100
     Hero_Pool_Size_By_Role[0] = createWorkshopSettingInt("英雄池", "随机英雄池：重装", 4, 1, 6, 11)
     Hero_Pool_Size_By_Role[1] = createWorkshopSettingInt("英雄池", "随机英雄池：输出", 8, 1, 12, 12)
     Hero_Pool_Size_By_Role[2] = createWorkshopSettingInt("英雄池", "随机英雄池：支援", 4, 1, 6, 13)

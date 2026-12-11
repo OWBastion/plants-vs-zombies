@@ -57,8 +57,9 @@ globalvar Temp_Pool_Keep_Handles
 globalvar Temp_Pool_Keep_Expire
 
 globalvar Player_Respawn_Wave_Interval 48
-# 僵尸生命缩放: 本波算出的生命百分比与已计算的波次。追加在全局变量末尾, 不移动已有槽位。
-globalvar Zombie_Health_Percent 100
+# 僵尸生命缩放: 本波算出的生命百分比与已计算的波次。初始值在 "[Mode]: Initialize" 里写,
+# 这里不能写数字: globalvar 名字后的数字是变量下标, 不是初始值。
+globalvar Zombie_Health_Percent
 globalvar Zombie_Health_Wave
 
 # 目录每行的列下标。3 为唯一性标志(仅光子护盾为 1, 判定仍按 Tech_Id)。

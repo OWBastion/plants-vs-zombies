@@ -43,6 +43,8 @@ rule "Zombie - Apply health scale":
     # 英雄就位前写的是空槽位的百分比, 出生时会按英雄重算, 第一波就是死在这里。
     @Condition eventPlayer.getHero() != null
     @Condition eventPlayer.getMaxHealth() > 0
+    # 百分比没算出来前不许动上限: 0 会被当成 0%, 僵尸只剩 1 点血。
+    @Condition Zombie_Health_Percent >= ZOMBIE_HEALTH_MIN_PERCENT
     @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero() or eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave
 
     # setMaxHealth 的百分比叠在大厅 health% 之后的最大生命上, 正好就是要缩放的基数。
