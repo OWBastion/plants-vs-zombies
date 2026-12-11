@@ -30,8 +30,9 @@ There is no test, lint, or format script; do not claim those ran.
 | same | Health pack respawn setting name differs from the client | workshop-rs#621 |
 | same | Stale `黑客入侵冷却时间` after the Sombra rework becomes `在线修复冷却时间` (new name is a guess) | workshop-rs#617 |
 | `scripts/post-compile.js` (runs on the final text) | Strip the `全局.` prefix wright adds to chase global-variable actions. The client accepts only the bare variable name | workshop-rs#620 |
+| same | Replace mixed-language `技能名 Cooldown Time` for 血律/哈德逊 with the client setting names | wright zh-CN localization of these cooldown labels |
 
-`#!postCompileHook` cannot do the last fix: wright re-parses the hook output and adds the prefix again.
+`#!postCompileHook` cannot do the chase-prefix fix: wright re-parses the hook output and adds the prefix again.
 
 ## Import
 

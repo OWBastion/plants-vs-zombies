@@ -780,14 +780,14 @@ settings {
                 "damageReceived%": 90
             },
             "doctrine": {
-                "焕生无人机冷却时间": "50%",
-                "迅影疾行冷却时间": "50%",
-                "灌注冷却时间": "50%"
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50
             },
             "hudson": {
-                "大摆拳冷却时间": "50%",
-                "飞檐索冷却时间": "50%",
-                "挡雨伞冷却时间": "50%"
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50
             },
             "enabledHeroes": [
                 "reaper"
