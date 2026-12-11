@@ -779,12 +779,11 @@ settings {
                 "movementSpeed%": 75,
                 "damageReceived%": 90
             },
-            # 血律/哈德逊在 wright 0.50.1 缺 zh-CN 英雄映射；占位英雄由 scripts/post-compile.js 改名。
-            "domina": {
-                "ability1Cooldown%": 50
+            "doctrine": {
+                "焕生无人机冷却时间": "50%"
             },
-            "anran": {
-                "ability1Cooldown%": 50
+            "hudson": {
+                "大摆拳冷却时间": "50%"
             },
             "enabledHeroes": [
                 "reaper"
