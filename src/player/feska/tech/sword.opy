@@ -2,7 +2,7 @@
 
 # 范围限制用伤害调整的接收者过滤实现: 只把 7 米外僵尸的受伤百分比压到 0, 数组随重算刷新,
 # 僵尸进出 7 米自动生效或失效。与既有伤害加成相乘仍是 0。
-#!define UPGRADE_ROW_DRAW_SWORD ["亮出你的剑", "7 米外无法造成伤害，伤害提高 75%，最大生命值提高 50%\n武器附带 40% 吸血", UPGRADE_KIND_TECH, 0, 1, 75, 50, 0, abilityIconString(Hero.GENJI, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_DRAW_SWORD ["亮出你的剑", "仅在 15 米内造成伤害，伤害提高 75%，最大生命值提高 50%\n武器附带 40% 吸血", UPGRADE_KIND_TECH, 0, 1, 75, 50, 0, abilityIconString(Hero.GENJI, Button.ULTIMATE), []]
 
 rule "Feska - Draw sword stats":
     @Event eachPlayer
@@ -20,7 +20,7 @@ rule "Feska - Draw sword range limit":
     @Team 2
     @Condition Tech_Id.DRAW_SWORD in eventPlayer.Owned_Tech_Ids
 
-    startDamageModification(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer) > 7), eventPlayer, 0, DamageReeval.RECEIVERS_AND_DAMAGERS)
+    startDamageModification(getPlayers(Team.1).filter(lambda player: distance(player, eventPlayer) > 15), eventPlayer, 0, DamageReeval.RECEIVERS_AND_DAMAGERS)
     eventPlayer.Sword_Range_Modification_Id = getLastDamageModification()
 
 
