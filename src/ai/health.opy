@@ -35,46 +35,22 @@ rule "Zombie - Compute health scale":
         logToInspector("[生命] 第 {0} 波 僵尸生命 {1}%".format(Current_Wave + 1, Zombie_Health_Percent))
 
 
-# 记录缩放基数: 第一波才有这个问题 —— 机器人槽位是刚建的, 出生当帧与大厅 health% 生效之间有时差,
-# 读到的是英雄原始生命甚至 0, 按它缩放就把僵尸缩成原始血量, 一碰就碎。
-# 第二波起槽位里已有英雄, 读到的就是稳定值。这里统一等 0.5 秒再读, 两波行为一致。
-rule "Zombie - Record base max health":
-    @Event eachPlayer
-    @Team 1
-    @Condition isGameInProgress()
-    @Condition eventPlayer.isAlive()
-    @Condition eventPlayer.getMaxHealth() > 0
-    @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero()
-
-    wait(0.5, Wait.ABORT_WHEN_FALSE)
-    # 记下大厅 health% 后的实际上限, 缩放按它算。
-    eventPlayer.Zombie_Health_Base_Max = eventPlayer.getMaxHealth()
-    # setMaxHealth 的百分比相对英雄原始最大生命, 工坊读不到 health% 倍率:
-    # 先放一次 100% 读回点数, 与基础最大生命的比值就是该英雄的 health 倍率。
-    eventPlayer.setMaxHealth(100)
-    wait(0.016, Wait.ABORT_WHEN_FALSE)
-    eventPlayer.Zombie_Health_Ref_Max = eventPlayer.getMaxHealth()
-    eventPlayer.Zombie_Health_Applied_Hero = eventPlayer.getHero()
-    # 探针刚落过 100%, 清掉已应用标记让下面按真实倍数重放, 否则会停在原始生命。
-    eventPlayer.Zombie_Health_Applied_Percent = 0
-    if Debug_Enabled:
-        logToInspector("[生命] 僵尸 {0} 基础 {1} 原始 {2} 缩放 {3}%".format(eventPlayer.getHero(), eventPlayer.Zombie_Health_Base_Max, eventPlayer.Zombie_Health_Ref_Max, Zombie_Health_Percent))
-
-
 rule "Zombie - Apply health scale":
     @Event eachPlayer
     @Team 1
     @Condition isGameInProgress()
     @Condition eventPlayer.isAlive()
-    @Condition eventPlayer.Zombie_Health_Applied_Hero == eventPlayer.getHero()
-    @Condition eventPlayer.Zombie_Health_Ref_Max > 0
-    @Condition eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave
+    # 英雄就位前写的是空槽位的百分比, 出生时会按英雄重算, 第一波就是死在这里。
+    @Condition eventPlayer.getHero() != null
+    @Condition eventPlayer.getMaxHealth() > 0
+    @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero() or eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave
 
-    # 绝对百分比, 重复应用不会自我放大; 重生或换波次都按基础最大生命重算。
-    eventPlayer.setMaxHealth(eventPlayer.Zombie_Health_Base_Max * Zombie_Health_Percent / eventPlayer.Zombie_Health_Ref_Max)
+    # setMaxHealth 的百分比叠在大厅 health% 之后的最大生命上, 正好就是要缩放的基数。
+    eventPlayer.setMaxHealth(Zombie_Health_Percent)
     # setMaxHealth 下一帧才生效; 填满时读游戏内的实际最大生命, 不用公式反推的点数。
     wait(0.016)
     eventPlayer.setHealth(eventPlayer.getMaxHealth())
+    eventPlayer.Zombie_Health_Applied_Hero = eventPlayer.getHero()
     eventPlayer.Zombie_Health_Applied_Percent = Zombie_Health_Percent
     eventPlayer.Zombie_Health_Applied_Wave = Zombie_Health_Wave
 
