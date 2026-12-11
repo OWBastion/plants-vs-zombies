@@ -1,16 +1,16 @@
 #!mainFile "../main.opy"
 
-# 僵尸生命缩放: 按队伍2玩家的实际最大生命给僵尸叠额外生命。
+# 僵尸生命缩放: 按队伍2玩家的实际最大生命给僵尸抬高生命上限。
 # 目的: 玩家在自定义设置里抬高自己队伍的生命, 或靠科技把生命堆高时, 僵尸同步变强, 后续波次仍有压力。
-# 额外生命用不可恢复生命池叠加, 不改最大生命百分比:
-# 不覆盖队伍1 的 settings health%, 重复应用也不会自我放大。
-# 难度修正(僵尸减伤)独立生效, 两者相乘叠加。
+# 用 setMaxHealth 改上限再 setHealth 填满, 不叠额外生命池:
+# 上限是真实生命, 后续真实伤害科技可以直接 setHealth 扣血, 绕过减伤修改器。
+# 难度修正(僵尸减伤)独立生效。
 #!define ZOMBIE_HEALTH_REFERENCE_PER_PLAYER 250
 #!define ZOMBIE_HEALTH_SCALE_STRENGTH 75
 #!define ZOMBIE_HEALTH_MIN_PERCENT 100
 
-# 每波备战阶段算一次并冻结, 进攻中玩家的临时生命变化不会反复重建生命池。
-# 口径: 队伍2所有玩家最大生命相加, 除以 基准×人数 还原成人均后再转成僵尸额外生命;
+# 每波备战阶段算一次并冻结, 进攻中玩家的临时生命变化不会反复重设上限。
+# 口径: 队伍2所有玩家最大生命相加, 除以 基准×人数 还原成人均后再转成僵尸生命倍数;
 # 这样人数不会被重复放大, 人数压力仍由难度修正处理。
 # 不设上限: 玩家自己改设置抬血量, 就由玩家承担僵尸同步变硬的结果。
 rule "Zombie - Compute health scale":
@@ -40,23 +40,31 @@ rule "Zombie - Apply health scale":
     @Team 1
     @Condition isGameInProgress()
     @Condition eventPlayer.isAlive()
-    @Condition eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave or (Zombie_Health_Percent > 100 and eventPlayer.Zombie_Health_Pool == null)
+    @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero() or eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave
 
-    # 复活、换波次或槽位被新机器人复用时旧池已失效, 重建前只清引用; 仍存活时换倍率才真正移除。
-    if eventPlayer.Zombie_Health_Pool != null:
-        removeHealthPool(eventPlayer.Zombie_Health_Pool)
-        eventPlayer.Zombie_Health_Pool = null
-    if Zombie_Health_Percent > 100:
-        eventPlayer.addHealthPool(Health.NORMAL, ceil(eventPlayer.getMaxHealth() * (Zombie_Health_Percent - 100) / 100), false, false)
-        eventPlayer.Zombie_Health_Pool = getLastCreatedHealthPool()
+    # 首次出现或换英雄: 此时上限还没被本规则改过, 记下的是大厅英雄设置倍率后的实际最大生命,
+    # 缩放要按它算, 不能按英雄原始最大生命算。
+    if eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero():
+        eventPlayer.Zombie_Health_Base_Max = eventPlayer.getMaxHealth()
+        # setMaxHealth 的百分比以英雄原始最大生命为基准, 工坊读不到英雄生命倍率,
+        # 所以先放一次 100% 再读回点数, 拿它当百分比的换算基准。
+        eventPlayer.setMaxHealth(100)
+        wait()
+        eventPlayer.Zombie_Health_Ref_Max = eventPlayer.getMaxHealth()
+        eventPlayer.Zombie_Health_Applied_Hero = eventPlayer.getHero()
+    if eventPlayer.Zombie_Health_Ref_Max > 0:
+        # 绝对百分比, 重复应用不会自我放大; 重生或换波次都按基础最大生命重算。
+        eventPlayer.setMaxHealth(eventPlayer.Zombie_Health_Base_Max * Zombie_Health_Percent / eventPlayer.Zombie_Health_Ref_Max)
+        # setMaxHealth 下一帧才生效; 填满时读游戏内的实际最大生命, 不用公式反推的点数。
+        wait()
+        eventPlayer.setHealth(eventPlayer.getMaxHealth())
     eventPlayer.Zombie_Health_Applied_Percent = Zombie_Health_Percent
     eventPlayer.Zombie_Health_Applied_Wave = Zombie_Health_Wave
 
 
-rule "Zombie - Clear health scale on death":
+rule "Zombie - Refill scale on respawn":
     @Event playerDied
     @Team 1
-    @Condition eventPlayer.Zombie_Health_Pool != null
 
-    # 生命池随死亡消失, 只清引用; 复活后由应用规则按当前波次重建。
-    eventPlayer.Zombie_Health_Pool = null
+    # 上限跨死亡保留, 当前生命从出生值开始; 复位已应用标记, 重生后由应用规则重设上限并填满。
+    eventPlayer.Zombie_Health_Applied_Percent = 0

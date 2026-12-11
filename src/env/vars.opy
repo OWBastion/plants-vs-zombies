@@ -57,7 +57,7 @@ globalvar Temp_Pool_Keep_Handles
 globalvar Temp_Pool_Keep_Expire
 
 globalvar Player_Respawn_Wave_Interval 48
-# 僵尸生命缩放: 本波算出的额外生命百分比与已计算的波次。追加在全局变量末尾, 不移动已有槽位。
+# 僵尸生命缩放: 本波算出的生命百分比与已计算的波次。追加在全局变量末尾, 不移动已有槽位。
 globalvar Zombie_Health_Percent 100
 globalvar Zombie_Health_Wave
 
@@ -292,8 +292,11 @@ playervar Methodical_Ammo_Before_Hit
 playervar Dharma_Orb_Id
 # 已出现过的科技: 亮出过的科技(含被刷新掉的)永久退出抽池, 不论是否选中。
 playervar Seen_Tech_Ids
-# 僵尸生命缩放: 额外生命池句柄、已应用的百分比与波次。
-playervar Zombie_Health_Pool
+# 僵尸生命缩放: 本局设置下的基础最大生命、100% 时的原始最大生命(换算基准),
+# 以及已应用英雄/百分比/波次。
+playervar Zombie_Health_Base_Max
+playervar Zombie_Health_Ref_Max
+playervar Zombie_Health_Applied_Hero
 playervar Zombie_Health_Applied_Percent
 playervar Zombie_Health_Applied_Wave
 # 科技抽池: 只随英雄变化的子集, 与生成它的英雄一起缓存; Base_Hero 为空表示尚未生成。
