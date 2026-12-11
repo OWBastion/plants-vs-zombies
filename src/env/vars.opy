@@ -292,10 +292,7 @@ playervar Methodical_Ammo_Before_Hit
 playervar Dharma_Orb_Id
 # 已出现过的科技: 亮出过的科技(含被刷新掉的)永久退出抽池, 不论是否选中。
 playervar Seen_Tech_Ids
-# 僵尸生命缩放: 本局设置下的基础最大生命、100% 时的原始最大生命(换算基准),
-# 以及已应用英雄/百分比/波次。
-playervar Zombie_Health_Base_Max
-playervar Zombie_Health_Ref_Max
+# 僵尸生命缩放: 已应用的英雄、百分比与波次。
 playervar Zombie_Health_Applied_Hero
 playervar Zombie_Health_Applied_Percent
 playervar Zombie_Health_Applied_Wave
