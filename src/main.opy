@@ -776,7 +776,8 @@ settings {
                 "ability2Duration%": 500
             },
             "vendetta": {
-                "movementSpeed%": 75
+                "movementSpeed%": 75,
+                "damageReceived%": 10
             },
             "enabledHeroes": [
                 "reaper"
