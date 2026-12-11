@@ -35,8 +35,9 @@ rule "Zombie - Compute health scale":
         logToInspector("[生命] 第 {0} 波 僵尸生命 {1}%".format(Current_Wave + 1, Zombie_Health_Percent))
 
 
-# 记录缩放基数: 出生当帧读到的是英雄原始生命甚至 0, 大厅 health% 还没生效。
-# 记错了会把僵尸缩放到原始生命, 一碰就碎, 所以先等属性落定再读。
+# 记录缩放基数: 第一波才有这个问题 —— 机器人槽位是刚建的, 出生当帧与大厅 health% 生效之间有时差,
+# 读到的是英雄原始生命甚至 0, 按它缩放就把僵尸缩成原始血量, 一碰就碎。
+# 第二波起槽位里已有英雄, 读到的就是稳定值。这里统一等 0.5 秒再读, 两波行为一致。
 rule "Zombie - Record base max health":
     @Event eachPlayer
     @Team 1
@@ -45,7 +46,7 @@ rule "Zombie - Record base max health":
     @Condition eventPlayer.getMaxHealth() > 0
     @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero()
 
-    wait(0.25, Wait.ABORT_WHEN_FALSE)
+    wait(0.5, Wait.ABORT_WHEN_FALSE)
     # 记下大厅 health% 后的实际上限, 缩放按它算。
     eventPlayer.Zombie_Health_Base_Max = eventPlayer.getMaxHealth()
     # setMaxHealth 的百分比相对英雄原始最大生命, 工坊读不到 health% 倍率:
