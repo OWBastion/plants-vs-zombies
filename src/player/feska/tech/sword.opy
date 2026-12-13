@@ -2,7 +2,7 @@
 
 # 范围限制用伤害调整的接收者过滤实现: 只把 7 米外僵尸的受伤百分比压到 0, 数组随重算刷新,
 # 僵尸进出 7 米自动生效或失效。与既有伤害加成相乘仍是 0。
-#!define UPGRADE_ROW_DRAW_SWORD ["亮出你的剑", "仅在 15 米内造成伤害，伤害提高 75%，最大生命值提高 50%\n武器附带 40% 吸血", UPGRADE_KIND_TECH, 0, 1, 75, 50, 0, abilityIconString(Hero.GENJI, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_DRAW_SWORD ["亮出你的剑", "仅在 15 米内造成伤害，伤害提高 75%，最大生命值提高 50%\n生命汲取：武器命中回复 75% 伤害量", UPGRADE_KIND_TECH, 0, 1, 75, 50, 0, abilityIconString(Hero.GENJI, Button.ULTIMATE), []]
 
 rule "Feska - Draw sword stats":
     @Event eachPlayer
@@ -34,4 +34,4 @@ rule "Feska - Draw sword lifesteal":
     # 范围外伤害已压到 0, 不会产生吸血; 狂战士禁疗。
     @Condition not eventPlayer.Is_Berserk
 
-    heal(eventPlayer, null, eventDamage * 0.4)
+    heal(eventPlayer, null, eventDamage * 0.75)

@@ -5,7 +5,7 @@
 #!define FESKA_BLOODBATH_FLAT 25
 #!define FESKA_BLOODBATH_MISSING_HP_PERCENT 45
 #!define FESKA_BLOODBATH_COOLDOWN 0.8
-#!define UPGRADE_ROW_BLOODBATH ["浴血奋战", "造成伤害后回复25+45%已损失生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]
+#!define UPGRADE_ROW_BLOODBATH ["浴血奋战", "生命汲取：武器命中回复 25 + 45% 已损失生命值，0.8 秒一次", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]
 
 rule "Feska - Bloodbath":
     @Event playerDealtDamage
