@@ -99,55 +99,53 @@ enum Choice_Kind:
     TECH
     STAT_UPGRADE
 
-# 科技在 Upgrade_Catalog 中的行号。数值是历史索引, 不可重排。
+# 科技在 Upgrade_Catalog 中的行号, 与目录行序逐行对齐, 无空位; 新条目只追加到末尾。
 enum Tech_Id:
     BRUTAL = 0
     GIANT = 1
-    # 索引 2 已移除（生机增幅并入急救用具），保留空位。
-    SELF_REPAIR = 3
-    LIFESTEAL = 4
-    THORNS = 5
-    PRESSURE_COOKER = 6
-    GLASS_CANNON = 7
-    SOUL_PURGE = 14
-    ICE = 15
-    NO_ULTIMATE = 16
-    DRAW_SWORD = 17
-    SNIPER = 18
-    FREEZE_ALL = 19
-    ABILITY_REFRESH = 20
-    HEARTSTEEL = 21
-    SHIELD = 22
-    FLESH_REGENERATION = 23
-    HEALING_TOWER = 24
-    VICTORY_WILL = 25
-    ULTIMATE_CHARGE = 26
-    LONE_WOLF = 27
-    FIRST_AID_KIT = 34
-    RADIANT = 35
-    CRUSADER = 36
-    REACTIVE = 37
-    BERSERK = 38
-    IGNITE = 39
-    CRIT = 40
-    ULTIMATE_LOOP = 41
-    EXECUTE = 42
-    # 近战与前排批: 43..52 与目录末尾追加顺序一致。
-    STEADFAST = 43
-    PAINFUL_HEALING = 44
-    INDOMITABLE = 45
-    RESOLUTE = 46
-    KNOCKDOWN = 47
-    SILVER_BULLET = 48
-    DHARMA = 49
-    DEATH_RATTLE = 50
-    UNYIELDING = 51
-    DEATH_DANCE = 52
-    METHODICAL = 53
-    ULTIMATE_BOT = 54
-    JUDGMENT = 55
-    # 索引 56 与 57 已移除（近战连击、近身格挡），保留空位。
-    BLOODBATH = 58
+    SELF_REPAIR = 2
+    LIFESTEAL = 3
+    THORNS = 4
+    PRESSURE_COOKER = 5
+    GLASS_CANNON = 6
+    SOUL_PURGE = 13
+    ICE = 14
+    NO_ULTIMATE = 15
+    DRAW_SWORD = 16
+    SNIPER = 17
+    FREEZE_ALL = 18
+    ABILITY_REFRESH = 19
+    HEARTSTEEL = 20
+    SHIELD = 21
+    FLESH_REGENERATION = 22
+    HEALING_TOWER = 23
+    VICTORY_WILL = 24
+    ULTIMATE_CHARGE = 25
+    LONE_WOLF = 26
+    FIRST_AID_KIT = 29
+    RADIANT = 30
+    CRUSADER = 31
+    REACTIVE = 32
+    BERSERK = 33
+    IGNITE = 34
+    CRIT = 35
+    ULTIMATE_LOOP = 36
+    EXECUTE = 37
+    # 近战与前排批: 38..47 与目录追加顺序一致。
+    STEADFAST = 38
+    PAINFUL_HEALING = 39
+    INDOMITABLE = 40
+    RESOLUTE = 41
+    KNOCKDOWN = 42
+    SILVER_BULLET = 43
+    DHARMA = 44
+    DEATH_RATTLE = 45
+    UNYIELDING = 46
+    DEATH_DANCE = 47
+    METHODICAL = 48
+    ULTIMATE_BOT = 49
+    JUDGMENT = 50
+    BLOODBATH = 51
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
 # 整池重建型来源(光子护盾/血肉再生/反应装甲)每次重建前按标签清掉旧记录。
@@ -159,17 +157,16 @@ enum Temp_Pool_Id:
     STEADFAST
     PAINFUL_HEALING
 
-# 属性强化在 Upgrade_Catalog 中的行号。数值是历史索引, 不可重排。
+# 属性强化在 Upgrade_Catalog 中的行号, 与目录行序逐行对齐, 无空位。
 enum Stat_Upgrade_Id:
-    DAMAGE = 8
-    HEALTH = 9
-    HEALING = 10
-    BALANCED = 11
-    RESONANCE = 12
-    NOURISHMENT = 13
-    ARMOR = 28
-    DAMAGE_REDUCTION = 29
-    # 30、31、32 的强化已移除, 索引保留, 目录用占位行; 31 受疗并入 HEALING。
+    DAMAGE = 7
+    HEALTH = 8
+    HEALING = 9
+    BALANCED = 10
+    RESONANCE = 11
+    NOURISHMENT = 12
+    ARMOR = 27
+    DAMAGE_REDUCTION = 28
 
 #!define feskaGrowthAt(progress, base, span) round(base + span * progress)
 #!define feskaProgressRatio() min(max((Current_Wave - 1) / max(Total_Wave_Count - 1, 1), 0), 1)

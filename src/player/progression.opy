@@ -513,7 +513,6 @@ rule "Feska - Upgrade catalog":
     Upgrade_Catalog = [
         UPGRADE_ROW_BRUTAL,
         UPGRADE_ROW_GIANT,
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 2；生机增幅已并入急救用具。
         UPGRADE_ROW_SELF_REPAIR,
         UPGRADE_ROW_LIFESTEAL,
         UPGRADE_ROW_THORNS,
@@ -521,7 +520,7 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_GLASS_CANNON,
         ["属性强化：伤害", "造成的伤害提高 8%", UPGRADE_KIND_STAT, 0, 1, 8, 0, 0, 0, []],
         ["属性强化：生命", "最大生命值提高 12%", UPGRADE_KIND_STAT, 0, 1, 0, 12, 0, 0, []],
-        ["属性强化：治疗强度", "造成的治疗与受到的治疗各提高 10%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 10, 0, []],
+        ["属性强化：治疗强度", "造成与受到的治疗提高 10%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 10, 0, []],
         ["属性强化：均衡", "伤害提高 4%，最大生命值提高 6%", UPGRADE_KIND_STAT, 0, 1, 4, 6, 0, 0, []],
         ["属性强化：共鸣", "伤害提高 4%，造成的治疗效果提高 6%", UPGRADE_KIND_STAT, 0, 1, 4, 0, 6, 0, []],
         ["属性强化：养护", "最大生命值提高 6%，造成的治疗效果提高 6%", UPGRADE_KIND_STAT, 0, 1, 0, 6, 6, 0, []],
@@ -541,11 +540,6 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_LONE_WOLF,
         ["属性强化：护甲", "永久获得 25 点可治疗护甲", UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, 0, []],
         ["属性强化：减伤", "受到的伤害降低 3%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, 0, []],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 30；对应强化已移除。
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 31；受疗已并入属性强化：治疗强度。
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 32；对应强化已移除。
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 33。
-        # 索引 34..38 由 vars.opy 的 Tech_Id.FIRST_AID_KIT..Tech_Id.BERSERK 固定, 必须排在属性强化之后。
         UPGRADE_ROW_FIRST_AID_KIT,
         UPGRADE_ROW_RADIANT,
         UPGRADE_ROW_CRUSADER,
@@ -555,7 +549,7 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_CRIT,
         UPGRADE_ROW_ULTIMATE_LOOP,
         UPGRADE_ROW_EXECUTE,
-        # 索引 43..53: 后续批次, 只能追加在末尾。
+        # 后续批次, 只能追加在末尾。
         UPGRADE_ROW_STEADFAST,
         UPGRADE_ROW_PAINFUL_HEALING,
         UPGRADE_ROW_INDOMITABLE,
@@ -569,8 +563,6 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_METHODICAL,
         UPGRADE_ROW_ULTIMATE_BOT,
         UPGRADE_ROW_JUDGMENT,
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 56；近战连击已移除。
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 57；近身格挡已移除。
         UPGRADE_ROW_BLOODBATH
     ]
     Tech_Catalog_Indexes = []
