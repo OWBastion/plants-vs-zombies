@@ -4,7 +4,6 @@
 # 回补量必须夹住当前可恢复生命: 满血挨打时回补会被最大生命截断, 而 DOT 不会, 否则玩家凭空多受伤。
 # 流血来源传 null, 其他"受到伤害"类科技(坚定/痛苦疗愈/坚韧/十字军)都带 attacker != null, 不会连锁触发。
 # 狂战士禁疗期间回补为 0, 此时同步跳过 DOT, 不做纯多扣。
-# 40~100 按进攻波次成长, 前半程到顶(与其他成长型科技同一口径)。
 #!define FESKA_DEATH_DANCE_SHARE 0.5
 #!define FESKA_DEATH_DANCE_SECONDS 2
 #!define UPGRADE_ROW_DEATH_DANCE ["死亡之舞", "受到的50%伤害在 2 秒内以流血形式扣除\n参与消灭回复 40～100 + 10% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]

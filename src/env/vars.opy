@@ -237,7 +237,6 @@ playervar Damage_Modification_Id
 playervar Damage_Modification_Percent
 playervar Received_Modification_Id
 playervar Received_Modification_Percent
-# 亮出你的剑: 把 7 米外僵尸受伤压到 0 的伤害调整句柄。
 playervar Sword_Range_Modification_Id
 playervar Card_Upgrade_Ids
 # 本轮候选: 发牌时先写入过滤后的抽池, 抽完即裁剪成本轮刷新预留(未上屏的 3 张)。
