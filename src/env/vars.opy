@@ -169,8 +169,7 @@ enum Stat_Upgrade_Id:
     NOURISHMENT = 13
     ARMOR = 28
     DAMAGE_REDUCTION = 29
-    # 30 与 32 的强化已移除, 索引保留, 目录用占位行。
-    HEALING_RECEIVED = 31
+    # 30、31、32 的强化已移除, 索引保留, 目录用占位行; 31 受疗并入 HEALING。
 
 #!define feskaGrowthAt(progress, base, span) round(base + span * progress)
 #!define feskaProgressRatio() min(max((Current_Wave - 1) / max(Total_Wave_Count - 1, 1), 0), 1)

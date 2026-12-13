@@ -354,7 +354,8 @@ rule "Feska - Confirm card":
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.DAMAGE_REDUCTION:
         eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] += 3
         feskaRefreshMods()
-    elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.HEALING_RECEIVED:
+    elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.HEALING:
+        # 治疗强度: 造成治疗由目录列写入, 受到治疗每选一次 +10%。
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED] += 1
         eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
     Target_Player = eventPlayer
@@ -520,7 +521,7 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_GLASS_CANNON,
         ["属性强化：伤害", "造成的伤害提高 8%", UPGRADE_KIND_STAT, 0, 1, 8, 0, 0, 0, []],
         ["属性强化：生命", "最大生命值提高 12%", UPGRADE_KIND_STAT, 0, 1, 0, 12, 0, 0, []],
-        ["属性强化：治疗", "造成的治疗效果提高 12%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 12, 0, []],
+        ["属性强化：治疗强度", "造成的治疗与受到的治疗各提高 10%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 10, 0, []],
         ["属性强化：均衡", "伤害提高 4%，最大生命值提高 6%", UPGRADE_KIND_STAT, 0, 1, 4, 6, 0, 0, []],
         ["属性强化：共鸣", "伤害提高 4%，造成的治疗效果提高 6%", UPGRADE_KIND_STAT, 0, 1, 4, 0, 6, 0, []],
         ["属性强化：养护", "最大生命值提高 6%，造成的治疗效果提高 6%", UPGRADE_KIND_STAT, 0, 1, 0, 6, 6, 0, []],
@@ -541,7 +542,7 @@ rule "Feska - Upgrade catalog":
         ["属性强化：护甲", "永久获得 25 点可治疗护甲", UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, 0, []],
         ["属性强化：减伤", "受到的伤害降低 3%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, 0, []],
         [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 30；对应强化已移除。
-        ["属性强化：受疗", "受到的治疗效果提高 10%", UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, 0, []],
+        [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 31；受疗已并入属性强化：治疗强度。
         [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 32；对应强化已移除。
         [0, 0, 0, 0, 0, 0, 0, 0, 0, []], # 保留索引 33。
         # 索引 34..38 由 vars.opy 的 Tech_Id.FIRST_AID_KIT..Tech_Id.BERSERK 固定, 必须排在属性强化之后。
