@@ -170,8 +170,6 @@ enum Stat_Upgrade_Id:
 
 #!define feskaGrowthAt(progress, base, span) round(base + span * progress)
 #!define feskaProgressRatio() min(max((Current_Wave - 1) / max(Total_Wave_Count - 1, 1), 0), 1)
-# 预览成长按实际结算波次: 进攻阶段用当前波, 准备阶段用即将进攻的下一波, 避免显示与结算错一波。
-#!define feskaPreviewProgress() min(max(((Current_Wave if Is_Attack_Phase else Finished_Wave_Count + 1) - 1) / max(Total_Wave_Count - 1, 1), 0), 1)
 #!define feskaGrowthHeartsteel() feskaGrowthAt(feskaProgressRatio(), 1, 24)
 #!define feskaPoolGrowthValue() feskaGrowthAt(feskaProgressRatio(), 50, 200)
 # 可持有的科技数上限: 开局第 0 波(首轮准备阶段)即可选第 1 项, 之后每完成 2 波进攻再开一项。
