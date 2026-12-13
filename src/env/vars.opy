@@ -170,7 +170,13 @@ enum Stat_Upgrade_Id:
 
 #!define feskaGrowthAt(progress, base, span) round(base + span * progress)
 #!define feskaProgressRatio() min(max((Current_Wave - 1) / max(Total_Wave_Count - 1, 1), 0), 1)
-#!define feskaGrowthHeartsteel() feskaGrowthAt(feskaProgressRatio(), 1, 24)
+# 心之钢成长只覆盖总波次的一半: 后半程维持满值, 不在最终波才到顶。改分母即改压缩程度。
+#!define feskaHeartsteelProgressRatio() min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1)
+#!define feskaGrowthHeartsteel() feskaGrowthAt(feskaHeartsteelProgressRatio(), 10, 15)
+# 歌利亚体型倍率与心之钢每层体型增量。Start Scaling Player 的 Scale 无 2.0 上限(设 8 即 8 倍),
+# 但玩家越大服务器负载越高, 极端值需配合 Disable Movement Collision With Environment。
+#!define feskaGiantScale() 2
+#!define feskaHeartsteelScaleStep() 0.06
 #!define feskaPoolGrowthValue() feskaGrowthAt(feskaProgressRatio(), 50, 200)
 # 可持有的科技数上限: 开局第 0 波(首轮准备阶段)即可选第 1 项, 之后每完成 2 波进攻再开一项。
 #!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
