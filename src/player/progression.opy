@@ -168,6 +168,7 @@ rule "Feska - Initialize player":
     eventPlayer.Victory_Will_Effect_End = 0
     eventPlayer.Tech_Effect_Ids = []
     eventPlayer.Missing_Health_Percent = 0
+    eventPlayer.Revenge_Dead_Teammates = 0
     eventPlayer.Is_Resolute = false
     eventPlayer.Resolute_Until = 0
     eventPlayer.Bloodbath_Next_At = 0
@@ -544,6 +545,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/judgment.opy"
 #!include "feska/tech/bloodbath.opy"
 #!include "feska/tech/cooldown_loop.opy"
+#!include "feska/tech/revenge.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -603,7 +605,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_JUDGMENT,
         UPGRADE_ROW_BLOODBATH,
         UPGRADE_ROW_COOLDOWN_LOOP,
-        UPGRADE_ROW_COOLDOWN_LOOP_GROWTH
+        UPGRADE_ROW_COOLDOWN_LOOP_GROWTH,
+        UPGRADE_ROW_REVENGE
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
