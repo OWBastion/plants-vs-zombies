@@ -331,7 +331,7 @@ settings {
                 "enablePrimaryFire": false,
                 "enableAbility2": false,
                 "ability1Cooldown%": 300,
-                "projectileSpeed%": 10,
+                "projectileSpeed%": 100,
                 "combatUltGen%": 80,
                 "health%": 400,
                 "ultGen%": 80,
