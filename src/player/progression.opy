@@ -118,6 +118,12 @@ def feskaDealCards():
             if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
                 for Loop_Index in range(3):
                     Target_Player.Seen_Tech_Ids.append(Target_Player.Card_Upgrade_Ids[Loop_Index])
+            # 卡面上屏即播放纳米激素强化音效; 重发时先销毁旧实体, 不叠加。到期由清理规则负责。
+            if Target_Player.Choice_Sound_Effect_Id != null:
+                destroyEffect(Target_Player.Choice_Sound_Effect_Id)
+            createEffect(Target_Player, Effect.ANA_NANO_BOOSTED_SOUND, Color.WHITE, Target_Player, 10, EffectReeval.NONE)
+            Target_Player.Choice_Sound_Effect_Id = getLastCreatedEntity()
+            Target_Player.Choice_Sound_Until = getTotalTimeElapsed() + 8
 
 
 rule "Feska - Initialize player":
@@ -147,6 +153,8 @@ rule "Feska - Initialize player":
     eventPlayer.Card_Rerolled_Flags = [false, false, false]
     eventPlayer.Restored_For_Hero = eventPlayer.getHero()
     eventPlayer.Needs_Stat_Restore = false
+    eventPlayer.Choice_Sound_Effect_Id = null
+    eventPlayer.Choice_Sound_Until = 0
     eventPlayer.Armor_Health_Pool = null
     eventPlayer.Elimination_Baseline = 0
     eventPlayer.Heartsteel_Flat_Health = 0
@@ -190,6 +198,9 @@ rule "Feska - Release player modifier":
         stopDamageModification(eventPlayer.Received_Modification_Id)
     if eventPlayer.Sword_Range_Modification_Id != null:
         stopDamageModification(eventPlayer.Sword_Range_Modification_Id)
+    if eventPlayer.Choice_Sound_Effect_Id != null:
+        destroyEffect(eventPlayer.Choice_Sound_Effect_Id)
+        eventPlayer.Choice_Sound_Effect_Id = null
     eventPlayer.Damage_Modification_Id = null
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
@@ -380,6 +391,16 @@ rule "Feska - Confirm card":
     waitUntil(not eventPlayer.isHoldingButton(Button.CROUCH))
     eventPlayer.Is_Choice_Locked = false
     eventPlayer.Is_Card_Panel_Visible = true
+
+
+rule "Feska - Stop choice sound":
+    @Event eachPlayer
+    @Team 2
+    @Condition eventPlayer.Choice_Sound_Effect_Id != null
+    @Condition getTotalTimeElapsed() >= eventPlayer.Choice_Sound_Until
+
+    destroyEffect(eventPlayer.Choice_Sound_Effect_Id)
+    eventPlayer.Choice_Sound_Effect_Id = null
 
 
 rule "Feska - Restore stats on hero change or respawn":

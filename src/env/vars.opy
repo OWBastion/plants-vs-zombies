@@ -306,3 +306,6 @@ playervar Cooldown_Last_Seen
 # 同一次扫描的读数工作值, 避免同一条表达式重复读取冷却。
 playervar Cooldown_Probe
 playervar Cooldown_Button
+# 选牌音效: 卡面上屏时创建的纳米激素强化音效实体与到期绝对时间, 到期由清理规则销毁。
+playervar Choice_Sound_Effect_Id
+playervar Choice_Sound_Until
