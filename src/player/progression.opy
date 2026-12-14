@@ -43,6 +43,24 @@ def feskaStopBerserk():
         Target_Player.setHealingReceived(100 + 10 * Target_Player.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
 
 
+def feskaApplyOnePunchAttackLocks():
+    @Name "Feska - apply one punch attack locks"
+
+    # 特判英雄的近身攻击就是主/副武器, 禁用对应按钮会连近身一起禁掉。
+    if Target_Player.getHero() in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES:
+        Target_Player.setPrimaryFireEnabled(true)
+    else:
+        Target_Player.setPrimaryFireEnabled(false)
+    if Target_Player.getHero() in FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES:
+        Target_Player.setSecondaryFireEnabled(true)
+    else:
+        Target_Player.setSecondaryFireEnabled(false)
+    Target_Player.setAbility1Enabled(false)
+    Target_Player.setAbility2Enabled(false)
+    Target_Player.setUltEnabled(false)
+    Target_Player.setMeleeEnabled(true)
+
+
 def feskaRefreshShields():
     @Name "Feska - refresh photon shields"
 
@@ -454,13 +472,8 @@ rule "Feska - Restore stats on hero change or respawn":
         eventPlayer.setAbility1Enabled(false)
         eventPlayer.setAbility2Enabled(false)
     if Tech_Id.ONE_PUNCH in eventPlayer.Owned_Tech_Ids:
-        # 全部攻击方式都被禁用, 换英雄/重生后重放, 只保留近身攻击。
-        eventPlayer.setPrimaryFireEnabled(false)
-        eventPlayer.setSecondaryFireEnabled(false)
-        eventPlayer.setAbility1Enabled(false)
-        eventPlayer.setAbility2Enabled(false)
-        eventPlayer.setUltEnabled(false)
-        eventPlayer.setMeleeEnabled(true)
+        # 换英雄/重生后重放, 按当前英雄保留近身攻击对应的按钮。
+        feskaApplyOnePunchAttackLocks()
     Target_Player = eventPlayer
     feskaApplyArmorPool()
     feskaApplyHeartsteelPool()
