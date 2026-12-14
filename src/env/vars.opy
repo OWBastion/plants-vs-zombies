@@ -198,8 +198,10 @@ enum Stat_Upgrade_Id:
 #!define feskaBerserkPercent(p) (2100 + 21 * p.Bonus_By_Stat[Stat_Bonus.HEALTH] + 2000 * (p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR]) / p.Base_Max_Health)
 #!define feskaBerserkMaxHealth(p) (21 * feskaMaxHealth(p))
 # 复仇: 每失去一名队友(当前阵亡队友数)的增伤与全能吸血百分点。
+# 阵亡人数由队伍人数与存活人数现算, 不存状态; 持有者存活时差值就是阵亡队友数。
 #!define FESKA_REVENGE_PER_TEAMMATE 25
-#!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + FESKA_REVENGE_PER_TEAMMATE * p.Revenge_Dead_Teammates + p.Missing_Health_Percent)
+#!define feskaRevengeDeadTeammates() (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2))
+#!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (FESKA_REVENGE_PER_TEAMMATE * feskaRevengeDeadTeammates() if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent)
 # 减伤按加算: 属性强化、一夫当关、坚韧、不屈意志相加后统一封顶 90%, 最低仍受 10% 伤害。
 #!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
 # 缺失生命百分比: 分母用可计入最大生命值, 生命池吸收掉的部分不算失血(护盾挡下的伤害不该给增伤)。
@@ -324,5 +326,3 @@ playervar Cooldown_Probe
 # 选牌音效: 卡面上屏时创建的纳米激素强化音效实体与到期绝对时间, 到期由清理规则销毁。
 playervar Choice_Sound_Effect_Id
 playervar Choice_Sound_Until
-# 复仇: 当前阵亡队友数(不含本人), 低频规则维护, 同时驱动增伤与全能吸血。
-playervar Revenge_Dead_Teammates

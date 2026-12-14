@@ -168,7 +168,6 @@ rule "Feska - Initialize player":
     eventPlayer.Victory_Will_Effect_End = 0
     eventPlayer.Tech_Effect_Ids = []
     eventPlayer.Missing_Health_Percent = 0
-    eventPlayer.Revenge_Dead_Teammates = 0
     eventPlayer.Is_Resolute = false
     eventPlayer.Resolute_Until = 0
     eventPlayer.Bloodbath_Next_At = 0
