@@ -11,7 +11,7 @@ rule "Players - Round Lead Time Start":
     if Debug_Enabled:
         logToInspector("[波次] 备战开始 第 {0} 波 英雄池 {1} 队列 {2} 队伍1 {3} 备战时长 {4}".format(Current_Wave + 1, len(Zombie_Hero_Pool), len(Zombie_Wave_Heroes), getNumberOfPlayers(Team.1), Wave_Prep_Duration))
     chaseOverTime(Wave_Prep_Time_Left, 0, Wave_Prep_Duration, ChaseTimeReeval.NONE)
-    bigMessage(getAllPlayers(), "第 {0} 波即将开始".format(Current_Wave + 1))
+    bigMessage(getAllPlayers(), ("最后一波即将开始" if Current_Wave + 1 == Total_Wave_Count else "第 {0} 波即将开始".format(Current_Wave + 1)))
 
 
 rule "Players - Round Lead Time End":
@@ -35,7 +35,7 @@ rule "Players - Round Attack Start":
     @Condition Is_Attack_Phase
 
     getPlayers(Team.1).clearStatusEffect(Status.INVINCIBLE)
-    bigMessage(getAllPlayers(), "第 {0} 波进攻".format(Current_Wave))
+    bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == Total_Wave_Count else "第 {0} 波进攻".format(Current_Wave)))
     chaseOverTime(Wave_Attack_Time_Left, 0, Wave_Attack_Duration, ChaseTimeReeval.NONE)
 
 
@@ -55,8 +55,6 @@ rule "Players - Round Attack End":
     # 先结算已持有四项科技的玩家, 再开放本波的新科技机会。
     getPlayers(Team.2).filter(lambda player: not player.isDummy() and len(player.Owned_Tech_Ids) == MAX_TECH_COUNT).Pending_Stat_Upgrade_Count += 1
     Finished_Wave_Count = Current_Wave
-    if Endless_Enabled and Finished_Wave_Count == Total_Wave_Count:
-        bigMessage(getAllPlayers(), "已守住全部 {0} 波，无尽模式继续".format(Total_Wave_Count))
     Is_Attack_Phase = false
     Wave_Prep_Time_Left = Wave_Prep_Duration
     if isGameInProgress() and Finished_Wave_Count % Player_Respawn_Wave_Interval == 0:
