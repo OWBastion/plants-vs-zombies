@@ -453,6 +453,14 @@ rule "Feska - Restore stats on hero change or respawn":
         # 换英雄/重生会重置技能启用状态, 和回归基本功一样按持有状态重放。
         eventPlayer.setAbility1Enabled(false)
         eventPlayer.setAbility2Enabled(false)
+    if Tech_Id.ONE_PUNCH in eventPlayer.Owned_Tech_Ids:
+        # 全部攻击方式都被禁用, 换英雄/重生后重放, 只保留近身攻击。
+        eventPlayer.setPrimaryFireEnabled(false)
+        eventPlayer.setSecondaryFireEnabled(false)
+        eventPlayer.setAbility1Enabled(false)
+        eventPlayer.setAbility2Enabled(false)
+        eventPlayer.setUltEnabled(false)
+        eventPlayer.setMeleeEnabled(true)
     Target_Player = eventPlayer
     feskaApplyArmorPool()
     feskaApplyHeartsteelPool()
@@ -546,6 +554,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/bloodbath.opy"
 #!include "feska/tech/cooldown_loop.opy"
 #!include "feska/tech/revenge.opy"
+#!include "feska/tech/one_punch.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -606,7 +615,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_BLOODBATH,
         UPGRADE_ROW_COOLDOWN_LOOP,
         UPGRADE_ROW_COOLDOWN_LOOP_GROWTH,
-        UPGRADE_ROW_REVENGE
+        UPGRADE_ROW_REVENGE,
+        UPGRADE_ROW_ONE_PUNCH
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []

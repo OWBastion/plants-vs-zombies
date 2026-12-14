@@ -152,6 +152,7 @@ enum Tech_Id:
     COOLDOWN_LOOP = 52
     COOLDOWN_LOOP_GROWTH = 53
     REVENGE = 54
+    ONE_PUNCH = 55
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
 # 整池重建型来源(光子护盾/血肉再生/反应装甲)每次重建前按标签清掉旧记录。
