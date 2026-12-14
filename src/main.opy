@@ -748,7 +748,6 @@ settings {
                 "ability1Distance%": 300,
                 "damageDealt%": 115,
                 "projectileSpeed%": 115,
-                "无需装弹": "开启",
                 "healingDealt%": 160,
                 "ability2Cooldown%": 53
             },
@@ -804,6 +803,7 @@ settings {
                 "projectileSpeed%": 115,
                 "healingDealt%": 125,
                 "movementSpeed%": 100,
+                "ammoClipSize%": 150,
             }
         }
     },
