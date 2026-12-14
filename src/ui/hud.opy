@@ -1,4 +1,5 @@
 #!mainFile "../main.opy"
+#!setupTags
 
 # 与 main.opy 设置说明里的版本号保持一致。
 #!define MODE_VERSION "v26.1214.1"
@@ -14,11 +15,11 @@
 #!define hudTechEntry(slot) ("【{0}】\n{1}\n".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME], "{0}".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_DESCRIPTION]).replace("\n", "")) if len(localPlayer.Owned_Tech_Ids) > slot else "")
 
 
-# 属性栏前缀用字符符号: 技能图标与属性含义不对应, 玩家无法从图标直接读出属性。
-#!define HUD_SYMBOL_HEALTH "♥"
-#!define HUD_SYMBOL_DAMAGE "⚔"
-#!define HUD_SYMBOL_HEALING "✚"
-#!define HUD_SYMBOL_REDUCTION "◇"
+# 属性栏前缀用游戏内纹理标签: setupTags 自动生成取未转义 '<' 的规则, 文本里用 <tx...> 显示纹理。
+#!define HUD_SYMBOL_HEALTH "<tx0C0000000003A2C8>"
+#!define HUD_SYMBOL_DAMAGE "<tx0C000000000039D7>"
+#!define HUD_SYMBOL_HEALING "<tx0C00000000004123>"
+#!define HUD_SYMBOL_REDUCTION "<tx0C0000000002E842>"
 #!define hudBonus(stat) localPlayer.Bonus_By_Stat[stat]
 # 生命/增伤/治疗强度始终显示, 减伤为 0 时不显示, 避免一排 0 挤在一起。
 #!define hudStat(symbol, shown, text) ("{0} {1}    ".format(symbol, text) if shown else "")
