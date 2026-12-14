@@ -2,7 +2,7 @@
 
 # 工坊没有伤前固定点数减伤动作(startDamageModification 只接受百分比), 只能用受伤后回补实现。
 # 已知缺口: 一击致死的伤害无法回补(playerTookDamage 触发时玩家已死亡, setHealth 不生效), 本方案不防秒杀。
-#!define UPGRADE_ROW_CRUSADER ["十字军铠甲", "受到伤害时抵消 15～80 点伤害（随波次成长）", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REINHARDT, Button.PRIMARY_FIRE), []]
+#!define UPGRADE_ROW_CRUSADER ["十字军铠甲", "受到伤害时抵消 15～80 点伤害（随波次成长）", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 #!define feskaCrusaderFlat() feskaGrowthAt(feskaGrowthProgressRatio(), 15, 65)
 
 rule "Feska - Crusader armor":

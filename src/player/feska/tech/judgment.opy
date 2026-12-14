@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_JUDGMENT ["裁决使", "造成最后一击时，刷新所有技能冷却", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_JUDGMENT ["裁决使", "造成最后一击时，刷新所有技能冷却", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Judgment":
     @Event playerDealtFinalBlow

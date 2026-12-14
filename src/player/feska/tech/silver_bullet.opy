@@ -7,7 +7,7 @@
 # 百分比部分按目标最大生命值结算, 高波次僵尸血量缩放后仍保值。
 #!define FESKA_SILVER_BULLET_PERCENT 4
 #!define FESKA_SILVER_BULLET_MAX_HEALTH_SHARE 0.05
-#!define UPGRADE_ROW_SILVER_BULLET ["银质子弹", "弹匣的最后一枚子弹额外造成 400% 伤害，并追加目标最大生命值 5% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.CASSIDY, Button.PRIMARY_FIRE), []]
+#!define UPGRADE_ROW_SILVER_BULLET ["银质子弹", "弹匣的最后一枚子弹额外造成 400% 伤害，并追加目标最大生命值 5% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Silver bullet track ammo":
     @Event eachPlayer

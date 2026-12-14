@@ -71,14 +71,12 @@ globalvar Endless_Enabled
 #!define UPGRADE_COLUMN_DAMAGE 5
 #!define UPGRADE_COLUMN_HEALTH 6
 #!define UPGRADE_COLUMN_HEALING 7
-# 仅科技行有图标列; 属性强化行填 0。
-#!define UPGRADE_COLUMN_ICON 8
 # 技能强化的适配英雄池, 只有 UPGRADE_KIND_SKILL 行有内容, 其他行填空数组。
-#!define UPGRADE_COLUMN_HERO_POOL 9
+#!define UPGRADE_COLUMN_HERO_POOL 8
 
 #!define UPGRADE_KIND_TECH 1
 #!define UPGRADE_KIND_STAT 2
-# 技能强化占用科技槽位与选择节奏, 但只对第 10 列英雄池里的英雄入池。
+# 技能强化占用科技槽位与选择节奏, 但只对第 9 列英雄池里的英雄入池。
 #!define UPGRADE_KIND_SKILL 3
 #!define MAX_TECH_COUNT 4
 # 浴血奋战只对近战/贴身英雄发牌: 远程英雄不进候选池。

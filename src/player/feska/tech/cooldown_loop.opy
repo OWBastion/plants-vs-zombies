@@ -8,8 +8,8 @@
 # 两个科技互斥(同时持有会重复压缩同一次冷却), 共用一条扫描规则与一份状态, 因此放在同一个文件。
 #!define feskaCooldownKeep(p) (0.5 if Tech_Id.COOLDOWN_LOOP in p.Owned_Tech_Ids else (100 - feskaCooldownGrowthPercent()) / 100)
 
-#!define UPGRADE_ROW_COOLDOWN_LOOP ["循环往复", "技能 1、技能 2 与副武器的冷却减少 50%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.TRACER, Button.ABILITY_2), []]
-#!define UPGRADE_ROW_COOLDOWN_LOOP_GROWTH ["无限循环往复", "技能 1、技能 2 与副武器的冷却减少 20%，每完成一波进攻额外减少 5%，最多 80%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.TRACER, Button.ABILITY_1), []]
+#!define UPGRADE_ROW_COOLDOWN_LOOP ["循环往复", "技能 1、技能 2 与副武器的冷却减少 50%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_COOLDOWN_LOOP_GROWTH ["无限循环往复", "技能 1、技能 2 与副武器的冷却减少 20%，每完成一波进攻额外减少 5%，最多 80%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Cooldown loop":
     @Event eachPlayer

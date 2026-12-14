@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_HEARTSTEEL ["心之钢", "每参与消灭 20 次，体型增大 6%，并永久提升\n10~25（随波次成长）+ 3% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.JUNKER_QUEEN, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_HEARTSTEEL ["心之钢", "每参与消灭 20 次，体型增大 6%，并永久提升\n10~25（随波次成长）+ 3% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Heartsteel":
     @Event eachPlayer

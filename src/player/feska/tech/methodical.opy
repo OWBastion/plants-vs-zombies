@@ -7,7 +7,7 @@
 # 百分比部分按目标最大生命值结算, 高波次僵尸血量缩放后仍保值。
 #!define FESKA_METHODICAL_DAMAGE_PER_AMMO 10
 #!define FESKA_METHODICAL_MAX_HEALTH_SHARE 0.02
-#!define UPGRADE_ROW_METHODICAL ["一板一眼", "弹匣上限变为 1，每次命中时附加 10 × 失去弹药数 + 目标最大生命值 2% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.WIDOWMAKER, Button.PRIMARY_FIRE), []]
+#!define UPGRADE_ROW_METHODICAL ["一板一眼", "弹匣上限变为 1，每次命中时附加 10 × 失去弹药数 + 目标最大生命值 2% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Methodical clip":
     @Event eachPlayer

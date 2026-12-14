@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_ULTIMATE_LOOP ["终极循环往复", "终极技能消灭敌人时，返还 25% 终极技能充能", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REINHARDT, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_ULTIMATE_LOOP ["终极循环往复", "终极技能消灭敌人时，返还 25% 终极技能充能", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Ultimate loop":
     @Event playerDealtFinalBlow

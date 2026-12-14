@@ -6,7 +6,7 @@
 # 狂战士禁疗期间回补为 0, 此时同步跳过 DOT, 不做纯多扣。
 #!define FESKA_DEATH_DANCE_SHARE 0.5
 #!define FESKA_DEATH_DANCE_SECONDS 2
-#!define UPGRADE_ROW_DEATH_DANCE ["死亡之舞", "受到的50%伤害在 2 秒内以流血形式扣除\n参与消灭回复 40～100 + 10% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.REAPER, Button.ABILITY_2), []]
+#!define UPGRADE_ROW_DEATH_DANCE ["死亡之舞", "受到的50%伤害在 2 秒内以流血形式扣除\n参与消灭回复 40～100 + 10% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Death dance":
     @Event playerTookDamage

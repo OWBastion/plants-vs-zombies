@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_GIANT ["歌利亚巨人", "最大生命值提高 100%，体型增大 100%", UPGRADE_KIND_TECH, 0, 1, 0, 100, 0, abilityIconString(Hero.WINSTON, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_GIANT ["歌利亚巨人", "最大生命值提高 100%，体型增大 100%", UPGRADE_KIND_TECH, 0, 1, 0, 100, 0, []]
 
 rule "Feska - Giant":
     @Event eachPlayer

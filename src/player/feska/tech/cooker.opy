@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_PRESSURE_COOKER ["高压锅", "每秒对 15 米内的所有僵尸造成自身最大生命值 8% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.TORBJORN, Button.ULTIMATE), []]
+#!define UPGRADE_ROW_PRESSURE_COOKER ["高压锅", "每秒对 15 米内的所有僵尸造成自身最大生命值 8% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Pressure cooker":
     @Event eachPlayer

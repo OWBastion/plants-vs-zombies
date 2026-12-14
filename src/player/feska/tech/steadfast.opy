@@ -2,7 +2,7 @@
 
 #!define FESKA_STEADFAST_MAX_STACKS 5
 #!define FESKA_STEADFAST_SECONDS 5
-#!define UPGRADE_ROW_STEADFAST ["坚定", "受到伤害时获得 12% 最大生命值的临时护甲\n最多 5 层，每层独立持续 5 秒", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, abilityIconString(Hero.BRIGITTE, Button.PRIMARY_FIRE), []]
+#!define UPGRADE_ROW_STEADFAST ["坚定", "受到伤害时获得 12% 最大生命值的临时护甲\n最多 5 层，每层独立持续 5 秒", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Steadfast":
     @Event playerTookDamage
