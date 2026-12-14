@@ -21,6 +21,6 @@ for (const name of cooldownNames) {
 // #!setupTags 自动生成的取 '<' 规则是「持续 - 全局」, 末尾会「移除所有机器人」。
 // 本模式的僵尸也是 dummy bot, 每帧清空会杀掉全部僵尸。加一次性守卫: 只在 __holygrail__ 尚未取得时运行。
 const setupRule = '规则 ("OverPy <\u00ADtx> / <\u00ADfg> setup code") {\n    事件 {\n        持续 - 全局;\n    }\n';
-content = content.replace(setupRule, `${setupRule}    条件 {\n        全局.__holygrail__ == 空数组;\n    }\n`);
+content = content.replace(setupRule, `${setupRule}    条件 {\n        全局.__holygrail__ == 0;\n    }\n`);
 
 fs.writeFileSync(path, content);
