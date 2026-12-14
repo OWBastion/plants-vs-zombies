@@ -14,16 +14,16 @@
 #!define hudTechEntry(slot) ("【{0}】\n{1}\n".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME], "{0}".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_DESCRIPTION]).replace("\n", "")) if len(localPlayer.Owned_Tech_Ids) > slot else "")
 
 
-# 属性栏图标; 属性强化没有对应技能, 取含义相近的英雄技能。
-#!define HUD_ICON_DAMAGE abilityIconString(Hero.SOLDIER, Button.ULTIMATE)
-#!define HUD_ICON_HEALTH abilityIconString(Hero.REINHARDT, Button.ULTIMATE)
-#!define HUD_ICON_HEALING abilityIconString(Hero.ANA, Button.PRIMARY_FIRE)
-#!define HUD_ICON_ARMOR abilityIconString(Hero.BRIGITTE, Button.ULTIMATE)
-#!define HUD_ICON_REDUCTION abilityIconString(Hero.REINHARDT, Button.SECONDARY_FIRE)
-#!define HUD_ICON_HEALING_RECEIVED abilityIconString(Hero.MOIRA, Button.PRIMARY_FIRE)
+# 属性栏前缀用字符符号: 技能图标与属性含义不对应, 玩家无法从图标直接读出属性。
+#!define HUD_SYMBOL_DAMAGE "⚔"
+#!define HUD_SYMBOL_HEALTH "♥"
+#!define HUD_SYMBOL_HEALING "✚"
+#!define HUD_SYMBOL_ARMOR "⛨"
+#!define HUD_SYMBOL_REDUCTION "◇"
+#!define HUD_SYMBOL_HEALING_RECEIVED "⊕"
 #!define hudBonus(stat) localPlayer.Bonus_By_Stat[stat]
 # 第一行四项始终显示, 其余项数值为 0 时整段不显示, 避免一排 0 挤在一起。
-#!define hudStat(icon, shown, text) ("{0}{1}    ".format(icon, text) if shown else "")
+#!define hudStat(symbol, shown, text) ("{0} {1}    ".format(symbol, text) if shown else "")
 
 
 rule "Players - HUD - Hide built-in HUD":
@@ -49,4 +49,4 @@ rule "Players - HUD - Show own tech":
 
 # 个人属性放在屏幕下方: HUD 文本无法直接贴底, 与 Bastion 一样用开头的换行把内容挤到底部。
 rule "Players - HUD - Show own stats":
-    hudSubtext(localPlayer if localPlayer.Is_Initialized else [], "{0}{1}".format("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", "{0}{1}{2}{3}\n{4}{5}".format(hudStat(HUD_ICON_DAMAGE, true, "+{0}%".format(hudBonus(Stat_Bonus.DAMAGE))), hudStat(HUD_ICON_HEALTH, true, "{0}%".format(100 + hudBonus(Stat_Bonus.HEALTH))), hudStat(HUD_ICON_HEALING, true, "+{0}%".format(hudBonus(Stat_Bonus.HEALING))), hudStat(HUD_ICON_ARMOR, true, "+{0}".format(25 * hudBonus(Stat_Bonus.ARMOR))), hudStat(HUD_ICON_REDUCTION, hudBonus(Stat_Bonus.DAMAGE_REDUCTION) != 0, "{0}%".format(hudBonus(Stat_Bonus.DAMAGE_REDUCTION))), hudStat(HUD_ICON_HEALING_RECEIVED, hudBonus(Stat_Bonus.HEALING_RECEIVED) != 0, "+{0}%".format(10 * hudBonus(Stat_Bonus.HEALING_RECEIVED))))), HudPosition.TOP, 9, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
+    hudSubtext(localPlayer if localPlayer.Is_Initialized else [], "{0}{1}".format("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", "{0}{1}{2}{3}\n{4}{5}".format(hudStat(HUD_SYMBOL_DAMAGE, true, "+{0}%".format(hudBonus(Stat_Bonus.DAMAGE))), hudStat(HUD_SYMBOL_HEALTH, true, "{0}%".format(100 + hudBonus(Stat_Bonus.HEALTH))), hudStat(HUD_SYMBOL_HEALING, true, "+{0}%".format(hudBonus(Stat_Bonus.HEALING))), hudStat(HUD_SYMBOL_ARMOR, true, "+{0}".format(25 * hudBonus(Stat_Bonus.ARMOR))), hudStat(HUD_SYMBOL_REDUCTION, hudBonus(Stat_Bonus.DAMAGE_REDUCTION) != 0, "{0}%".format(hudBonus(Stat_Bonus.DAMAGE_REDUCTION))), hudStat(HUD_SYMBOL_HEALING_RECEIVED, hudBonus(Stat_Bonus.HEALING_RECEIVED) != 0, "+{0}%".format(10 * hudBonus(Stat_Bonus.HEALING_RECEIVED))))), HudPosition.TOP, 9, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
