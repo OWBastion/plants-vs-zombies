@@ -142,7 +142,8 @@ rule "Feska - Initialize player":
     # 加入时预生成静态抽池, 首次发牌只叠加随局面变化的过滤。
     eventPlayer.Tech_Pool_Base = []
     eventPlayer.Tech_Pool_Base_Hero = null
-    eventPlayer.Cooldown_Last_Seen = [0, 0, 0]
+    eventPlayer.Cooldown_Last_Seen = [0, 0, 0, 0, 0]
+    eventPlayer.Cooldown_Applied = [false, false, false, false, false]
     eventPlayer.Pending_Stat_Upgrade_Count = 0
     eventPlayer.Taken_Stat_Upgrade_Count = 0
     eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
@@ -428,7 +429,8 @@ rule "Feska - Restore stats on hero change or respawn":
     eventPlayer.Needs_Stat_Restore = false
     eventPlayer.Is_Choice_Locked = false
     # 换英雄/重生会重置全部技能冷却, 旧的读数比新冷却大时会把第一次施放误判成"冷却下降"。
-    eventPlayer.Cooldown_Last_Seen = [0, 0, 0]
+    eventPlayer.Cooldown_Last_Seen = [0, 0, 0, 0, 0]
+    eventPlayer.Cooldown_Applied = [false, false, false, false, false]
     Target_Player = eventPlayer
     feskaStopBerserk()
     # 自由移动英雄重生后要解除油门而不是重新定点, 否则会原地卡死。

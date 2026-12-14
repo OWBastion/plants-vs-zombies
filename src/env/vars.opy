@@ -307,9 +307,11 @@ playervar Zombie_Health_Applied_Wave
 # 科技抽池: 只随英雄变化的子集, 与生成它的英雄一起缓存; Base_Hero 为空表示尚未生成。
 playervar Tech_Pool_Base
 playervar Tech_Pool_Base_Hero
-# 循环往复: 技能 1/技能 2/副武器上次扫描到的剩余冷却, 下标与 FESKA_COOLDOWN_BUTTONS 对齐。
-# 冷却只会随时间下降, 读数变大即判定为新一次施放, 因此不需要额外的施放事件。
+# 循环往复: 技能 1/技能 2/副武器/换弹/跳跃上次扫描到的剩余冷却, 下标与 FESKA_COOLDOWN_BUTTONS 对齐。
+# 冷却只会随时间下降, 读数变大即判定为新一次施放, 归零即本次冷却结束。
 playervar Cooldown_Last_Seen
+# 本次冷却是否已经压过, 防止同一次冷却被反复压缩。
+playervar Cooldown_Applied
 # 同一次扫描的读数工作值, 避免同一条表达式重复读取冷却。
 playervar Cooldown_Probe
 playervar Cooldown_Button
