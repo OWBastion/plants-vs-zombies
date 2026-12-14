@@ -625,7 +625,11 @@ settings {
                 "ability1Cooldown%": 150,
                 "enableInfiniteAmmo": false,
                 "ultDuration%": 134,
-                "ability2Cooldown%": 50
+                "ability2Cooldown%": 50,
+                "movementSpeed%": 75
+            },
+            "anran": {
+                "movementSpeed%": 75
             },
             "junkrat": {
                 "damageDealt%": 90,
