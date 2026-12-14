@@ -81,6 +81,11 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DHARMA)
         if feskaUltimateBotFull():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
+        # 循环往复与无限循环往复互斥: 持有其一就不再发另一个。
+        if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
+        if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP)
     else:
         Target_Player.Candidate_Upgrade_Ids = Stat_Catalog_Indexes
 
@@ -131,6 +136,7 @@ rule "Feska - Initialize player":
     # 加入时预生成静态抽池, 首次发牌只叠加随局面变化的过滤。
     eventPlayer.Tech_Pool_Base = []
     eventPlayer.Tech_Pool_Base_Hero = null
+    eventPlayer.Cooldown_Last_Seen = [0, 0, 0]
     eventPlayer.Pending_Stat_Upgrade_Count = 0
     eventPlayer.Taken_Stat_Upgrade_Count = 0
     eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
@@ -320,6 +326,12 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Card_Panel_Visible = true
             eventPlayer.Is_Choice_Locked = false
             return
+        if (eventPlayer.Chosen_Upgrade_Id == Tech_Id.COOLDOWN_LOOP and Tech_Id.COOLDOWN_LOOP_GROWTH in eventPlayer.Owned_Tech_Ids) or (eventPlayer.Chosen_Upgrade_Id == Tech_Id.COOLDOWN_LOOP_GROWTH and Tech_Id.COOLDOWN_LOOP in eventPlayer.Owned_Tech_Ids):
+            smallMessage(eventPlayer, "与已持有的科技冲突")
+            eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
+            eventPlayer.Is_Card_Panel_Visible = true
+            eventPlayer.Is_Choice_Locked = false
+            return
         eventPlayer.Owned_Tech_Ids.append(eventPlayer.Chosen_Upgrade_Id)
         if eventPlayer.Chosen_Upgrade_Id in [Tech_Id.BERSERK, Tech_Id.VICTORY_WILL, Tech_Id.LONE_WOLF, Tech_Id.RADIANT]:
             if eventPlayer.Chosen_Upgrade_Id == Tech_Id.BERSERK:
@@ -394,6 +406,8 @@ rule "Feska - Restore stats on hero change or respawn":
     eventPlayer.Restored_For_Hero = eventPlayer.getHero()
     eventPlayer.Needs_Stat_Restore = false
     eventPlayer.Is_Choice_Locked = false
+    # 换英雄/重生会重置全部技能冷却, 旧的读数比新冷却大时会把第一次施放误判成"冷却下降"。
+    eventPlayer.Cooldown_Last_Seen = [0, 0, 0]
     Target_Player = eventPlayer
     feskaStopBerserk()
     # 自由移动英雄重生后要解除油门而不是重新定点, 否则会原地卡死。
@@ -506,6 +520,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/ultimate_bot.opy"
 #!include "feska/tech/judgment.opy"
 #!include "feska/tech/bloodbath.opy"
+#!include "feska/tech/cooldown_loop.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -563,7 +578,9 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_METHODICAL,
         UPGRADE_ROW_ULTIMATE_BOT,
         UPGRADE_ROW_JUDGMENT,
-        UPGRADE_ROW_BLOODBATH
+        UPGRADE_ROW_BLOODBATH,
+        UPGRADE_ROW_COOLDOWN_LOOP,
+        UPGRADE_ROW_COOLDOWN_LOOP_GROWTH
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []

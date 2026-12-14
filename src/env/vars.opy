@@ -146,6 +146,8 @@ enum Tech_Id:
     ULTIMATE_BOT = 49
     JUDGMENT = 50
     BLOODBATH = 51
+    COOLDOWN_LOOP = 52
+    COOLDOWN_LOOP_GROWTH = 53
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
 # 整池重建型来源(光子护盾/血肉再生/反应装甲)每次重建前按标签清掉旧记录。
@@ -298,3 +300,9 @@ playervar Zombie_Health_Applied_Wave
 # 科技抽池: 只随英雄变化的子集, 与生成它的英雄一起缓存; Base_Hero 为空表示尚未生成。
 playervar Tech_Pool_Base
 playervar Tech_Pool_Base_Hero
+# 循环往复: 技能 1/技能 2/副武器上次扫描到的剩余冷却, 下标与 FESKA_COOLDOWN_BUTTONS 对齐。
+# 冷却只会随时间下降, 读数变大即判定为新一次施放, 因此不需要额外的施放事件。
+playervar Cooldown_Last_Seen
+# 同一次扫描的读数工作值, 避免同一条表达式重复读取冷却。
+playervar Cooldown_Probe
+playervar Cooldown_Button
