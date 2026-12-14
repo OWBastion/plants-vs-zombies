@@ -1,25 +1,33 @@
 #!mainFile "../main.opy"
 
+def feskaRefreshModsOfTarget():
+    @Name "Feska - refresh damage modifiers of target"
+
+    # 阵亡改写人数后由事件驱动本子程序, 不用轮询; 百分比未变时跳过重建。
+    if Target_Player.Damage_Modification_Id == null or Target_Player.Damage_Modification_Percent != feskaDamagePercent(Target_Player):
+        if Target_Player.Damage_Modification_Id != null:
+            stopDamageModification(Target_Player.Damage_Modification_Id)
+        startDamageModification(getPlayers(Team.1), Target_Player, feskaDamagePercent(Target_Player), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
+        Target_Player.Damage_Modification_Id = getLastDamageModification()
+        Target_Player.Damage_Modification_Percent = feskaDamagePercent(Target_Player)
+    if feskaReceivedPercent(Target_Player) >= 100:
+        if Target_Player.Received_Modification_Id != null:
+            stopDamageModification(Target_Player.Received_Modification_Id)
+            Target_Player.Received_Modification_Id = null
+        Target_Player.Received_Modification_Percent = 100
+    elif Target_Player.Received_Modification_Id == null or Target_Player.Received_Modification_Percent != feskaReceivedPercent(Target_Player):
+        if Target_Player.Received_Modification_Id != null:
+            stopDamageModification(Target_Player.Received_Modification_Id)
+        startDamageModification(Target_Player, getPlayers(Team.1), feskaReceivedPercent(Target_Player), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
+        Target_Player.Received_Modification_Id = getLastDamageModification()
+        Target_Player.Received_Modification_Percent = feskaReceivedPercent(Target_Player)
+
+
 def feskaRefreshMods():
     @Name "Feska - refresh damage modifiers"
 
-    if eventPlayer.Damage_Modification_Id == null or eventPlayer.Damage_Modification_Percent != feskaDamagePercent(eventPlayer):
-        if eventPlayer.Damage_Modification_Id != null:
-            stopDamageModification(eventPlayer.Damage_Modification_Id)
-        startDamageModification(getPlayers(Team.1), eventPlayer, feskaDamagePercent(eventPlayer), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
-        eventPlayer.Damage_Modification_Id = getLastDamageModification()
-        eventPlayer.Damage_Modification_Percent = feskaDamagePercent(eventPlayer)
-    if feskaReceivedPercent(eventPlayer) >= 100:
-        if eventPlayer.Received_Modification_Id != null:
-            stopDamageModification(eventPlayer.Received_Modification_Id)
-            eventPlayer.Received_Modification_Id = null
-        eventPlayer.Received_Modification_Percent = 100
-    elif eventPlayer.Received_Modification_Id == null or eventPlayer.Received_Modification_Percent != feskaReceivedPercent(eventPlayer):
-        if eventPlayer.Received_Modification_Id != null:
-            stopDamageModification(eventPlayer.Received_Modification_Id)
-        startDamageModification(eventPlayer, getPlayers(Team.1), feskaReceivedPercent(eventPlayer), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
-        eventPlayer.Received_Modification_Id = getLastDamageModification()
-        eventPlayer.Received_Modification_Percent = feskaReceivedPercent(eventPlayer)
+    Target_Player = eventPlayer
+    feskaRefreshModsOfTarget()
 
 
 def feskaApplyUpgradeStats():
@@ -40,6 +48,16 @@ def feskaStopBerserk():
         Target_Player.Is_Berserk = false
         Target_Player.setMaxHealth(feskaHealthPercent(Target_Player))
         Target_Player.setHealingReceived(100 + 10 * Target_Player.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
+
+
+def feskaRefreshRevengeHolders():
+    @Name "Feska - refresh revenge holders"
+
+    # 人数变化没有专属事件: 阵亡由 playerDied 调用这里, 复活由重伤恢复规则调用这里。
+    Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and Tech_Id.REVENGE in player.Owned_Tech_Ids)
+    for Loop_Index in range(len(Player_List)):
+        Target_Player = Player_List[Loop_Index]
+        feskaRefreshModsOfTarget()
 
 
 def feskaRefreshShields():
@@ -461,6 +479,8 @@ rule "Feska - Restore stats on hero change or respawn":
     # 一板一眼: 重生/换英雄会回满弹匣, 这里立即压回 1; 常驻规则随后接手。
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setAmmo(0, 1)
+    # 复活改变队伍存活人数, 刷新复仇持有者增伤; 放在末尾, 避免覆盖前面的 Target_Player。
+    feskaRefreshRevengeHolders()
 
 
 rule "Feska - Invalidate hero on death":
