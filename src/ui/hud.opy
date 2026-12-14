@@ -15,14 +15,12 @@
 
 
 # 属性栏前缀用字符符号: 技能图标与属性含义不对应, 玩家无法从图标直接读出属性。
-#!define HUD_SYMBOL_DAMAGE "⚔"
 #!define HUD_SYMBOL_HEALTH "♥"
+#!define HUD_SYMBOL_DAMAGE "⚔"
 #!define HUD_SYMBOL_HEALING "✚"
-#!define HUD_SYMBOL_ARMOR "⛨"
 #!define HUD_SYMBOL_REDUCTION "◇"
-#!define HUD_SYMBOL_HEALING_RECEIVED "⊕"
 #!define hudBonus(stat) localPlayer.Bonus_By_Stat[stat]
-# 第一行四项始终显示, 其余项数值为 0 时整段不显示, 避免一排 0 挤在一起。
+# 生命/增伤/治疗强度始终显示, 减伤为 0 时不显示, 避免一排 0 挤在一起。
 #!define hudStat(symbol, shown, text) ("{0} {1}    ".format(symbol, text) if shown else "")
 
 
@@ -49,4 +47,4 @@ rule "Players - HUD - Show own tech":
 
 # 个人属性放在屏幕下方: HUD 文本无法直接贴底, 与 Bastion 一样用开头的换行把内容挤到底部。
 rule "Players - HUD - Show own stats":
-    hudSubtext(localPlayer if localPlayer.Is_Initialized else [], "{0}{1}".format("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", "{0}{1}{2}{3}\n{4}{5}".format(hudStat(HUD_SYMBOL_DAMAGE, true, "+{0}%".format(hudBonus(Stat_Bonus.DAMAGE))), hudStat(HUD_SYMBOL_HEALTH, true, "{0}%".format(100 + hudBonus(Stat_Bonus.HEALTH))), hudStat(HUD_SYMBOL_HEALING, true, "+{0}%".format(hudBonus(Stat_Bonus.HEALING))), hudStat(HUD_SYMBOL_ARMOR, true, "+{0}".format(25 * hudBonus(Stat_Bonus.ARMOR))), hudStat(HUD_SYMBOL_REDUCTION, hudBonus(Stat_Bonus.DAMAGE_REDUCTION) != 0, "{0}%".format(hudBonus(Stat_Bonus.DAMAGE_REDUCTION))), hudStat(HUD_SYMBOL_HEALING_RECEIVED, hudBonus(Stat_Bonus.HEALING_RECEIVED) != 0, "+{0}%".format(10 * hudBonus(Stat_Bonus.HEALING_RECEIVED))))), HudPosition.TOP, 9, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
+    hudSubtext(localPlayer if localPlayer.Is_Initialized else [], "{0}{1}".format("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n", "{0}{1}{2}{3}".format(hudStat(HUD_SYMBOL_HEALTH, true, "{0}%".format(100 + hudBonus(Stat_Bonus.HEALTH))), hudStat(HUD_SYMBOL_DAMAGE, true, "+{0}%".format(hudBonus(Stat_Bonus.DAMAGE))), hudStat(HUD_SYMBOL_HEALING, true, "+{0}%".format(hudBonus(Stat_Bonus.HEALING))), hudStat(HUD_SYMBOL_REDUCTION, hudBonus(Stat_Bonus.DAMAGE_REDUCTION) != 0, "{0}%".format(hudBonus(Stat_Bonus.DAMAGE_REDUCTION))))), HudPosition.TOP, 9, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
