@@ -55,6 +55,10 @@ globalvar Temp_Pool_Expire
 globalvar Temp_Pool_Keep_Ids
 globalvar Temp_Pool_Keep_Handles
 globalvar Temp_Pool_Keep_Expire
+# 循环往复: 冷却压缩子程序的入参(按键、状态表下标、是否正在使用)。
+globalvar Cooldown_Button
+globalvar Cooldown_Slot
+globalvar Cooldown_In_Use
 
 globalvar Player_Respawn_Wave_Interval 48
 # 僵尸生命缩放: 本波算出的生命百分比与已计算的波次。初始值在 "[Mode]: Initialize" 里写,
@@ -307,14 +311,13 @@ playervar Zombie_Health_Applied_Wave
 # 科技抽池: 只随英雄变化的子集, 与生成它的英雄一起缓存; Base_Hero 为空表示尚未生成。
 playervar Tech_Pool_Base
 playervar Tech_Pool_Base_Hero
-# 循环往复: 技能 1/技能 2/副武器/换弹/跳跃上次扫描到的剩余冷却, 下标与 FESKA_COOLDOWN_BUTTONS 对齐。
+# 循环往复: 技能 1/技能 2/副武器/换弹/跳跃上次扫描到的剩余冷却, 下标见 FESKA_SLOT_*。
 # 冷却只会随时间下降, 读数变大即判定为新一次施放, 归零即本次冷却结束。
 playervar Cooldown_Last_Seen
 # 本次冷却是否已经压过, 防止同一次冷却被反复压缩。
 playervar Cooldown_Applied
 # 同一次扫描的读数工作值, 避免同一条表达式重复读取冷却。
 playervar Cooldown_Probe
-playervar Cooldown_Button
 # 选牌音效: 卡面上屏时创建的纳米激素强化音效实体与到期绝对时间, 到期由清理规则销毁。
 playervar Choice_Sound_Effect_Id
 playervar Choice_Sound_Until
