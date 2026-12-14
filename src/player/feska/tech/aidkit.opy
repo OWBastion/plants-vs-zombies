@@ -1,11 +1,4 @@
 #!mainFile "../../../main.opy"
 
+# 纯数值科技不再自带规则: 治疗列由 feskaRecountTechStats 从目录行结算。
 #!define UPGRADE_ROW_FIRST_AID_KIT ["急救用具", "造成的治疗效果提高 50%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 50, []]
-
-rule "Feska - Aid kit":
-    @Event eachPlayer
-    @Team 2
-    @Condition Tech_Id.FIRST_AID_KIT in eventPlayer.Owned_Tech_Ids
-
-    eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING] += Upgrade_Catalog[Tech_Id.FIRST_AID_KIT][UPGRADE_COLUMN_HEALING]
-    feskaApplyUpgradeStats()

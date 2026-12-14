@@ -31,6 +31,14 @@ globalvar Loop_Index
 globalvar Pool_Index
 # OverPy 只允许单字母的隐式临时变量。需要具名的临时工作值只能显式声明。
 globalvar Player_List
+# 获得科技的统一入口: 本次发放的科技 id; 潘多拉重掷用的新列表、是否保留心之钢层数,
+# 以及重掷时逐项应用副作用的循环下标(不能被池表子程序共用的 Loop_Index/Pool_Index 顶掉)。
+globalvar Granted_Tech_Id
+globalvar Rolled_Tech_Ids
+globalvar Keep_Heartsteel
+globalvar Roll_Index
+# 重算科技数值时的当前目录行, 避免同一行在循环里被反复取值。
+globalvar Recount_Tech_Row
 globalvar Ready_Ability_Buttons
 globalvar Blocked_Player_Names
 # 动态难度: 上次生效的玩家数与波次(变化时重算僵尸伤害修正), 以及两个伤害修正句柄。
@@ -157,6 +165,8 @@ enum Tech_Id:
     COOLDOWN_LOOP_GROWTH = 53
     REVENGE = 54
     ONE_PUNCH = 55
+    CHAOS = 56
+    PANDORA_BOX = 57
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
 # 整池重建型来源(光子护盾/血肉再生/反应装甲)每次重建前按标签清掉旧记录。
@@ -190,6 +200,11 @@ enum Stat_Upgrade_Id:
 #!define feskaPoolGrowthValue() feskaGrowthAt(feskaGrowthProgressRatio(), 50, 200)
 # 可持有的科技数上限: 开局第 0 波(首轮准备阶段)即可选第 1 项, 之后每完成 2 波进攻再开一项。
 #!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
+
+# 潘多拉的魔盒只在这份固定预置池里重掷。排除: 唯一/限量(光盾/佛法自然/大招工具人)、
+# 英雄限定(灼蚀/浴血奋战)、弹药依赖(银质子弹/一板一眼)、互相冲突(回归基本功/我按Q辣/绝对零度、
+# 循环往复/无限循环往复)、极端禁用(一拳超人)与这两张自身。
+#!define FESKA_PANDORA_TECH_POOL [Tech_Id.BRUTAL, Tech_Id.GIANT, Tech_Id.SELF_REPAIR, Tech_Id.LIFESTEAL, Tech_Id.THORNS, Tech_Id.PRESSURE_COOKER, Tech_Id.GLASS_CANNON, Tech_Id.SOUL_PURGE, Tech_Id.ICE, Tech_Id.DRAW_SWORD, Tech_Id.SNIPER, Tech_Id.ABILITY_REFRESH, Tech_Id.HEARTSTEEL, Tech_Id.FLESH_REGENERATION, Tech_Id.HEALING_TOWER, Tech_Id.VICTORY_WILL, Tech_Id.LONE_WOLF, Tech_Id.FIRST_AID_KIT, Tech_Id.RADIANT, Tech_Id.CRUSADER, Tech_Id.REACTIVE, Tech_Id.BERSERK, Tech_Id.CRIT, Tech_Id.ULTIMATE_LOOP, Tech_Id.EXECUTE, Tech_Id.STEADFAST, Tech_Id.PAINFUL_HEALING, Tech_Id.INDOMITABLE, Tech_Id.RESOLUTE, Tech_Id.KNOCKDOWN, Tech_Id.DEATH_RATTLE, Tech_Id.UNYIELDING, Tech_Id.DEATH_DANCE, Tech_Id.JUDGMENT, Tech_Id.REVENGE]
 
 # setMaxHealth 只接受百分比(相对英雄原始最大生命)。可计入最大生命值是绝对点数:
 # 英雄原始最大生命×(100+生命加成)% + 心之钢永久增量 + 护甲强化。
@@ -253,6 +268,9 @@ playervar Base_Max_Health
 playervar Pending_Stat_Upgrade_Count
 playervar Taken_Stat_Upgrade_Count
 playervar Bonus_By_Stat
+# 其中由科技目录行贡献的那一份(下标同 Stat_Bonus)。科技可被潘多拉整体重掷, 所以这部分
+# 由持有列表重算; 属性强化累加的部分留在 Bonus_By_Stat 里不动。
+playervar Tech_Bonus_By_Stat
 playervar Damage_Modification_Id
 playervar Damage_Modification_Percent
 playervar Received_Modification_Id

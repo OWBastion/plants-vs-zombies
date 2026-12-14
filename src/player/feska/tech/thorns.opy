@@ -1,14 +1,7 @@
 #!mainFile "../../../main.opy"
 
+# 生命列由 feskaRecountTechStats 结算, 本文件只保留反弹伤害的规则。
 #!define UPGRADE_ROW_THORNS ["反甲", "最大生命值提高 20%，受到攻击时向攻击者反弹 50% 所受伤害", UPGRADE_KIND_TECH, 0, 1, 0, 20, 0, []]
-
-rule "Feska - Thorns health":
-    @Event eachPlayer
-    @Team 2
-    @Condition Tech_Id.THORNS in eventPlayer.Owned_Tech_Ids
-
-    eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH] += Upgrade_Catalog[Tech_Id.THORNS][UPGRADE_COLUMN_HEALTH]
-    feskaApplyUpgradeStats()
 
 rule "Feska - Thorns":
     @Event playerTookDamage
