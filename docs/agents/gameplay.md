@@ -17,6 +17,12 @@ Zombies are script-managed AI. Lifecycle: spawn, init, target acquisition, movem
 - When changing AI, check: target selection and loss, unreachable targets, path progression, melee range, attack cooldown, line of sight, crowding, player death/removal, zombie death mid-action, round termination, difficulty overrides.
 - Special zombies and difficulty modifiers declare only their differences from the base AI; do not duplicate the full AI loop unless unavoidable.
 
+## Waves
+
+Wave progression is bounded by `waveProgressionLimit()` (in `src/env/vars.opy`), not by `Total_Wave_Count` directly. With the 无尽模式 setting on, the limit becomes `ENDLESS_WAVE_LIMIT`, so the prep/attack cycle keeps repeating past the configured maximum wave. Any new rule that gates on "the mode is over" must use the same limit.
+
+In endless mode the configured maximum wave is a normal wave: `Barrier - Win` stays disabled, and once `Finished_Wave_Count >= Total_Wave_Count` every ending (zombie reaches the brain, all players dead) declares Team 2 victory.
+
 ## Overwatch adaptation
 
 Borrow PvZ structure and pacing, but design around Overwatch heroes, real ability and weapon behavior, Workshop-supported actions, map geometry, and Workshop performance limits. Establish how a PvZ mechanic works in Overwatch before introducing it. A mechanic possible in the game is not necessarily exposed to Workshop.

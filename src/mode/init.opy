@@ -17,6 +17,7 @@ rule "Initialize global variables":
     Wave_Attack_Duration = createWorkshopSettingInt("模式", "攻击波持续时间", 300, 30, 600, 13)
     Wave_Prep_Duration = createWorkshopSettingInt("模式", "攻击波间隔时间", 30, 15, 60, 14)
     Player_Respawn_Wave_Interval = createWorkshopSettingInt("模式", "玩家复活间隔（波）", 1, 1, 2, 16)
+    Endless_Enabled = createWorkshopSettingBool("模式", "无尽模式", false, 17)
     Wave_Prep_Time_Left = Wave_Prep_Duration
     Wave_Attack_Time_Left = Wave_Attack_Duration
     # 第一波开场时计算规则还没跑, 先给未缩放值; 0 会被当成 0% 上限, 僵尸只剩 1 点血。

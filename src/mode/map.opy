@@ -115,7 +115,8 @@ rule "[Mode]: Spawn Teleport":
         if eventPlayer.getTeam() == Team.1 and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0):
             eventPlayer.enableRespawn()
         # 实测请求值比实际复活等待多约 2 秒: 5 -> 约 3 秒, 3 -> 约 1 秒
-        eventPlayer.setRespawnTime(2 if Current_Wave == Total_Wave_Count else 4)
+        # 快速复活只给真正的最后一波; 无尽模式没有最后一波, 一律用普通时间。
+        eventPlayer.setRespawnTime(2 if Current_Wave == Total_Wave_Count and not Endless_Enabled else 4)
     else:
         eventPlayer.teleport(PLAYER_SPAWN_POSITION())
 

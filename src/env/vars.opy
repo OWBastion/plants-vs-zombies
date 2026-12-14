@@ -61,6 +61,7 @@ globalvar Player_Respawn_Wave_Interval 48
 # 这里不能写数字: globalvar 名字后的数字是变量下标, 不是初始值。
 globalvar Zombie_Health_Percent
 globalvar Zombie_Health_Wave
+globalvar Endless_Enabled
 
 # 目录每行的列下标。3 为唯一性标志(仅光子护盾为 1, 判定仍按 Tech_Id)。
 #!define UPGRADE_COLUMN_NAME 0
@@ -198,6 +199,14 @@ enum Stat_Upgrade_Id:
 #!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
 # 缺失生命百分比: 分母用可计入最大生命值, 生命池吸收掉的部分不算失血(护盾挡下的伤害不该给增伤)。
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
+
+# 无尽模式: 打到设置的最大攻击波次后不停局, 波次继续推进。
+# 波次规则一律比较 waveProgressionLimit(), 而不是 Total_Wave_Count:
+# 无尽时用一个大到不会先到的上限, 让备战/进攻循环原样再跑一遍。
+#!define ENDLESS_WAVE_LIMIT 9999
+#!define waveProgressionLimit() (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
+# 已打完最大波次(达成胜利目标)。无尽模式之后的所有终局都按玩家胜利结算。
+#!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 # 动态难度: 难度预设给出两项基准百分比, 玩家数每多 1 人在基准上叠加。下标为 Difficulty_Level(简单/困难/专家/苦难)。
 # 两项依次是僵尸承受伤害(越低越减伤)、僵尸造成伤害。僵尸生命值不随难度和人数量调整。

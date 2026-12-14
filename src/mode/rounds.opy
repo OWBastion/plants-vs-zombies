@@ -2,7 +2,7 @@
 
 rule "Players - Round Lead Time Start":
     @Condition isAssemblingHeroes() or isGameInProgress()
-    @Condition Current_Wave < Total_Wave_Count
+    @Condition Current_Wave < waveProgressionLimit()
     @Condition not Is_Attack_Phase
 
     waitUntil(not isAssemblingHeroes() and isGameInProgress(), 999999986991104)
@@ -16,7 +16,7 @@ rule "Players - Round Lead Time Start":
 
 rule "Players - Round Lead Time End":
     @Condition isGameInProgress()
-    @Condition Current_Wave < Total_Wave_Count
+    @Condition Current_Wave < waveProgressionLimit()
     @Condition not Is_Attack_Phase
     @Condition Wave_Prep_Time_Left <= 0
 
@@ -31,7 +31,7 @@ rule "Players - Round Lead Time End":
 
 rule "Players - Round Attack Start":
     @Condition isGameInProgress()
-    @Condition Current_Wave <= Total_Wave_Count
+    @Condition Current_Wave <= waveProgressionLimit()
     @Condition Is_Attack_Phase
 
     getPlayers(Team.1).clearStatusEffect(Status.INVINCIBLE)
@@ -41,7 +41,7 @@ rule "Players - Round Attack Start":
 
 rule "Players - Round Attack End":
     @Condition isGameInProgress()
-    @Condition Current_Wave < Total_Wave_Count
+    @Condition Current_Wave < waveProgressionLimit()
     @Condition Is_Attack_Phase
 
     # 铃响只由倒计时决定。超时是防卡死的兜底, 取两倍时长, 不能在倒计时还剩一段时就关复活。
@@ -55,6 +55,8 @@ rule "Players - Round Attack End":
     # 先结算已持有四项科技的玩家, 再开放本波的新科技机会。
     getPlayers(Team.2).filter(lambda player: not player.isDummy() and len(player.Owned_Tech_Ids) == MAX_TECH_COUNT).Pending_Stat_Upgrade_Count += 1
     Finished_Wave_Count = Current_Wave
+    if Endless_Enabled and Finished_Wave_Count == Total_Wave_Count:
+        bigMessage(getAllPlayers(), "已守住全部 {0} 波，无尽模式继续".format(Total_Wave_Count))
     Is_Attack_Phase = false
     Wave_Prep_Time_Left = Wave_Prep_Duration
     if isGameInProgress() and Finished_Wave_Count % Player_Respawn_Wave_Interval == 0:
@@ -63,9 +65,11 @@ rule "Players - Round Attack End":
 
 # 最后一波没有「进攻结束」规则, 铃响后必须在这里停掉补位:
 # 额度没放完的僵尸会一直按 3~5 秒复活, Barrier - Win 的「存活数量 == 0」就永远不成立。
+# 无尽模式下最大波次只是普通一波, 收场交给「进攻结束」, 这里不触发。
 rule "Players - Final Wave Stop Respawn":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
+    @Condition not Endless_Enabled
     @Condition Current_Wave == Total_Wave_Count
     @Condition Wave_Attack_Time_Left == 0
     @Condition getNumberOfLivingPlayers(Team.1) > 0
