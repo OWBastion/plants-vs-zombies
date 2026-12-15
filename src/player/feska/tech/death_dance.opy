@@ -21,6 +21,7 @@ rule "Feska - Death dance":
 
     Bleed_Amount = min(eventDamage * FESKA_DEATH_DANCE_SHARE, eventPlayer.getMaxHealth() - eventPlayer.getHealth())
     if Bleed_Amount > 0:
+        # 回补必须严格等于稍后扣除的流血量, 治疗者保持 null 不吃治疗加成。
         heal(eventPlayer, null, Bleed_Amount)
         eventPlayer.startDamageOverTime(null, FESKA_DEATH_DANCE_SECONDS, Bleed_Amount / FESKA_DEATH_DANCE_SECONDS)
 
@@ -34,4 +35,4 @@ rule "Feska - Death dance elimination heal":
     @Condition eventPlayer.isAlive()
     @Condition not eventPlayer.Is_Berserk
 
-    heal(eventPlayer, null, feskaGrowthAt(feskaGrowthProgressRatio(), 40, 60) + eventPlayer.getMaxHealth() * 0.10)
+    heal(eventPlayer, eventPlayer, feskaGrowthAt(feskaGrowthProgressRatio(), 40, 60) + eventPlayer.getMaxHealth() * 0.10)

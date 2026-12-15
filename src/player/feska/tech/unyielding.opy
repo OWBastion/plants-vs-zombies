@@ -13,4 +13,4 @@ rule "Feska - Unyielding":
     @Condition not eventPlayer.Is_Berserk
     @Condition not eventPlayer.Is_Spawning_Derived_Damage
 
-    heal(eventPlayer, null, eventDamage * feskaMissingHealthPercent(eventPlayer) / 100 * 2)
+    heal(eventPlayer, eventPlayer, eventDamage * feskaMissingHealthPercent(eventPlayer) / 100 * 2)

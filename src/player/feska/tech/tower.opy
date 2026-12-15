@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_HEALING_TOWER ["治疗光塔 ProMax", "每 2 秒治疗全体存活队友 2% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_HEALING_TOWER ["治疗光塔 ProMax", "每 2 秒治疗全体存活队友 5% 最大生命值", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Healing tower":
     @Event eachPlayer
@@ -14,6 +14,6 @@ rule "Feska - Healing tower":
     Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and player.Is_Berserk != true)
     if Player_List.any(lambda player: player.getHealth() < player.getMaxHealth()):
         playEffect(getPlayers(Team.2), DynamicEffect.BRIGITTE_WHIP_SHOT_HEAL_AREA, Color.GREEN, eventPlayer, 2)
-    heal(Player_List, eventPlayer, eventPlayer.getMaxHealth() * 0.02)
+    heal(Player_List, eventPlayer, eventPlayer.getMaxHealth() * 0.05)
     if ruleCondition:
         loop()

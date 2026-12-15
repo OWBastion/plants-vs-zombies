@@ -34,4 +34,4 @@ rule "Feska - Draw sword lifesteal":
     # 范围外伤害已压到 0, 不会产生吸血; 狂战士禁疗。
     @Condition not eventPlayer.Is_Berserk
 
-    heal(eventPlayer, null, eventDamage * 0.75)
+    heal(eventPlayer, eventPlayer, eventDamage * 0.75)

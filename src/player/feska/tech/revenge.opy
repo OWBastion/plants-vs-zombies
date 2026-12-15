@@ -18,4 +18,4 @@ rule "Feska - Revenge lifesteal":
     @Condition not eventPlayer.Is_Spawning_Derived_Damage
 
     # 派生伤害与狂战士禁疗期间不触发, 与屹立不倒同一套防御。
-    heal(eventPlayer, null, eventDamage * 25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) / 100)
+    heal(eventPlayer, eventPlayer, eventDamage * 25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) / 100)

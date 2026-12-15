@@ -19,4 +19,4 @@ rule "Feska - Bloodbath":
     @Condition not eventPlayer.Is_Berserk
 
     eventPlayer.Bloodbath_Next_At = getTotalTimeElapsed() + FESKA_BLOODBATH_COOLDOWN
-    heal(eventPlayer, null, FESKA_BLOODBATH_FLAT + (eventPlayer.getMaxHealth() - eventPlayer.getHealth()) * FESKA_BLOODBATH_MISSING_HP_PERCENT / 100)
+    heal(eventPlayer, eventPlayer, FESKA_BLOODBATH_FLAT + (eventPlayer.getMaxHealth() - eventPlayer.getHealth()) * FESKA_BLOODBATH_MISSING_HP_PERCENT / 100)
