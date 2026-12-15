@@ -12,9 +12,7 @@ rule "Feska - Regeneration":
     @Condition Tech_Id.SELF_REPAIR in eventPlayer.Owned_Tech_Ids
 
     wait(1, Wait.ABORT_WHEN_FALSE)
-    # 受伤时才播受治疗效果, 满血不闪。治疗者记本人名下, 急救用具与治疗强度才生效。
-    if eventPlayer.getHealth() < eventPlayer.getMaxHealth():
-        playEffect(eventPlayer, DynamicEffect.BRIGITTE_WHIP_SHOT_HEAL_AREA, Color.GREEN, eventPlayer, 1)
+    # 治疗者记本人名下, 急救用具与治疗强度才生效。
     heal(eventPlayer, eventPlayer, eventPlayer.getMaxHealth() * 0.08)
     if ruleCondition:
         loop()
