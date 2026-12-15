@@ -377,6 +377,17 @@ rule "Feska - Confirm card":
         return
     eventPlayer.Chosen_Upgrade_Id = eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index]
     if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
+        # 质变：混沌: 先把这张牌自己替换成一张随机科技, 后面与普通科技走完全相同的流程。
+        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.CHAOS:
+            Target_Player = eventPlayer
+            feskaChaosPickReplacement()
+            if Granted_Tech_Id == null:
+                smallMessage(eventPlayer, "质变：混沌：已没有可获得的科技")
+                eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
+                eventPlayer.Is_Card_Panel_Visible = true
+                eventPlayer.Is_Choice_Locked = false
+                return
+            eventPlayer.Chosen_Upgrade_Id = Granted_Tech_Id
         if feskaUniqueTechTaken(eventPlayer.Chosen_Upgrade_Id):
             smallMessage(eventPlayer, "该科技已被其他玩家选走")
             eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
@@ -401,11 +412,7 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Card_Panel_Visible = true
             eventPlayer.Is_Choice_Locked = false
             return
-        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.CHAOS:
-            # 质变：混沌: 随机发放一项科技, 本卡不占槽。抽取与发放都在 chaos.opy。
-            Target_Player = eventPlayer
-            feskaChaosGrantTech()
-        elif eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
+        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
             # 潘多拉的魔盒: 整体重掷, 数量不变。撤销旧状态与重新发牌都在 pandora.opy。
             Target_Player = eventPlayer
             feskaPandoraReroll()
