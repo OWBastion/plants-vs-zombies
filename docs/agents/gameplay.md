@@ -23,6 +23,8 @@ Wave progression is bounded by `waveProgressionLimit()` (in `src/env/vars.opy`),
 
 In endless mode the configured maximum wave is a normal wave: `Barrier - Win` stays disabled, and once `Finished_Wave_Count >= Total_Wave_Count` every ending (zombie reaches the brain, all players dead) declares Team 2 victory.
 
+Past `Total_Wave_Count` in endless mode, zombie health and damage receive additive percentage bonuses that grow quadratically with the overflow wave count (`endlessOverflowWaves`, `endlessZombieHealthBonusPercent`, `endlessZombieDamageBonusPercent` in `src/env/vars.opy`). The health bonus is added to `Zombie_Health_Percent` after the player-total-health scale in `src/ai/health.opy`. The damage bonus is added to the difficulty damage percent in `src/mode/difficulty.opy`. Both are zero when the wave does not exceed `Total_Wave_Count`.
+
 ## Overwatch adaptation
 
 Borrow PvZ structure and pacing, but design around Overwatch heroes, real ability and weapon behavior, Workshop-supported actions, map geometry, and Workshop performance limits. Establish how a PvZ mechanic works in Overwatch before introducing it. A mechanic possible in the game is not necessarily exposed to Workshop.
