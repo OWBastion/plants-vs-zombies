@@ -113,7 +113,8 @@ settings {
                 "movementSpeed%": 55,
                 "ultGen%": 500,
                 "passiveUltGen%": 500,
-                "ability2Cooldown%": 120
+                "ability2Cooldown%": 120,
+                "enableSpawningWithUlt": true
             },
             "orisa": {
                 "enablePrimaryFire": false,
