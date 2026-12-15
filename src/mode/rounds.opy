@@ -11,7 +11,7 @@ rule "Players - Round Lead Time Start":
     if Debug_Enabled:
         logToInspector("[波次] 备战开始 第 {0} 波 英雄池 {1} 队列 {2} 队伍1 {3} 备战时长 {4}".format(Current_Wave + 1, len(Zombie_Hero_Pool), len(Zombie_Wave_Heroes), getNumberOfPlayers(Team.1), Wave_Prep_Duration))
     chaseOverTime(Wave_Prep_Time_Left, 0, Wave_Prep_Duration, ChaseTimeReeval.NONE)
-    bigMessage(getAllPlayers(), ("最后一波即将开始" if Current_Wave + 1 == Total_Wave_Count else "第 {0} 波即将开始".format(Current_Wave + 1)))
+    bigMessage(getAllPlayers(), ("最后一波即将开始" if Current_Wave + 1 == waveProgressionLimit() else "第 {0} 波即将开始".format(Current_Wave + 1)))
 
 
 rule "Players - Round Lead Time End":
@@ -35,7 +35,7 @@ rule "Players - Round Attack Start":
     @Condition Is_Attack_Phase
 
     getPlayers(Team.1).clearStatusEffect(Status.INVINCIBLE)
-    bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == Total_Wave_Count else "第 {0} 波进攻".format(Current_Wave)))
+    bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == waveProgressionLimit() else "第 {0} 波进攻".format(Current_Wave)))
     chaseOverTime(Wave_Attack_Time_Left, 0, Wave_Attack_Duration, ChaseTimeReeval.NONE)
 
 
@@ -63,12 +63,11 @@ rule "Players - Round Attack End":
 
 # 最后一波没有「进攻结束」规则, 铃响后必须在这里停掉补位:
 # 额度没放完的僵尸会一直按 3~5 秒复活, Barrier - Win 的「存活数量 == 0」就永远不成立。
-# 无尽模式下最大波次只是普通一波, 收场交给「进攻结束」, 这里不触发。
+# 无尽模式的最后一波由 waveProgressionLimit() 决定, 同样在这里停补位并收场。
 rule "Players - Final Wave Stop Respawn":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
-    @Condition not Endless_Enabled
-    @Condition Current_Wave == Total_Wave_Count
+    @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
     @Condition getNumberOfLivingPlayers(Team.1) > 0
 

@@ -6,8 +6,8 @@
 # 当前阶段剩余时间的比例(0-100): 进攻期按进攻计时, 准备期按准备计时, 条随时间缩短。
 #!define hudWaveRemaining() 100 * (Wave_Attack_Time_Left / Wave_Attack_Duration if Is_Attack_Phase else Wave_Prep_Time_Left / Wave_Prep_Duration)
 #!define hudWaveNumber() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
-# 无尽模式超过最大波次后分母不再是有限值, 显示成 第 N/∞ 波。
-#!define hudWaveLabel() ("第 {0}/∞ 波".format(hudWaveNumber()) if hudWaveNumber() > Total_Wave_Count else "第 {0}/{1} 波".format(hudWaveNumber(), Total_Wave_Count))
+# 分母统一用波次上限: 普通模式是设置的最大波次, 无尽模式是 ENDLESS_WAVE_LIMIT。
+#!define hudWaveLabel() "第 {0}/{1} 波".format(hudWaveNumber(), waveProgressionLimit())
 # 首行末尾的 100 个全角空格(同 HEX.ow 的 TxT)把文本块撑得比左侧可用宽度更宽, 块被钉在屏幕左缘, 各行靠左对齐。
 # 描述去掉手动换行, 单行显示; 选牌卡片仍使用带换行的原描述。
 #!define HUD_LEFT_PAD "　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　"

@@ -18,12 +18,12 @@ rule "Barrier - Eat Brain":
         declareTeamVictory(Team.1)
 
 
+# 无尽模式打完上限那一波也走这条: 停补位后清空僵尸即玩家胜利, 避免卡在无限波次里。
 rule "Barrier - Win":
     @Condition not Debug_Enabled
     @Condition isGameInProgress()
-    @Condition not Endless_Enabled
     @Condition Is_Attack_Phase
-    @Condition Current_Wave == Total_Wave_Count
+    @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
     @Condition getNumberOfLivingPlayers(Team.1) == 0
     @Condition getNumberOfLivingPlayers(Team.2) > 0

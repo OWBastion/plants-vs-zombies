@@ -19,9 +19,9 @@ Zombies are script-managed AI. Lifecycle: spawn, init, target acquisition, movem
 
 ## Waves
 
-Wave progression is bounded by `waveProgressionLimit()` (in `src/env/vars.opy`), not by `Total_Wave_Count` directly. With the 无尽模式 setting on, the limit becomes `ENDLESS_WAVE_LIMIT`, so the prep/attack cycle keeps repeating past the configured maximum wave. Any new rule that gates on "the mode is over" must use the same limit.
+Wave progression is bounded by `waveProgressionLimit()` (in `src/env/vars.opy`), not by `Total_Wave_Count` directly. With the 无尽模式 setting on, the limit becomes `ENDLESS_WAVE_LIMIT` (45), so the prep/attack cycle repeats past the configured maximum wave and stops at wave 45. At 20 s prep + 60 s attack per wave, 45 waves take about one hour; the cap exists so the lobby is not closed by an overly long match. Any new rule that gates on "the mode is over" must use the same limit.
 
-In endless mode the configured maximum wave is a normal wave: `Barrier - Win` stays disabled, and once `Finished_Wave_Count >= Total_Wave_Count` every ending (zombie reaches the brain, all players dead) declares Team 2 victory.
+In endless mode the configured maximum wave is a normal wave. The real final wave is `waveProgressionLimit()`: `Players - Final Wave Stop Respawn` disables zombie respawn when its attack timer ends, and `Barrier - Win` declares Team 2 victory when the last zombie dies. Once `Finished_Wave_Count >= Total_Wave_Count`, other endings (zombie reaches the brain, all players dead) also declare Team 2 victory through `endlessGoalReached()`.
 
 Past `Total_Wave_Count` in endless mode, zombie health and damage receive additive percentage bonuses that grow quadratically with the overflow wave count, and zombie damage received is reduced by a small linear bonus capped at 25% (`endlessOverflowWaves`, `endlessZombieHealthBonusPercent`, `endlessZombieDamageBonusPercent`, `endlessZombieMitigationPercent` in `src/env/vars.opy`). The health bonus is added to `Zombie_Health_Percent` after the player-total-health scale in `src/ai/health.opy`. The damage bonus and mitigation are applied in `src/mode/difficulty.opy`. All are zero when the wave does not exceed `Total_Wave_Count`.
 
