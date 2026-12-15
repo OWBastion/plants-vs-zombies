@@ -18,15 +18,15 @@ rule "Barrier - Eat Brain":
         declareTeamVictory(Team.1)
 
 
-# 打完硬编码上限那一波也走这条: 停补位后清空僵尸即玩家胜利, 避免卡在最后一波里。
+# 打完上限那一波时清掉残余僵尸并判玩家胜利: 进攻计时归零即视为守波成功, 不再要求清场。
 rule "Barrier - Win":
     @Condition not Debug_Enabled
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
     @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
-    @Condition getNumberOfLivingPlayers(Team.1) == 0
     @Condition getNumberOfLivingPlayers(Team.2) > 0
 
     wait(1.5, Wait.ABORT_WHEN_FALSE)
+    destroyAllDummies()
     declareTeamVictory(Team.2)

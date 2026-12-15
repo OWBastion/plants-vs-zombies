@@ -228,11 +228,13 @@ enum Stat_Upgrade_Id:
 # 缺失生命百分比: 分母用可计入最大生命值, 生命池吸收掉的部分不算失血(护盾挡下的伤害不该给增伤)。
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
-# 波次上限硬编码为 45: 45 × (20 秒准备 + 60 秒进攻) = 1 小时, 避免单局太长导致房间被关掉。
-# 不读"最大攻击波次"或"无尽模式"设置; 所有波次规则统一比较 waveProgressionLimit()。
-#!define waveProgressionLimit() 45
-# 已打完设置的最大波次即达成胜利目标: 之后无论哪种终局都判玩家胜利。
-#!define endlessGoalReached() (Finished_Wave_Count >= Total_Wave_Count)
+# 非无尽模式打完设置的最大攻击波次即结束; 无尽模式打完最大攻击波次后继续, 最多到 45 波。
+# 45 波 × (20 秒准备 + 60 秒进攻) = 1 小时, 避免单局太长导致房间被关掉。
+# 所有波次规则统一比较 waveProgressionLimit()。
+#!define ENDLESS_WAVE_LIMIT 45
+#!define waveProgressionLimit() (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
+# 无尽模式已打完设置的最大波次即达成胜利目标: 之后的任意终局都判玩家胜利。
+#!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 # 动态难度: 难度预设给出两项基准百分比, 玩家数每多 1 人在基准上叠加。下标为 Difficulty_Level(简单/困难/专家/苦难)。
 # 两项依次是僵尸承受伤害(越低越减伤)、僵尸造成伤害。僵尸生命值不随难度和人数量调整。
@@ -255,8 +257,8 @@ enum Stat_Upgrade_Id:
 # 用二次曲线(线性项 + 平方项): 前几波增量温和, 越往后每波增量越大, 抵消满科技后每波一次属性强化的持续成长。
 # 生命加成直接加到 Zombie_Health_Percent(与总血池换算结果相加); 伤害加成加到 zombieDamagePercent();
 # 减伤是僵尸受到伤害的百分点减免(Linear 且封顶, 只作少量补充), 从 zombieDamageReceivedPercent() 里扣除。
-# 非无尽模式波次不会超过最大攻击波次, e 恒为 0, 不受影响。
-#!define endlessOverflowWaves() max(zombieCurrentWave() - Total_Wave_Count, 0)
+# 只在无尽模式生效; 非无尽模式波次不会超过最大攻击波次, e 恒为 0, 不受影响。
+#!define endlessOverflowWaves() (max(zombieCurrentWave() - Total_Wave_Count, 0) if Endless_Enabled else 0)
 #!define endlessZombieHealthBonusPercent() (8 * endlessOverflowWaves() + 0.7 * endlessOverflowWaves() * endlessOverflowWaves())
 #!define endlessZombieDamageBonusPercent() (3.5 * endlessOverflowWaves() + 0.35 * endlessOverflowWaves() * endlessOverflowWaves())
 #!define ENDLESS_MITIGATION_CAP 25
