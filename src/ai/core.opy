@@ -35,7 +35,7 @@ rule "[ai]: Set Bot Name":
     elif eventPlayer.getHero() == Hero.ECHO:
         eventPlayer.startForcingName("飞行僵尸")
     elif eventPlayer.getHero() == Hero.GENJI:
-        eventPlayer.startForcingName("跳跳僵尸")
+        eventPlayer.startForcingName("水果忍者")
     elif eventPlayer.getHero() == Hero.FREJA:
         eventPlayer.startForcingName("飞天僵尸")
     elif eventPlayer.getHero() == Hero.HANZO:
