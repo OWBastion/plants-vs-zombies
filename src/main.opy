@@ -111,7 +111,8 @@ settings {
                 "weaponsEnabled": "staff",
                 "health%": 150,
                 "movementSpeed%": 55,
-                "enableUlt": false,
+                "ultGen%": 500,
+                "passiveUltGen%": 500,
                 "ability2Cooldown%": 120
             },
             "orisa": {

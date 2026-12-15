@@ -84,6 +84,7 @@ rule "[Mode]: setup zombie heros":
     Zombie_Hero_Pool.append(Hero.ZENYATTA)
     Zombie_Hero_Pool.append(Hero.MOIRA)
     Zombie_Hero_Pool.append(Hero.KIRIKO)
+    Zombie_Hero_Pool.append(Hero.MERCY)
 
 
 rule "[Player]: Override allowed heroes list when player joins lobby":

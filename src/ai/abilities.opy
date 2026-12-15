@@ -62,7 +62,7 @@ rule "[ai]: Use Hero Abilities":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
-    @Condition eventPlayer.getHero() in [Hero.DVA, Hero.MAUGA, Hero.WINSTON, Hero.REINHARDT, Hero.HAZARD, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.REAPER, Hero.GENJI, Hero.TRACER, Hero.SOJOURN, Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.SIGMA, Hero.MOIRA]
+    @Condition eventPlayer.getHero() in [Hero.DVA, Hero.MAUGA, Hero.WINSTON, Hero.REINHARDT, Hero.HAZARD, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.REAPER, Hero.GENJI, Hero.TRACER, Hero.SOJOURN, Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.SIGMA, Hero.MOIRA, Hero.ANA]
 
     # 随机错开: 同一波生成的 bot 冷却同时就绪, 不错开会在同一帧一起放技能。
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
@@ -304,7 +304,7 @@ rule "[ai]: venture Use Ability 1":
 
 # 大招: 名单内英雄充能满即释放; 按下后充能归零, 条件自然失效。
 # 新增英雄需同时在 main.opy 的 team1 设置里放开终极技能。
-#!define AI_ULT_HEROES [Hero.LUCIO, Hero.ZENYATTA, Hero.BRIGITTE]
+#!define AI_ULT_HEROES [Hero.LUCIO, Hero.ZENYATTA, Hero.BRIGITTE, Hero.MERCY]
 
 rule "[ai]: Use Ultimate":
     @Event eachPlayer
@@ -374,6 +374,76 @@ rule "[ai]: Symmetra Use Turret":
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
+
+
+# 末日铁拳: 火箭拳绑在副武器(见 [ai]: Zombie Weapon Attack), 按一次触发前冲并击退。
+# 击退已在设置里压到 0, 不必限制距离; 冷却就绪就冲。
+rule "[ai]: Doomfist Use Rocket Punch":
+    @Event eachPlayer
+    @Team 1
+    @Hero doomfist
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
+# 寡妇制造者: 毒雷(技能2)挂在目标身上持续伤害, 主武器已禁用, 补一个陷阱型技能。
+rule "[ai]: Widowmaker Use Venom Mine":
+    @Event eachPlayer
+    @Team 1
+    @Hero widowmaker
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
+# 半藏: 跃迁是"空中再按一次跳跃"。工坊按钮枚举没有 ABILITY_3, 靠起跳后补一次 JUMP 触发。
+# 冷却由设置里的 ability3Cooldown% 控制, 规则只负责输入; 落地后重新起跳再补。
+rule "[ai]: Hanzo Use Lunge":
+    @Event eachPlayer
+    @Team 1
+    @Hero hanzo
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.JUMP)
+    wait(0.25, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.JUMP)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
+# 天使: 女武神期间获得飞行能力, 与气球僵尸(法老之鹰)一样按住跳跃升空。
+# 大招由 Use Ultimate 充能满自动释放, 这里只在大招期间维持飞行输入。
+rule "[ai]: Mercy Valkyrie Flight":
+    @Event eachPlayer
+    @Team 1
+    @Hero mercy
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.isUsingUltimate()
+
+    eventPlayer.startForcingButton(Button.JUMP)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate(), 20)
+    eventPlayer.stopForcingButton(Button.JUMP)
 
 
 # 炸药(技能2): 设置里僵尸艾什只禁用了普通攻击与短筒霰弹枪, 引信已压到 1%。

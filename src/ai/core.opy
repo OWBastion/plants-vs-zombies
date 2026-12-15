@@ -80,6 +80,8 @@ rule "[ai]: Set Bot Name":
         eventPlayer.startForcingName("弹跳僵尸")
     elif eventPlayer.getHero() == Hero.KIRIKO:
         eventPlayer.startForcingName("瞬移僵尸")
+    elif eventPlayer.getHero() == Hero.MERCY:
+        eventPlayer.startForcingName("天使僵尸")
 
 
 def refreshTarget():
