@@ -228,12 +228,10 @@ enum Stat_Upgrade_Id:
 # 缺失生命百分比: 分母用可计入最大生命值, 生命池吸收掉的部分不算失血(护盾挡下的伤害不该给增伤)。
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
-# 无尽模式: 打到设置的最大攻击波次后不停局, 波次继续推进, 但到第 45 波为止。
-# 45 波 × (20 秒准备 + 60 秒进攻) = 1 小时, 避免单局太长导致房间被关掉。
-# 波次规则一律比较 waveProgressionLimit(), 而不是 Total_Wave_Count:
-# 无尽时上限取 ENDLESS_WAVE_LIMIT, 备战/进攻循环原样再跑, 最后一波按正常终局收场。
-#!define ENDLESS_WAVE_LIMIT 45
-#!define waveProgressionLimit() (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
+# 波次上限硬编码为 45: 45 × (20 秒准备 + 60 秒进攻) = 1 小时, 避免单局太长导致房间被关掉。
+# 不读"最大攻击波次"或"无尽模式"设置; Endless_Enabled 仍只控制溢出难度曲线与终局口径。
+# 所有波次规则统一比较 waveProgressionLimit()。
+#!define waveProgressionLimit() 45
 # 已打完最大波次(达成胜利目标)。无尽模式之后的所有终局都按玩家胜利结算。
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 

@@ -19,7 +19,7 @@ Zombies are script-managed AI. Lifecycle: spawn, init, target acquisition, movem
 
 ## Waves
 
-Wave progression is bounded by `waveProgressionLimit()` (in `src/env/vars.opy`), not by `Total_Wave_Count` directly. With the 无尽模式 setting on, the limit becomes `ENDLESS_WAVE_LIMIT` (45), so the prep/attack cycle repeats past the configured maximum wave and stops at wave 45. At 20 s prep + 60 s attack per wave, 45 waves take about one hour; the cap exists so the lobby is not closed by an overly long match. Any new rule that gates on "the mode is over" must use the same limit.
+Wave progression is bounded by a hardcoded `waveProgressionLimit()` of 45 (in `src/env/vars.opy`). No workshop setting changes this cap. At 20 s prep + 60 s attack per wave, 45 waves take about one hour; the cap exists so the lobby is not closed by an overly long match. `Total_Wave_Count` no longer sets the wave count; it only drives the difficulty ramp, endless overflow scaling, and `endlessGoalReached()`. `Endless_Enabled` likewise no longer affects wave count. Any new rule that gates on "the mode is over" must use `waveProgressionLimit()`.
 
 In endless mode the configured maximum wave is a normal wave. The real final wave is `waveProgressionLimit()`: `Players - Final Wave Stop Respawn` disables zombie respawn when its attack timer ends, and `Barrier - Win` declares Team 2 victory when the last zombie dies. Once `Finished_Wave_Count >= Total_Wave_Count`, other endings (zombie reaches the brain, all players dead) also declare Team 2 victory through `endlessGoalReached()`.
 
