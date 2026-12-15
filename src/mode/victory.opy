@@ -10,15 +10,15 @@ rule "Barrier - Eat Brain":
     @Condition distance(eventPlayer, Brain_Positions[0]) <= 1 or getNumberOfLivingPlayers(Team.2) == 0
 
     wait(0.3, Wait.ABORT_WHEN_FALSE)
-    # 无尽模式已打完最大波次即视为达成胜利目标: 之后僵尸碰到脑子、玩家全部阵亡都算玩家胜利,
-    # 因为它们只意味着这局无尽挑战到此为止。
+    # 已打完设置的最大波次即视为达成胜利目标: 之后僵尸碰到脑子、玩家全部阵亡都算玩家胜利,
+    # 因为超过设置波数的部分只是额外挑战, 不推翻已达成的胜利。
     if endlessGoalReached():
         declareTeamVictory(Team.2)
     else:
         declareTeamVictory(Team.1)
 
 
-# 无尽模式打完上限那一波也走这条: 停补位后清空僵尸即玩家胜利, 避免卡在无限波次里。
+# 打完硬编码上限那一波也走这条: 停补位后清空僵尸即玩家胜利, 避免卡在最后一波里。
 rule "Barrier - Win":
     @Condition not Debug_Enabled
     @Condition isGameInProgress()

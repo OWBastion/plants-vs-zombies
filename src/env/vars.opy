@@ -229,11 +229,10 @@ enum Stat_Upgrade_Id:
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
 # 波次上限硬编码为 45: 45 × (20 秒准备 + 60 秒进攻) = 1 小时, 避免单局太长导致房间被关掉。
-# 不读"最大攻击波次"或"无尽模式"设置; Endless_Enabled 仍只控制溢出难度曲线与终局口径。
-# 所有波次规则统一比较 waveProgressionLimit()。
+# 不读"最大攻击波次"或"无尽模式"设置; 所有波次规则统一比较 waveProgressionLimit()。
 #!define waveProgressionLimit() 45
-# 已打完最大波次(达成胜利目标)。无尽模式之后的所有终局都按玩家胜利结算。
-#!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
+# 已打完设置的最大波次即达成胜利目标: 之后无论哪种终局都判玩家胜利。
+#!define endlessGoalReached() (Finished_Wave_Count >= Total_Wave_Count)
 
 # 动态难度: 难度预设给出两项基准百分比, 玩家数每多 1 人在基准上叠加。下标为 Difficulty_Level(简单/困难/专家/苦难)。
 # 两项依次是僵尸承受伤害(越低越减伤)、僵尸造成伤害。僵尸生命值不随难度和人数量调整。
