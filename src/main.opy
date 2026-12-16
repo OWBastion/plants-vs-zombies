@@ -375,14 +375,12 @@ settings {
             },
             "moira": {
                 "ability1Cooldown%": 300,
-                "ability2MaxDamage%": 10,
                 "ability2Cooldown%": 225,
                 "ability2MaxHealing%": 150,
                 "primaryFireRechargeRate%": 125,
                 "health%": 230,
                 "ultDuration%": 25,
-                "enableUlt": false,
-                "enableSecondaryFire": false
+                "enableUlt": false
             },
             "reinhardt": {
                 "ability1Cooldown%": 175,
