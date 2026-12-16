@@ -77,10 +77,8 @@ rule "[ai]: Use Hero Abilities":
         elif eventPlayer.getHero() in [Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.MAUGA] and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
         elif eventPlayer.getHero() == Hero.SIGMA and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
-            eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-            # 走到近战距离就收手, 否则会一直挡着自己的攻击。
-            waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or zombieInMeleeRange(), 4)
-            eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+            # 只按一下放盾; 持续按住会把盾推到最大距离, 反而挡住自己。
+            eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
