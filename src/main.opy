@@ -535,7 +535,8 @@ settings {
                 "secondaryFireCooldown%": 100,
                 "ability1Kb%": 125,
                 "shieldBashKb%": 300,
-                "enableSpawningWithUlt": true
+                "enableSpawningWithUlt": true,
+                "movementSpeed%": 60
             },
             "freja": {
                 "ability2Cooldown%": 80,
@@ -727,6 +728,7 @@ settings {
                 "projectileSpeed%": 150,
                 "primaryFireKb%": 250,
                 "ability2Cooldown%": 72,
+                "movementSpeed%": 60
             },
             "sigma": {
                 "damageDealt%": 130,
