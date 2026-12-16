@@ -123,6 +123,24 @@ rule "[ai]: Kiriko Use Protection Suzu":
         loop()
 
 
+# 黑客入侵(技能2): 按 E 对目标施放, 无主副交互; 冷却好就用。
+# 无有效目标时不进冷却, 规则会继续尝试, 不必额外判距离。
+rule "[ai]: Sombra Use Hack":
+    @Event eachPlayer
+    @Team 1
+    @Hero sombra
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
 # 温斯顿屏障: 冷却好就放。Jump Pack 走通用规则的 ABILITY_1, 这里补 ABILITY_2(屏障发射器)。
 rule "[ai]: Winston Use Barrier":
     @Event eachPlayer
