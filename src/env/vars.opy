@@ -77,8 +77,6 @@ globalvar Player_Respawn_Wave_Interval 48
 globalvar Zombie_Health_Percent
 globalvar Zombie_Health_Wave
 globalvar Endless_Enabled
-# 准备/进攻阶段被玩家加入、换英雄或观战挤掉后, 自动补回配额内的僵尸。
-globalvar Auto_Refill_AI
 
 # 目录每行的列下标。3 为唯一性标志(仅光子护盾为 1, 判定仍按 Tech_Id)。
 #!define UPGRADE_COLUMN_NAME 0
