@@ -86,6 +86,28 @@ rule "[ai]: Use Hero Abilities":
         loop()
 
 
+# Biotic Orb(技能2): 按 E 后进入选球状态, 再按副武器投伤害球。
+# 渐隐(技能1)期间不能出手, 等它结束再投, 否则按键被吞。
+rule "[ai]: Moira Use Biotic Orb":
+    @Event eachPlayer
+    @Team 1
+    @Hero moira
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(0.2, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
 # 温斯顿屏障: 冷却好就放。Jump Pack 走通用规则的 ABILITY_1, 这里补 ABILITY_2(屏障发射器)。
 rule "[ai]: Winston Use Barrier":
     @Event eachPlayer
