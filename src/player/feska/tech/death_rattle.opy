@@ -15,4 +15,6 @@ rule "Feska - Death rattle":
     playEffect(getAllPlayers(), DynamicEffect.DVA_SELF_DESTRUCT_EXPLOSION, Color.RED, eventPlayer.getPosition(), 100)
     playEffect(getAllPlayers(), DynamicEffect.DVA_SELF_DESTRUCT_EXPLOSION_SOUND, null, eventPlayer.getPosition(), 100)
     # 爆炸结算完再复活: 重生会改变位置并触发属性恢复, 放到最后才不会把爆炸带到出生点。
+    # 延迟 2 秒再复活, 期间由死亡传送规则放回出生点; 忽略条件保证复活不被等待期间的条件变化跳过。
+    wait(2, Wait.IGNORE_CONDITION)
     eventPlayer.respawn()
