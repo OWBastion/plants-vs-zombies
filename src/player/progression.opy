@@ -46,8 +46,8 @@ def feskaStopBerserk():
 def feskaApplyOnePunchAttackLocks():
     @Name "Feska - apply one punch attack locks"
 
-    # 近身攻击就是主/副武器的英雄必须保留对应按钮, 否则近身会被一起禁掉; 斩仇也保留主武器。
-    if Target_Player.getHero() in FESKA_ONE_PUNCH_PRIMARY_FIRE_HEROES:
+    # 近身攻击就是主/副武器的英雄必须保留对应按钮, 否则近身会被一起禁掉。
+    if Target_Player.getHero() in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES:
         Target_Player.setPrimaryFireEnabled(true)
     else:
         Target_Player.setPrimaryFireEnabled(false)

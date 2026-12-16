@@ -130,7 +130,7 @@
 - `UNKILLABLE` 使伤害无法致死，狂战士用它把角色挂在 25% 阈值以上等待触发。
 - 工坊没有“技能冷却修正”属性，循环往复只能在冷却启动后改写剩余时间，改写的入口是子程序 `feskaCompressCooldown`（入参用全局 `Cooldown_Button` / `Cooldown_Slot` / `Cooldown_In_Use`）：读数 > 0 说明该按键有冷却在计时、可读取；归零或读数变大即视为一次新的冷却；同一次冷却只压一次。两条规则按按键特性分别驱动——技能 1/技能 2 有“正在使用”状态（`isUsingAbility1/2`），等施放结束再压，避免改写冷却打断引导；副武器/换弹/跳跃没有该状态，只看冷却读数，读到就压、读到 0 就跳过。设置不生效的按键下一轮仍读到大值，只按复位处理重试，不会压坏冷却。有效减免比卡面低最多一个扫描间隔（6 秒冷却约低 0.1 秒）。两个科技互斥，共用同一套规则与状态；换英雄/重生重置状态。
 - HUD 没有底锚，左侧多行文本靠首行全角空格撑得比可用宽度更宽，块被钉在屏幕左缘。
-- 一拳超人禁用普通攻击、技能 1/2、终极技能并显式启用近战，换英雄/重生由属性恢复规则重放。布里吉塔/莱因哈特/托比昂的近身在伤害事件里报为主武器，渣客女王报为辅助攻击；`FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES` / `FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES` 决定哪个攻击键按近战加成处理，`FESKA_ONE_PUNCH_PRIMARY_FIRE_HEROES` 决定保留主武器按钮的英雄（近战报为主武器的三人加斩仇；斩仇主武器保留但不吃近战加成），`feskaOnePunchIsMelee()` 统一判定近战。附加伤害按 `getMaxHealth() * 0.75` 结算；`damage()` 派生事件的 `eventAbility` 为空，不满足近战条件，不设 `Is_Spawning_Derived_Damage`，保证同帧多目标都吃到加成。托比昂按用户口径保留主武器，远程铆钉是否也触发加成需游戏内确认。
+- 一拳超人禁用普通攻击、技能 1/2、终极技能并显式启用近战，换英雄/重生由属性恢复规则重放。布里吉塔/莱因哈特/托比昂的近身在伤害事件里报为主武器，渣客女王报为辅助攻击；`FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES` / `FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES` 决定保留哪个攻击键并按近战处理，`feskaOnePunchIsMelee()` 统一判定近战。斩仇按用户口径列入主武器名单：保留主武器并触发近身附加伤害。附加伤害按 `getMaxHealth() * 0.75` 结算；`damage()` 派生事件的 `eventAbility` 为空，不满足近战条件，不设 `Is_Spawning_Derived_Damage`，保证同帧多目标都吃到加成。托比昂按用户口径保留主武器，远程铆钉是否也触发加成需游戏内确认。
 - 复仇的“失去队友”按当前阵亡队友数计算：本模式进攻期间阵亡不即时复活，到 `Player_Respawn_Wave_Interval` 波才批量复活；离场玩家不计入。人数 = 队伍 2 总人数 − 存活人数，两处直接内联现算，不抽宏、不存状态。增伤并入 `feskaDamagePercent`，吸血在 `playerDealtDamage` 用同一表达式。统一伤害修改器以 `DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT` 开启伤害百分比重算，人数变化自动生效，不需要阵亡事件、辅助子程序或轮询。
 
 ## 6. 待游戏内验证
