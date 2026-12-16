@@ -96,6 +96,8 @@ globalvar Endless_Enabled
 # 一拳超人兼容: 这些英雄的近身攻击在伤害事件里分别报为主武器/副武器, 禁用对应按钮会连近身一起禁掉。
 #!define FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES [Hero.BRIGITTE, Hero.REINHARDT, Hero.TORBJORN]
 #!define FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES [Hero.JUNKER_QUEEN]
+# 一拳超人保留主武器按钮的英雄: 近身报为主武器的英雄, 加上斩仇(仅在持有一拳超人时继续使用主武器, 主武器不触发近身附加伤害)。
+#!define FESKA_ONE_PUNCH_PRIMARY_FIRE_HEROES [Hero.BRIGITTE, Hero.REINHARDT, Hero.TORBJORN, Hero.VENDETTA]
 #!define feskaOnePunchIsMelee(hero, ability) (ability == Button.MELEE or (ability == Button.PRIMARY_FIRE and hero in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES) or (ability == Button.SECONDARY_FIRE and hero in FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES))
 
 # 属性强化的累加槽位, 下标即 Bonus_By_Stat[Stat_Bonus.*]。
