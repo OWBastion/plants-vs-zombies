@@ -108,6 +108,23 @@ rule "[ai]: Moira Use Biotic Orb":
         loop()
 
 
+# 护符(技能2): 按 E 直接投掷, 无主副交互; 冷却好就投, 给附近僵尸无敌+净化。
+rule "[ai]: Kiriko Use Protection Suzu":
+    @Event eachPlayer
+    @Team 1
+    @Hero kiriko
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
 # 温斯顿屏障: 冷却好就放。Jump Pack 走通用规则的 ABILITY_1, 这里补 ABILITY_2(屏障发射器)。
 rule "[ai]: Winston Use Barrier":
     @Event eachPlayer
