@@ -320,6 +320,22 @@ rule "[ai]: Use Ultimate":
     wait(1)
 
 
+# 天使的定位是持续空中施压, 每次复活和大招结束后都要立刻重新开大。
+# 内建复活会清空充能, 仅靠 ultGen 攒不满; 这里在进攻阶段直接补满, 由 Use Ultimate 正常释放。
+rule "[ai]: Mercy Refill Ultimate":
+    @Event eachPlayer
+    @Team 1
+    @Hero mercy
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.isUsingUltimate()
+    @Condition eventPlayer.getUltCharge() < 100
+
+    wait(0.2, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.setUltCharge(100)
+
+
 rule "[ai]: ram Use Ability 1":
     @Event eachPlayer
     @Team 1
