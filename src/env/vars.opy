@@ -37,11 +37,8 @@ globalvar Granted_Tech_Id
 globalvar Rolled_Tech_Ids
 globalvar Roll_Index
 globalvar Tech_Row_Cache
-# 潘多拉重掷的持有者: 清全队护盾池会改写 Target_Player, 需要留存一份。
+# 潘多拉的魔盒的持有者: 清全队护盾池会改写 Target_Player, 需要留存一份。
 globalvar Pandora_Owner
-# 质变: 混沌的持有者与被换掉的旧科技。清全队护盾池同样会改写 Target_Player。
-globalvar Chaos_Owner
-globalvar Chaos_Old_Tech
 globalvar Ready_Ability_Buttons
 globalvar Blocked_Player_Names
 # 动态难度: 上次生效的玩家数与波次(变化时重算僵尸伤害修正), 以及两个伤害修正句柄。
@@ -204,10 +201,10 @@ enum Stat_Upgrade_Id:
 # 可持有的科技数上限: 开局第 0 波(首轮准备阶段)即可选第 1 项, 之后每完成 2 波进攻再开一项。
 #!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
 
-# 潘多拉的魔盒与质变：混沌只在这份固定预置池里重掷, 并且排除当前持有的科技("变为"即换掉)。
+# 潘多拉的魔盒只在这份固定预置池里重掷, 并且排除当前持有的科技("变为"即换掉)。
 # 排除在池外: 唯一/限量(光盾/佛法自然/大招工具人)、英雄限定(灼蚀/浴血奋战)、
 # 弹药依赖(银质子弹/一板一眼)、互相冲突(回归基本功/我按Q辣/绝对零度、循环往复/无限循环往复)、
-# 极端禁用(一拳超人)与这两张自身。加条目要先确认该项的持久状态能在 pandora.opy / chaos.opy 里撤销。
+# 极端禁用(一拳超人)与这两张自身。加条目要先确认该项的持久状态能在 pandora.opy 里撤销。
 #!define FESKA_PANDORA_TECH_POOL [Tech_Id.BRUTAL, Tech_Id.GIANT, Tech_Id.LIFESTEAL, Tech_Id.THORNS, Tech_Id.PRESSURE_COOKER, Tech_Id.GLASS_CANNON, Tech_Id.SOUL_PURGE, Tech_Id.DRAW_SWORD, Tech_Id.SNIPER, Tech_Id.ABILITY_REFRESH, Tech_Id.HEARTSTEEL, Tech_Id.FLESH_REGENERATION, Tech_Id.HEALING_TOWER, Tech_Id.VICTORY_WILL, Tech_Id.FIRST_AID_KIT, Tech_Id.CRUSADER, Tech_Id.REACTIVE, Tech_Id.BERSERK, Tech_Id.CRIT, Tech_Id.ULTIMATE_LOOP, Tech_Id.EXECUTE, Tech_Id.INDOMITABLE, Tech_Id.KNOCKDOWN, Tech_Id.DEATH_RATTLE, Tech_Id.UNYIELDING, Tech_Id.DEATH_DANCE, Tech_Id.JUDGMENT, Tech_Id.REVENGE]
 
 # setMaxHealth 只接受百分比(相对英雄原始最大生命)。可计入最大生命值是绝对点数:

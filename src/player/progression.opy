@@ -105,9 +105,9 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
         if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP)
-        # 持有 0 项时潘多拉与质变没有可重掷/替换的对象, 整张卡是空的。
+        # 持有 0 项时潘多拉没有可重掷的对象, 整张卡是空的。
         if len(Target_Player.Owned_Tech_Ids) == 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.PANDORA_BOX and upgrade != Tech_Id.CHAOS)
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.PANDORA_BOX)
     else:
         Target_Player.Candidate_Upgrade_Ids = Stat_Catalog_Indexes
 
@@ -151,7 +151,7 @@ def feskaDealCards():
 def feskaCreateTechEffect():
     @Name "Feska - create tech effect"
 
-    # 四个常驻特效实体按 Granted_Tech_Id 建立; 混沌换了其中一项时用它重建保留项。
+    # 按 Granted_Tech_Id 建立对应科技的常驻特效实体。
     if Granted_Tech_Id == Tech_Id.BERSERK:
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and Target_Player.Is_Berserk else [], Effect.WINSTON_PRIMAL_RAGE, Color.RED, Target_Player, 1, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
@@ -384,6 +384,17 @@ rule "Feska - Confirm card":
         return
     eventPlayer.Chosen_Upgrade_Id = eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index]
     if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
+        # 质变：混沌: 先把这张牌自己替换成一张随机科技, 后面与普通科技走完全相同的流程。
+        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.CHAOS:
+            Target_Player = eventPlayer
+            feskaChaosPickReplacement()
+            if Granted_Tech_Id == null:
+                smallMessage(eventPlayer, "质变：混沌：已没有可获得的科技")
+                eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
+                eventPlayer.Is_Card_Panel_Visible = true
+                eventPlayer.Is_Choice_Locked = false
+                return
+            eventPlayer.Chosen_Upgrade_Id = Granted_Tech_Id
         if feskaUniqueTechTaken(eventPlayer.Chosen_Upgrade_Id):
             smallMessage(eventPlayer, "该科技已被其他玩家选走")
             eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
@@ -408,13 +419,7 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Card_Panel_Visible = true
             eventPlayer.Is_Choice_Locked = false
             return
-        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.CHAOS:
-            # 质变：混沌: 随机换掉持有的一项, 数量不变。撤销与替换都在 chaos.opy。
-            Target_Player = eventPlayer
-            feskaChaosReplaceTech()
-            # 新科技的数值由各自规则累加; 这里先把退掉的旧数值与撤销的状态落到属性上。
-            feskaApplyUpgradeStats()
-        elif eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
+        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
             # 潘多拉的魔盒: 整体重掷, 数量不变。撤销旧状态与重新发牌都在 pandora.opy。
             Target_Player = eventPlayer
             feskaPandoraReroll()
