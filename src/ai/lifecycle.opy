@@ -2,6 +2,8 @@
 
 globalvar Zombie_Count_Before_Spawn
 globalvar Zombie_Wave_Quota
+# 全员被挤掉后按本波队列重建时的下一个英雄下标; >= 配额时退回复制最少英雄。
+globalvar Zombie_Refill_Hero_Index
 
 # 逐个生成以分散创建开销。
 #!define AI_PRELOAD_INTERVAL 0.16
@@ -118,5 +120,45 @@ rule "[ai]: Create AI Bot":
             if not Is_Attack_Phase:
                 getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
             wait(AI_PRELOAD_INTERVAL)
-        # 本波处理完后等下一波销毁僵尸; 若一只都没生成, 间隔 1 秒再试。
-        wait(1)
+        # 常规补位结束, 后续缺口先按最少英雄复制; 全员归零时从本波队列重建。
+        Zombie_Refill_Hero_Index = Zombie_Wave_Quota
+        if Auto_Refill_AI:
+            # 备战阶段持续补齐, 直到开波。
+            while isGameInProgress() and not isAssemblingHeroes() and not Is_Attack_Phase:
+                if zombieNeedsSpawn() and zombieSpawnWindow():
+                    Zombie_Count_Before_Spawn = getNumberOfPlayers(Team.1)
+                    if Zombie_Count_Before_Spawn == 0 and Zombie_Refill_Hero_Index >= Zombie_Wave_Quota:
+                        Zombie_Refill_Hero_Index = 0
+                    if Zombie_Refill_Hero_Index < Zombie_Wave_Quota:
+                        createDummy(Zombie_Wave_Heroes[Zombie_Refill_Hero_Index], Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                        Zombie_Refill_Hero_Index += 1
+                    else:
+                        createDummy(sorted(getPlayers(Team.1), lambda player: getNumberOfHeroes(player.getHero(), Team.1))[0].getHero(), Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                    waitUntil(getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn, 1)
+                    if Debug_Enabled:
+                        logToInspector("[生成] 自动补齐 {0} 队伍1 {1} 存活 {2} 配额 {3}".format("成功" if getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn else "失败", getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), Zombie_Wave_Quota))
+                    if not Is_Attack_Phase:
+                        getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
+                    wait(AI_PRELOAD_INTERVAL)
+                else:
+                    wait(0.5)
+            # 进攻阶段持续补齐: 被加入、换英雄或观战挤掉的机器人补回配额; 最后 10 秒不补。
+            while isGameInProgress() and Is_Attack_Phase:
+                if zombieNeedsSpawn() and zombieSpawnWindow():
+                    Zombie_Count_Before_Spawn = getNumberOfPlayers(Team.1)
+                    if Zombie_Count_Before_Spawn == 0 and Zombie_Refill_Hero_Index >= Zombie_Wave_Quota:
+                        Zombie_Refill_Hero_Index = 0
+                    if Zombie_Refill_Hero_Index < Zombie_Wave_Quota:
+                        createDummy(Zombie_Wave_Heroes[Zombie_Refill_Hero_Index], Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                        Zombie_Refill_Hero_Index += 1
+                    else:
+                        createDummy(sorted(getPlayers(Team.1), lambda player: getNumberOfHeroes(player.getHero(), Team.1))[0].getHero(), Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                    waitUntil(getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn, 1)
+                    if Debug_Enabled:
+                        logToInspector("[生成] 自动补齐 {0} 队伍1 {1} 存活 {2} 配额 {3}".format("成功" if getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn else "失败", getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), Zombie_Wave_Quota))
+                    wait(AI_PRELOAD_INTERVAL)
+                else:
+                    wait(0.5)
+        else:
+            # 本波处理完后等下一波销毁僵尸; 若一只都没生成, 间隔 1 秒再试。
+            wait(1)
