@@ -86,6 +86,8 @@ rule "[ai]: Set Bot Name":
 
 # 法老之鹰(气球僵尸)与天使的定位是从空中直取脑子, 不锁定地面玩家。
 #!define AI_BRAIN_RUSH_HEROES [Hero.PHARAH, Hero.MERCY]
+# 进入脑子附近才停飞落地; 提前落地仍会重新起飞, 不会全程走地。
+#!define AI_BRAIN_LAND_RADIUS 2
 # 飞行单位到脑子的水平距离与水平目标点: 高空接近时忽略高度差, 避免减速和绕圈。
 #!define aiHorizontalDistanceToBrain() distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z))
 

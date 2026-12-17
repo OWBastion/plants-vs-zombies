@@ -420,13 +420,13 @@ rule "[ai]: Pharah Use Ability 1":
     @Condition isGameInProgress()
     @Condition not eventPlayer.isInAir()
     @Condition Is_Attack_Phase
-    # 已到脑子上方就收油门落地走过去, 不再反复起飞。
-    @Condition aiHorizontalDistanceToBrain() > 3
+    # 落点仍在脑子附近才停飞; 提前落地会自动重新起飞。
+    @Condition distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
     eventPlayer.startForcingButton(Button.JUMP)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or aiHorizontalDistanceToBrain() <= 3, 4)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS, 4)
     eventPlayer.stopForcingButton(Button.JUMP)
     if ruleCondition:
         loop()
@@ -513,11 +513,11 @@ rule "[ai]: Mercy Valkyrie Flight":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.isUsingUltimate()
-    # 到脑子上方后松开升空, 竖直落到脑子上。
-    @Condition aiHorizontalDistanceToBrain() > 3
+    # 空中飞到脑子上方, 或落地后仍在脑子附近才收升空; 提前落地会重新起飞。
+    @Condition (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() > AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS)
 
     eventPlayer.startForcingButton(Button.JUMP)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or aiHorizontalDistanceToBrain() <= 3, 20)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) <= AI_BRAIN_LAND_RADIUS), 20)
     eventPlayer.stopForcingButton(Button.JUMP)
 
 
