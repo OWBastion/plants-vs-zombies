@@ -420,11 +420,13 @@ rule "[ai]: Pharah Use Ability 1":
     @Condition isGameInProgress()
     @Condition not eventPlayer.isInAir()
     @Condition Is_Attack_Phase
+    # 已到脑子上方就收油门落地走过去, 不再反复起飞。
+    @Condition aiHorizontalDistanceToBrain() > 3
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
     eventPlayer.startForcingButton(Button.JUMP)
-    wait(4)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or aiHorizontalDistanceToBrain() <= 3, 4)
     eventPlayer.stopForcingButton(Button.JUMP)
     if ruleCondition:
         loop()
@@ -511,9 +513,11 @@ rule "[ai]: Mercy Valkyrie Flight":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.isUsingUltimate()
+    # 到脑子上方后松开升空, 竖直落到脑子上。
+    @Condition aiHorizontalDistanceToBrain() > 3
 
     eventPlayer.startForcingButton(Button.JUMP)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate(), 20)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or aiHorizontalDistanceToBrain() <= 3, 20)
     eventPlayer.stopForcingButton(Button.JUMP)
 
 

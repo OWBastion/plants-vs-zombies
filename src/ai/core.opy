@@ -84,8 +84,18 @@ rule "[ai]: Set Bot Name":
         eventPlayer.startForcingName("气球摩西")
 
 
+# 法老之鹰(气球僵尸)与天使的定位是从空中直取脑子, 不锁定地面玩家。
+#!define AI_BRAIN_RUSH_HEROES [Hero.PHARAH, Hero.MERCY]
+# 飞行单位到脑子的水平距离与水平目标点: 高空接近时忽略高度差, 避免减速和绕圈。
+#!define aiHorizontalDistanceToBrain() distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z))
+
 def refreshTarget():
     @Name "//AI Refresh Target"
+
+    if eventPlayer.getHero() in AI_BRAIN_RUSH_HEROES:
+        eventPlayer.Visible_Target_Candidates = []
+        eventPlayer.Chase_Target_Player = null
+        return
 
     eventPlayer.Visible_Target_Candidates = getLivingPlayers(getOppositeTeam(eventPlayer.getTeam())).filter(lambda player: player.hasSpawned())
     eventPlayer.Visible_Target_Candidates = eventPlayer.Visible_Target_Candidates.filter(lambda player: player.getPosition().y - eventPlayer.getPosition().y <= 5.5 and distance(player.getPosition(), Brain_Positions[0].getPosition()) < distance(eventPlayer.getPosition(), Brain_Positions[0].getPosition()))
@@ -130,8 +140,13 @@ def AIMove():
     @Name "//AI Move"
 
     if eventPlayer.Chase_Target_Player == null or eventPlayer.Chase_Target_Player.isAlive() != true:
-        eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Brain_Positions[0].getPosition()), 270)
-        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), AI_THROTTLE, Relativity.TO_WORLD)
+        if eventPlayer.getHero() in AI_BRAIN_RUSH_HEROES:
+            # 飞行单位只按水平方向接近脑子, 不受高度差影响; 到脑子上方后由飞行规则落地。
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), vect(Brain_Positions[0].x, eventPlayer.getEyePosition().y, Brain_Positions[0].z)), 270)
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)), AI_THROTTLE, Relativity.TO_WORLD)
+        else:
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Brain_Positions[0].getPosition()), 270)
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), AI_THROTTLE, Relativity.TO_WORLD)
     else:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 270)
         eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), AI_THROTTLE, Relativity.TO_WORLD)
