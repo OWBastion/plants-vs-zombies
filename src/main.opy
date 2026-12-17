@@ -770,7 +770,7 @@ settings {
             "widowmaker": {
                 "damageDealt%": 100,
                 "ability2Cooldown%": 100,
-                "ammoClipSize%": 25,
+                "ammoClipSize%": 100,
                 "ability1Cooldown%": 100,
                 "projectileGravity%": 80,
                 "ultDuration%": 300,
