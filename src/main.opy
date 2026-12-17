@@ -458,7 +458,7 @@ settings {
             "dva": {
                 "damageDealt%": 125,
                 "callMechKb%": 125,
-                "ability2Cooldown%": 100,
+                "ability2Cooldown%": 28,
                 "ability1Cooldown%": 100,
                 "ability1Kb%": 125,
                 "movementGravity%": 60,
@@ -476,7 +476,7 @@ settings {
                 "ability3Cooldown%": 100,
                 "ability3Distance%": 85,
                 "damageDealt%": 90,
-                "ability1Cooldown%": 100
+                "ability1Cooldown%": 0
             },
             "cassidy": {
                 "damageDealt%": 95,
@@ -560,7 +560,7 @@ settings {
             "doomfist": {
                 "damageDealt%": 110,
                 "damageReceived%": 90,
-                "ability1Cooldown%": 100,
+                "ability1Cooldown%": 50,
                 "enableInfiniteAmmo": false,
                 "secondaryFireCooldown%": 100,
                 "secondaryFireKb%": 120,
@@ -626,7 +626,7 @@ settings {
                 "ability1Cooldown%": 100,
                 "enableInfiniteAmmo": false,
                 "ultDuration%": 134,
-                "ability2Cooldown%": 100,
+                "ability2Cooldown%": 50,
                 "movementSpeed%": 75
             },
             "anran": {
@@ -652,9 +652,9 @@ settings {
             "lifeweaver": {
                 "ability1Cooldown%": 100,
                 "enableInfiniteAmmo": false,
-                "ability2Cooldown%": 100,
+                "ability2Cooldown%": 50,
                 "primaryFireRange%": 200,
-                "secondaryFireCooldown%": 100
+                "secondaryFireCooldown%": 20
             },
             "wreckingBall": {
                 "damageDealt%": 135,
@@ -712,7 +712,7 @@ settings {
                 "damageReceived%": 90,
                 "jumpVerticalSpeed%": 110,
                 "ability1Cooldown%": 100,
-                "ability2Cooldown%": 100,
+                "ability2Cooldown%": 75,
                 "ability2MaxHealing%": 200,
                 "primaryFireRechargeRate%": 500,
             },
@@ -730,7 +730,7 @@ settings {
             },
             "sigma": {
                 "damageDealt%": 130,
-                "ability1Cooldown%": 100,
+                "ability1Cooldown%": 0,
                 "enableUlt": false,
                 "ability2Cooldown%": 100
             },
