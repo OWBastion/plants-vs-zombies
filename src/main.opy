@@ -585,9 +585,9 @@ settings {
             "reaper": {
                 "damageDealt%": 120,
                 "damageReceived%": 90,
-                "ability1Cooldown%": 187.5,
+                "ability1Cooldown%": 95,
                 "enableInfiniteAmmo": false,
-                "ability2Cooldown%": 125,
+                "ability2Cooldown%": 150,
                 "healingDealt%": 105,
                 "movementSpeed%": 75,
             },
