@@ -458,8 +458,8 @@ settings {
             "dva": {
                 "damageDealt%": 125,
                 "callMechKb%": 125,
-                "ability2Cooldown%": 28,
-                "ability1Cooldown%": 350,
+                "ability2Cooldown%": 100,
+                "ability1Cooldown%": 100,
                 "ability1Kb%": 125,
                 "movementGravity%": 60,
                 "selfDestructKb%": 125
@@ -473,14 +473,14 @@ settings {
                 "ability2Cooldown%": 50
             },
             "hanzo": {
-                "ability3Cooldown%": 275,
+                "ability3Cooldown%": 100,
                 "ability3Distance%": 85,
                 "damageDealt%": 90,
-                "ability1Cooldown%": 0
+                "ability1Cooldown%": 100
             },
             "cassidy": {
                 "damageDealt%": 95,
-                "ability1Cooldown%": 250,
+                "ability1Cooldown%": 200,
             },
             "lucio": {
                 "damageDealt%": 125,
@@ -560,12 +560,12 @@ settings {
             "doomfist": {
                 "damageDealt%": 110,
                 "damageReceived%": 90,
-                "ability1Cooldown%": 50,
+                "ability1Cooldown%": 100,
                 "enableInfiniteAmmo": false,
-                "secondaryFireCooldown%": 120,
+                "secondaryFireCooldown%": 100,
                 "secondaryFireKb%": 120,
                 "ultDuration%": 50,
-                "ability2Cooldown%": 124
+                "ability2Cooldown%": 100
             },
             "juno": {
                 "damageDealt%": 130,
@@ -585,7 +585,7 @@ settings {
             "reaper": {
                 "damageDealt%": 120,
                 "damageReceived%": 90,
-                "ability1Cooldown%": 95,
+                "ability1Cooldown%": 187.5,
                 "enableInfiniteAmmo": false,
                 "ability2Cooldown%": 125,
                 "healingDealt%": 105,
@@ -623,10 +623,10 @@ settings {
             "genji": {
                 "damageReceived%": 100,
                 "projectileSpeed%": 225,
-                "ability1Cooldown%": 150,
+                "ability1Cooldown%": 100,
                 "enableInfiniteAmmo": false,
                 "ultDuration%": 134,
-                "ability2Cooldown%": 50,
+                "ability2Cooldown%": 100,
                 "movementSpeed%": 75
             },
             "anran": {
@@ -635,26 +635,26 @@ settings {
             "junkrat": {
                 "damageDealt%": 90,
                 "projectileSpeed%": 125,
-                "ability2Cooldown%": 200,
+                "ability2Cooldown%": 100,
                 "enableInfiniteAmmo": false,
                 "primaryFireKb%": 75,
                 "movementGravity%": 110,
                 "ultDuration%": 50,
-                "ability1Cooldown%": 300,
+                "ability1Cooldown%": 100,
                 "ability1Kb%": 55
             },
             "tracer": {
                 "damageDealt%": 95,
                 "enableInfiniteAmmo": false,
-                "ability2Cooldown%": 275,
-                "ability1Cooldown%": 450
+                "ability2Cooldown%": 100,
+                "ability1Cooldown%": 100
             },
             "lifeweaver": {
-                "ability1Cooldown%": 200,
+                "ability1Cooldown%": 100,
                 "enableInfiniteAmmo": false,
-                "ability2Cooldown%": 50,
+                "ability2Cooldown%": 100,
                 "primaryFireRange%": 200,
-                "secondaryFireCooldown%": 20
+                "secondaryFireCooldown%": 100
             },
             "wreckingBall": {
                 "damageDealt%": 135,
@@ -672,7 +672,7 @@ settings {
             "symmetra": {
                 "ability2Cooldown%": 100,
                 "damageDealt%": 100,
-                "ability1Cooldown%": 260,
+                "ability1Cooldown%": 100,
                 "jumpVerticalSpeed%": 100,
                 "enableInfiniteAmmo": false,
                 "movementGravity%": 75,
@@ -711,8 +711,8 @@ settings {
                 "damageDealt%": 120,
                 "damageReceived%": 90,
                 "jumpVerticalSpeed%": 110,
-                "ability1Cooldown%": 225,
-                "ability2Cooldown%": 75,
+                "ability1Cooldown%": 100,
+                "ability2Cooldown%": 100,
                 "ability2MaxHealing%": 200,
                 "primaryFireRechargeRate%": 500,
             },
@@ -730,9 +730,9 @@ settings {
             },
             "sigma": {
                 "damageDealt%": 130,
-                "ability1Cooldown%": 0,
+                "ability1Cooldown%": 100,
                 "enableUlt": false,
-                "ability2Cooldown%": 150
+                "ability2Cooldown%": 100
             },
             "roadhog": {
                 "damageDealt%": 100,
@@ -765,13 +765,13 @@ settings {
                 "ability2Cooldown%": 200,
                 "projectileGravity%": 120,
                 "enableInfiniteAmmo": false,
-                "secondaryFireCooldown%": 250
+                "secondaryFireCooldown%": 100
             },
             "widowmaker": {
                 "damageDealt%": 100,
-                "ability2Cooldown%": 110,
+                "ability2Cooldown%": 100,
                 "ammoClipSize%": 25,
-                "ability1Cooldown%": 200,
+                "ability1Cooldown%": 100,
                 "projectileGravity%": 80,
                 "ultDuration%": 300,
                 "enableSpawningWithUlt": true
