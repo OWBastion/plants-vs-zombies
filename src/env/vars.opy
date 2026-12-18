@@ -356,3 +356,5 @@ playervar Cooldown_Probe
 # 选牌音效: 卡面上屏时创建的纳米激素强化音效实体与到期绝对时间, 到期由清理规则销毁。
 playervar Choice_Sound_Effect_Id
 playervar Choice_Sound_Until
+# 裁决使: 对生命值低于 30% 的敌人增伤的伤害调整句柄。
+playervar Judgment_Modification_Id
