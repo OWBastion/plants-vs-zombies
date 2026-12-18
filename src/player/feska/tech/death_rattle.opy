@@ -3,6 +3,7 @@
 # 回脑传送延后一帧, 这里读实时坐标仍是阵亡点。
 # getPlayersInRadius 会带上死亡玩家, 这里按存活过滤。
 #!define FESKA_DEATH_RATTLE_RADIUS 25
+# 名额上限 2 人, 判定宏见 unique.opy 的 feskaDeathRattleFull()。
 #!define FESKA_DEATH_RATTLE_SHARE 1.5
 #!define UPGRADE_ROW_DEATH_RATTLE ["亡语", "阵亡后爆炸，对 25 米范围内的敌人造成你 150% 最大生命值的伤害，并复活", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 

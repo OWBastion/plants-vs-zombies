@@ -100,6 +100,8 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DHARMA)
         if feskaUltimateBotFull():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
+        if feskaDeathRattleFull():
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DEATH_RATTLE)
         # 循环往复与无限循环往复互斥: 持有其一就不再发另一个。
         if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
@@ -359,6 +361,7 @@ rule "Feska - Replace taken unique card":
         (Tech_Id.SHIELD in eventPlayer.Card_Upgrade_Ids and len(shieldTechHolders()) > 0)
         or (Tech_Id.DHARMA in eventPlayer.Card_Upgrade_Ids and len(feskaDharmaHolders()) > 0)
         or (Tech_Id.ULTIMATE_BOT in eventPlayer.Card_Upgrade_Ids and feskaUltimateBotFull())
+        or (Tech_Id.DEATH_RATTLE in eventPlayer.Card_Upgrade_Ids and feskaDeathRattleFull())
     )
 
     # 唯一/限量科技被其他玩家先选走后, 在场候选整体重发: 抽池过滤保证新卡里没有它,
@@ -402,7 +405,7 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Choice_Locked = false
             return
         # 限量卡不发"被拦"提示: 名额在发牌后被占满就静默重开卡面, 由池过滤保证新卡里没有它。
-        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.ULTIMATE_BOT and feskaUltimateBotFull():
+        if (eventPlayer.Chosen_Upgrade_Id == Tech_Id.ULTIMATE_BOT and feskaUltimateBotFull()) or (eventPlayer.Chosen_Upgrade_Id == Tech_Id.DEATH_RATTLE and feskaDeathRattleFull()):
             Target_Player = eventPlayer
             eventPlayer.Is_Choice_Locked = false
             feskaDealCards()
