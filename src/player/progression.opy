@@ -79,6 +79,8 @@ def feskaBuildBasePool():
     Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
     if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
         Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
+    if Target_Player.getHero() == Hero.HANZO:
+        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
     Target_Player.Tech_Pool_Base_Hero = Target_Player.getHero()
 
 
@@ -246,6 +248,7 @@ rule "Feska - Initialize player":
     eventPlayer.Damage_Modification_Id = null
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
+    eventPlayer.Judgment_Modification_Id = null
     eventPlayer.Damage_Modification_Percent = 0
     eventPlayer.Received_Modification_Percent = 100
     feskaRefreshMods()
@@ -265,12 +268,15 @@ rule "Feska - Release player modifier":
         stopDamageModification(eventPlayer.Received_Modification_Id)
     if eventPlayer.Sword_Range_Modification_Id != null:
         stopDamageModification(eventPlayer.Sword_Range_Modification_Id)
+    if eventPlayer.Judgment_Modification_Id != null:
+        stopDamageModification(eventPlayer.Judgment_Modification_Id)
     if eventPlayer.Choice_Sound_Effect_Id != null:
         destroyEffect(eventPlayer.Choice_Sound_Effect_Id)
         eventPlayer.Choice_Sound_Effect_Id = null
     eventPlayer.Damage_Modification_Id = null
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
+    eventPlayer.Judgment_Modification_Id = null
     for Loop_Index in range(len(eventPlayer.Tech_Effect_Ids)):
         destroyEffect(eventPlayer.Tech_Effect_Ids[Loop_Index])
     eventPlayer.Tech_Effect_Ids = []
