@@ -205,8 +205,9 @@ rule "Feska - Initialize player":
     eventPlayer.Owned_Tech_Ids = []
     eventPlayer.Seen_Tech_Ids = []
     eventPlayer.Bonus_By_Stat = [0, 0, 0, 0, 0, 0, 0, 0]
-    # 首次生成时没有任何本模式生命池与 setMaxHealth 修改, 读取到的就是英雄原始最大生命。
+    # 首次生成时没有任何本模式生命池与 setMaxHealth 修改, 读取到的就是英雄原始最大生命与护甲。
     eventPlayer.Base_Max_Health = eventPlayer.getMaxHealth()
+    eventPlayer.Base_Armor = eventPlayer.getMaxHealthOfType(Health.ARMOR)
     eventPlayer.Card_Upgrade_Ids = []
     eventPlayer.Candidate_Upgrade_Ids = []
     # 加入时预生成静态抽池, 首次发牌只叠加随局面变化的过滤。
@@ -500,9 +501,10 @@ rule "Feska - Restore stats on hero change or respawn":
     eventPlayer.Heartsteel_Health_Pool = null
     Target_Player = eventPlayer
     feskaClearAllTempPools()
-    # 换英雄后工坊重置 setMaxHealth 百分比, 清理生命池后读到的 getMaxHealth() 即新英雄原始最大生命。
+    # 换英雄后工坊重置 setMaxHealth 百分比, 清理生命池后读到的 getMaxHealth() 即新英雄原始最大生命, 护甲同理。
     if eventPlayer.Restored_For_Hero != eventPlayer.getHero():
         eventPlayer.Base_Max_Health = eventPlayer.getMaxHealth()
+        eventPlayer.Base_Armor = eventPlayer.getMaxHealthOfType(Health.ARMOR)
     eventPlayer.Restored_For_Hero = eventPlayer.getHero()
     eventPlayer.Needs_Stat_Restore = false
     eventPlayer.Is_Choice_Locked = false

@@ -66,11 +66,12 @@ def feskaClearAllTempPools():
 def feskaApplySteadfastPool():
     @Name "Feska - apply steadfast armor"
 
-    # 先按自身标签清旧池再读护甲, 否则会把上一份坚定护甲算进 75% 加成里。
+    # 加成只按英雄基础护甲、反应装甲与护甲强化现算, 不读 getMaxHealthOfType:
+    # 该读数含自身旧池(移除当帧未反映), 每波重建会把自己再叠进 75% 里无限成长。
     if Tech_Id.STEADFAST in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.STEADFAST
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = 250 + ceil(Target_Player.getMaxHealthOfType(Health.ARMOR) * 0.75)
+        Temp_Pool_Amount = 250 + ceil((Target_Player.Base_Armor + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR] + (feskaReactiveArmor(Target_Player) if Tech_Id.REACTIVE in Target_Player.Owned_Tech_Ids else 0)) * 0.75)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 

@@ -364,3 +364,5 @@ playervar Choice_Sound_Until
 playervar Judgment_Modification_Id
 # 装甲冲击: 已使用技能、下一次主武器/近战命中附带护甲加伤。
 playervar Is_Armor_Impact_Armed
+# 英雄原始护甲, 初始化与换英雄时读取工坊实际属性。坚定的 75% 加成按它现算, 不读含自身池的总护甲。
+playervar Base_Armor
