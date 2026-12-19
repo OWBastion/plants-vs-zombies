@@ -1,7 +1,7 @@
 #!mainFile "../../../main.opy"
 
 # 只加脚本伤害, 不改原生爆头倍率; 脚本伤害不产生暴击标记, 不会自我递归。
-#!define UPGRADE_ROW_CRIT ["会心一击", "造成暴击时附加 50 + 目标最大生命值 8% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_CRIT ["会心一击", "造成暴击时附加 30 + 目标最大生命值 5% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Critical strike":
     @Event playerDealtDamage
@@ -11,4 +11,4 @@ rule "Feska - Critical strike":
     @Condition eventWasCriticalHit
 
     playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT, Color.YELLOW, victim, 0.5)
-    damage(victim, eventPlayer, ceil(50 + victim.getMaxHealth() * 0.08))
+    damage(victim, eventPlayer, ceil(30 + victim.getMaxHealth() * 0.05))
