@@ -1,22 +1,29 @@
 #!mainFile "../../../main.opy"
 
-#!define FESKA_STEADFAST_MAX_STACKS 5
-#!define FESKA_STEADFAST_SECONDS 5
-#!define UPGRADE_ROW_STEADFAST ["坚定", "受到伤害时获得 12% 最大生命值的临时护甲\n最多 5 层，每层独立持续 5 秒", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+# 坚定: 永久护甲池 = 250 + 其余护甲(英雄基础、反应装甲、护甲强化)的 75%。
+# 池的创建与清旧在 pools.opy 的 feskaApplySteadfastPool, 本文件只负责缺池与准备阶段触发。
+#!define UPGRADE_ROW_STEADFAST ["坚定", "获得 250 点护甲；总护甲额外提高 75%", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
-rule "Feska - Steadfast":
-    @Event playerTookDamage
+rule "Feska - Steadfast armor pool":
+    @Event eachPlayer
     @Team 2
-    @Condition Is_Attack_Phase
     @Condition Tech_Id.STEADFAST in eventPlayer.Owned_Tech_Ids
     @Condition eventPlayer.isAlive()
-    @Condition eventDamage > 0
-    @Condition attacker != null
-    @Condition attacker != eventPlayer
-    @Condition len(eventPlayer.Temp_Pool_Ids.filter(lambda id: id == Temp_Pool_Id.STEADFAST)) < FESKA_STEADFAST_MAX_STACKS
+    # 该标签下没有记录即缺池: 选中科技、重生或换英雄后都从这里补建。
+    @Condition Temp_Pool_Id.STEADFAST not in eventPlayer.Temp_Pool_Ids
 
     Target_Player = eventPlayer
-    Temp_Pool_Tag = Temp_Pool_Id.STEADFAST
-    Temp_Pool_Amount = ceil(feskaMaxHealth(eventPlayer) * 0.12)
-    Temp_Pool_Expire = getTotalTimeElapsed() + FESKA_STEADFAST_SECONDS
-    feskaAddTempPool()
+    feskaApplySteadfastPool()
+
+
+rule "Feska - Steadfast armor rebuild":
+    @Event eachPlayer
+    @Team 2
+    @Condition isGameInProgress()
+    @Condition Tech_Id.STEADFAST in eventPlayer.Owned_Tech_Ids
+    @Condition eventPlayer.isAlive()
+    # 进攻阶段条件为假, 每次进入准备阶段时条件重新成立, 整池重建一次。
+    @Condition not Is_Attack_Phase
+
+    Target_Player = eventPlayer
+    feskaApplySteadfastPool()

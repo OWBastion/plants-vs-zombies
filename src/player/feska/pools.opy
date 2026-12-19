@@ -3,8 +3,8 @@
 # 共用临时生命池表。调用前必须先把目标玩家赋给全局 Target_Player;
 # 入参用 Temp_Pool_Tag / Temp_Pool_Amount / Temp_Pool_Expire 传递(OverPy 子程序没有参数)。
 #
-# 一条记录 = 一个池。整池重建型来源(光子护盾/血肉再生/反应装甲)先按标签清旧记录再加;
-# 叠加型来源(坚定每层、痛苦疗愈每次受击)直接追加, 由 "Feska - Temp pool expiry" 逐条移除。
+# 一条记录 = 一个池。整池重建型来源(光子护盾/血肉再生/反应装甲/坚定)先按标签清旧记录再加;
+# 叠加型来源(痛苦疗愈每次受击)直接追加, 由 "Feska - Temp pool expiry" 逐条移除。
 
 def feskaAddTempPool():
     @Name "Feska - add temp pool"
@@ -63,6 +63,18 @@ def feskaClearAllTempPools():
         Target_Player.Temp_Pool_Expire_At = []
 
 
+def feskaApplySteadfastPool():
+    @Name "Feska - apply steadfast armor"
+
+    # 先按自身标签清旧池再读护甲, 否则会把上一份坚定护甲算进 75% 加成里。
+    if Tech_Id.STEADFAST in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
+        Temp_Pool_Tag = Temp_Pool_Id.STEADFAST
+        feskaClearTempPoolsByTag()
+        Temp_Pool_Amount = 250 + ceil(Target_Player.getMaxHealthOfType(Health.ARMOR) * 0.75)
+        Temp_Pool_Expire = 0
+        feskaAddTempPool()
+
+
 def feskaApplyArmorPool():
     @Name "Feska - apply armor pool"
 
@@ -71,6 +83,8 @@ def feskaApplyArmorPool():
             removeHealthPool(Target_Player.Armor_Health_Pool)
         Target_Player.addHealthPool(Health.ARMOR, 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR], true, false)
         Target_Player.Armor_Health_Pool = getLastCreatedHealthPool()
+        # 坚定的 75% 加成基于全部护甲, 护甲强化池变动后重算。
+        feskaApplySteadfastPool()
 
 
 def feskaApplyHeartsteelPool():
@@ -104,6 +118,8 @@ def feskaApplyReactivePool():
         Temp_Pool_Amount = feskaReactiveArmor(Target_Player)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
+        # 反应装甲改变了总护甲, 坚定的 75% 加成跟着重算。
+        feskaApplySteadfastPool()
 
 
 rule "Feska - Temp pool expiry":
