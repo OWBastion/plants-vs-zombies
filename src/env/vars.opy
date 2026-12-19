@@ -235,14 +235,18 @@ enum Stat_Upgrade_Id:
 # 无尽模式已打完设置的最大波次即达成胜利目标: 之后的任意终局都判玩家胜利。
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
-# 动态难度: 难度预设给出两项基准百分比, 玩家数每多 1 人在基准上叠加。下标为 Difficulty_Level(简单/困难/专家/苦难)。
+# 动态难度: 难度预设给出两项基准百分比, 玩家数每多 1 人在基准上叠加。下标为 Difficulty_Level(简单/困难/专家/地狱)。
 # 两项依次是僵尸承受伤害(越低越减伤)、僵尸造成伤害。僵尸生命值不随难度和人数量调整。
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
 #!define DIFFICULTY_DAMAGE_PERCENT [100, 115, 130, 150]
+# AI 数量上限按难度: 地狱(下标 3)提高到 18, 其余保持 13。
+#!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
+# 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
+#!define zombieRespawnTime() (2 if Current_Wave == waveProgressionLimit() else (1 if Difficulty_Level == 3 else 4))
 #!define DIFFICULTY_PLAYER_COUNT() max(getNumberOfPlayers(Team.2), 1)
 #!define zombieDamageReceivedPercent() (100 - DIFFICULTY_MITIGATION_PERCENT[Difficulty_Level] - 3 * (DIFFICULTY_PLAYER_COUNT() - 1))
 #!define zombieDamagePercent() (DIFFICULTY_DAMAGE_PERCENT[Difficulty_Level] + 10 * (DIFFICULTY_PLAYER_COUNT() - 1))
-# AI 数量按难度爬到「AI 上限」: 简单整局线性, 困难第 6 波, 专家第 4 波, 苦难第 1 波。
+# AI 数量按难度爬到「AI 上限」: 简单整局线性, 困难第 6 波, 专家第 4 波, 地狱第 1 波。
 #!define DIFFICULTY_RAMP_WAVE() [Total_Wave_Count, 6, 4, 1][Difficulty_Level]
 # 单波配额, 按「进攻中的波次」或「即将进攻的波次」现算。
 # 用宏而不是准备阶段写入的全局变量: 那需要依赖波次规则的执行时机,

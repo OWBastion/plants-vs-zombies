@@ -12,8 +12,8 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
 rule "Initialize global variables":
     Debug_Enabled = createWorkshopSettingBool("Debug", "Debug开关", false, 100)
     Total_Wave_Count = createWorkshopSettingInt("模式", "最大攻击波次", 12, 4, 36, 12)
-    Difficulty_Level = createWorkshopSettingEnum("模式", "难度", 2, ["简单： AI 逐渐生成至上限", "困难：AI 在第6波达到生成上限", "专家：AI 在第4波达到生成上限", "苦难：AI 在第1波达到生成上限"])
-    Zombie_Alive_Limit = 13
+    Difficulty_Level = createWorkshopSettingEnum("模式", "难度", 2, ["简单： AI 逐渐生成至上限", "困难：AI 在第6波达到生成上限", "专家：AI 在第4波达到生成上限", "地狱：18 只 AI 且复活更快"])
+    Zombie_Alive_Limit = DIFFICULTY_AI_LIMIT[Difficulty_Level]
     Wave_Attack_Duration = 60
     Wave_Prep_Duration = 20
     Player_Respawn_Wave_Interval = 1

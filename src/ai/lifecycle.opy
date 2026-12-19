@@ -15,7 +15,7 @@ globalvar Zombie_Refill_Hero_Index
 
 # 队伍1人数低于本波配额时由该规则补齐; 空场时先逐个展开创建:
 # 第 i 只用本波队列的第 i 个英雄, 槽位也手动指定为 i。
-# 最多 16 只, 与设置「AI 上限」的最大值一致, 配额之外的跳过。
+# 最多 18 只, 对应「生成更多机器人」扩展上限(基础 6 只 + 扩展 12 只), 配额之外的跳过。
 # 英雄被拒绝时那个槽位留空, 由后面的补位循环复制场上数量最少的英雄补满。
 rule "[ai]: Create AI Bot":
     @Condition isGameInProgress()
@@ -106,6 +106,16 @@ rule "[ai]: Create AI Bot":
                     getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
             if Zombie_Wave_Quota > 15:
                 createDummy(Zombie_Wave_Heroes[15], Team.1, 15, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                wait(AI_PRELOAD_INTERVAL)
+                if not Is_Attack_Phase:
+                    getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
+            if Zombie_Wave_Quota > 16:
+                createDummy(Zombie_Wave_Heroes[16], Team.1, 16, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                wait(AI_PRELOAD_INTERVAL)
+                if not Is_Attack_Phase:
+                    getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
+            if Zombie_Wave_Quota > 17:
+                createDummy(Zombie_Wave_Heroes[17], Team.1, 17, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
                 wait(AI_PRELOAD_INTERVAL)
                 if not Is_Attack_Phase:
                     getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
