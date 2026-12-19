@@ -12,9 +12,9 @@ rule "Difficulty - Apply zombie damage scaling":
     # 接收者与施加者都按队伍取, 新生成的僵尸自动包括在内。
     if Zombie_Received_Modification_Id != null:
         stopDamageModification(Zombie_Received_Modification_Id)
-    startDamageModification(getPlayers(Team.1), getPlayers(Team.2), zombieDamageReceivedPercent() - endlessZombieMitigationPercent(), DamageReeval.RECEIVERS_AND_DAMAGERS)
+    startDamageModification(getPlayers(Team.1), getPlayers(Team.2), zombieDamageReceivedPercent() - zombieWaveMitigationPercent(), DamageReeval.RECEIVERS_AND_DAMAGERS)
     Zombie_Received_Modification_Id = getLastDamageModification()
     if Zombie_Damage_Modification_Id != null:
         stopDamageModification(Zombie_Damage_Modification_Id)
-    startDamageModification(getPlayers(Team.2), getPlayers(Team.1), zombieDamagePercent() + endlessZombieDamageBonusPercent(), DamageReeval.RECEIVERS_AND_DAMAGERS)
+    startDamageModification(getPlayers(Team.2), getPlayers(Team.1), zombieDamagePercent() + zombieWaveDamageBonusPercent(), DamageReeval.RECEIVERS_AND_DAMAGERS)
     Zombie_Damage_Modification_Id = getLastDamageModification()

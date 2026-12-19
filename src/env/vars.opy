@@ -256,16 +256,15 @@ enum Stat_Upgrade_Id:
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieWaveQuotaNow() zombieWaveQuota(zombieCurrentWave())
 
-# 无尽模式超过最大攻击波次后的难度曲线: 按溢出波数 e = 当前波次 - 最大攻击波次, 给僵尸生命、伤害与减伤追加百分比加成。
+# 波次成长曲线: 从第 1 波起按已进行波数成长(第 n 波取 n-1), 非无尽与无尽通用; 无尽超过最大攻击波次后沿同一条曲线继续。
 # 用二次曲线(线性项 + 平方项): 前几波增量温和, 越往后每波增量越大, 抵消满科技后每波一次属性强化的持续成长。
 # 生命加成直接加到 Zombie_Health_Percent(与总血池换算结果相加); 伤害加成加到 zombieDamagePercent();
-# 减伤是僵尸受到伤害的百分点减免(Linear 且封顶, 只作少量补充), 从 zombieDamageReceivedPercent() 里扣除。
-# 只在无尽模式生效; 非无尽模式波次不会超过最大攻击波次, e 恒为 0, 不受影响。
-#!define endlessOverflowWaves() (max(zombieCurrentWave() - Total_Wave_Count, 0) if Endless_Enabled else 0)
-#!define endlessZombieHealthBonusPercent() (8 * endlessOverflowWaves() + 0.7 * endlessOverflowWaves() * endlessOverflowWaves())
-#!define endlessZombieDamageBonusPercent() (3.5 * endlessOverflowWaves() + 0.35 * endlessOverflowWaves() * endlessOverflowWaves())
-#!define ENDLESS_MITIGATION_CAP 25
-#!define endlessZombieMitigationPercent() min(endlessOverflowWaves(), ENDLESS_MITIGATION_CAP)
+# 减伤是僵尸受到伤害的百分点减免(Linear 且封顶, 从 zombieDamageReceivedPercent() 里扣除)。
+#!define waveGrowthIndex() (zombieCurrentWave() - 1)
+#!define zombieWaveHealthBonusPercent() (8 * waveGrowthIndex() + 0.7 * waveGrowthIndex() * waveGrowthIndex())
+#!define zombieWaveDamageBonusPercent() (3.5 * waveGrowthIndex() + 0.35 * waveGrowthIndex() * waveGrowthIndex())
+#!define ZOMBIE_WAVE_MITIGATION_CAP 25
+#!define zombieWaveMitigationPercent() min(waveGrowthIndex(), ZOMBIE_WAVE_MITIGATION_CAP)
 
 #!define feskaCardPosition(x, y) (localPlayer.getEyePosition() + 30 * (x * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION) + y * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90) + 3 * localPlayer.getFacingDirection()))
 

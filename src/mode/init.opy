@@ -1,5 +1,8 @@
 #!mainFile "../main.opy"
 
+# 地狱难度移除压制力较弱的辅助型 AI: 天使、朱诺、禅雅塔、卢西奥。
+#!define HELL_EXCLUDED_AI_HEROES [Hero.MERCY, Hero.JUNO, Hero.ZENYATTA, Hero.LUCIO]
+
 rule "Copyright (c) 2025 他又（aka Teakowa）":
     disableInspector()
     Tank_Hero_Pool = getTankHeroes()
@@ -12,7 +15,7 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
 rule "Initialize global variables":
     Debug_Enabled = createWorkshopSettingBool("Debug", "Debug开关", false, 100)
     Total_Wave_Count = createWorkshopSettingInt("模式", "最大攻击波次", 12, 4, 36, 12)
-    Difficulty_Level = createWorkshopSettingEnum("模式", "难度", 2, ["简单： AI 逐渐生成至上限", "困难：AI 在第6波达到生成上限", "专家：AI 在第4波达到生成上限", "地狱：18 只 AI 且复活更快"])
+    Difficulty_Level = createWorkshopSettingEnum("模式", "难度", 2, ["简单", "困难", "专家", "地狱"])
     Zombie_Alive_Limit = DIFFICULTY_AI_LIMIT[Difficulty_Level]
     Wave_Attack_Duration = 60
     Wave_Prep_Duration = 20
@@ -85,6 +88,8 @@ rule "[Mode]: setup zombie heros":
     Zombie_Hero_Pool.append(Hero.MOIRA)
     Zombie_Hero_Pool.append(Hero.KIRIKO)
     Zombie_Hero_Pool.append(Hero.MERCY)
+    if Difficulty_Level == 3:
+        Zombie_Hero_Pool = Zombie_Hero_Pool.filter(lambda hero: hero not in HELL_EXCLUDED_AI_HEROES)
 
 
 rule "[Player]: Override allowed heroes list when player joins lobby":
