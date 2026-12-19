@@ -1,7 +1,7 @@
 #!mainFile "../main.opy"
 
-# 地狱难度移除压制力较弱的辅助型 AI: 天使、朱诺、禅雅塔、卢西奥。
-#!define HELL_EXCLUDED_AI_HEROES [Hero.MERCY, Hero.JUNO, Hero.ZENYATTA, Hero.LUCIO]
+# 地狱难度移除压制力较弱的 AI: 天使、朱诺。
+#!define HELL_EXCLUDED_AI_HEROES [Hero.MERCY, Hero.JUNO]
 
 rule "Copyright (c) 2025 他又（aka Teakowa）":
     disableInspector()
