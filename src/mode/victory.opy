@@ -18,7 +18,8 @@ rule "Barrier - Eat Brain":
         declareTeamVictory(Team.1)
 
 
-# 打完上限那一波时清掉残余僵尸并判玩家胜利: 进攻计时归零即视为守波成功, 不再要求清场。
+# 最后一波铃响后停补位, 残余僵尸与普通波次一样交给玩家清场;
+# 清完(30 秒安全阀兜底)后再延迟 1.5 秒判玩家胜利。
 rule "Barrier - Win":
     @Condition not Debug_Enabled
     @Condition isGameInProgress()
@@ -27,6 +28,7 @@ rule "Barrier - Win":
     @Condition Wave_Attack_Time_Left == 0
     @Condition getNumberOfLivingPlayers(Team.2) > 0
 
+    waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
     wait(1.5, Wait.ABORT_WHEN_FALSE)
     destroyAllDummies()
     declareTeamVictory(Team.2)

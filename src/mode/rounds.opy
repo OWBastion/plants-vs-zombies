@@ -62,13 +62,12 @@ rule "Players - Round Attack End":
 
 
 # 最后一波没有「进攻结束」规则, 铃响后必须在这里停掉补位:
-# 额度没放完的僵尸会一直按 3~5 秒复活, Barrier - Win 的「存活数量 == 0」就永远不成立。
+# 额度没放完的僵尸会一直按 3~5 秒复活, 清场就永远等不到存活归零。
 # 无尽模式的最后一波由 waveProgressionLimit() 决定, 同样在这里停补位并收场。
 rule "Players - Final Wave Stop Respawn":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
     @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
-    @Condition getNumberOfLivingPlayers(Team.1) > 0
 
     getPlayers(Team.1).disableRespawn()
