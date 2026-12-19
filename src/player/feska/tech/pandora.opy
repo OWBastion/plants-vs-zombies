@@ -52,6 +52,7 @@ def feskaPandoraReroll():
     Pandora_Owner.Is_Alone = false
     Pandora_Owner.Is_Resolute = false
     Pandora_Owner.Resolute_Until = 0
+    Pandora_Owner.Is_Armor_Impact_Armed = false
     # 冷却读数属于旧科技, 不清零会把新科技之后的第一次施放误判成冷却下降而重复压缩。
     Pandora_Owner.Cooldown_Last_Seen = [0, 0, 0, 0, 0]
     Pandora_Owner.Cooldown_Applied = [false, false, false, false, false]

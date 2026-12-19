@@ -168,6 +168,7 @@ enum Tech_Id:
     ONE_PUNCH = 55
     CHAOS = 56
     PANDORA_BOX = 57
+    ARMOR_IMPACT = 58
 
 # 共用临时生命池的来源标签: 一条记录 = 一个池, 同标签可有多条(坚定的每层、痛苦疗愈的每次受击)。
 # 整池重建型来源(光子护盾/血肉再生/反应装甲)每次重建前按标签清掉旧记录。
@@ -358,3 +359,5 @@ playervar Choice_Sound_Effect_Id
 playervar Choice_Sound_Until
 # 裁决使: 对生命值低于 30% 的敌人增伤的伤害调整句柄。
 playervar Judgment_Modification_Id
+# 装甲冲击: 已使用技能、下一次主武器/近战命中附带护甲加伤。
+playervar Is_Armor_Impact_Armed

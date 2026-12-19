@@ -79,6 +79,8 @@ def feskaBuildBasePool():
     Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
     if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
         Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
+    if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
+        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.ARMOR_IMPACT)
     if Target_Player.getHero() == Hero.HANZO:
         Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
     Target_Player.Tech_Pool_Base_Hero = Target_Player.getHero()
@@ -249,6 +251,7 @@ rule "Feska - Initialize player":
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
     eventPlayer.Judgment_Modification_Id = null
+    eventPlayer.Is_Armor_Impact_Armed = false
     eventPlayer.Damage_Modification_Percent = 0
     eventPlayer.Received_Modification_Percent = 100
     feskaRefreshMods()
@@ -506,6 +509,7 @@ rule "Feska - Restore stats on hero change or respawn":
     # 换英雄/重生会重置全部技能冷却, 旧的读数比新冷却大时会把第一次施放误判成"冷却下降"。
     eventPlayer.Cooldown_Last_Seen = [0, 0, 0, 0, 0]
     eventPlayer.Cooldown_Applied = [false, false, false, false, false]
+    eventPlayer.Is_Armor_Impact_Armed = false
     Target_Player = eventPlayer
     feskaStopBerserk()
     # 自由移动英雄重生后要解除油门而不是重新定点, 否则会原地卡死。
@@ -549,6 +553,7 @@ rule "Feska - Invalidate hero on death":
     eventPlayer.Is_Berserk = false
     eventPlayer.Is_Berserk_Guard_Armed = false
     eventPlayer.Is_Choice_Locked = false
+    eventPlayer.Is_Armor_Impact_Armed = false
     eventPlayer.Victory_Will_Effect_End = 0
 
 
@@ -624,6 +629,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/cooldown_loop.opy"
 #!include "feska/tech/revenge.opy"
 #!include "feska/tech/one_punch.opy"
+#!include "feska/tech/armor_impact.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -687,7 +693,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_REVENGE,
         UPGRADE_ROW_ONE_PUNCH,
         UPGRADE_ROW_CHAOS,
-        UPGRADE_ROW_PANDORA_BOX
+        UPGRADE_ROW_PANDORA_BOX,
+        UPGRADE_ROW_ARMOR_IMPACT
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
