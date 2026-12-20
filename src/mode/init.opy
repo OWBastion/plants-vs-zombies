@@ -10,6 +10,8 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
     Support_Hero_Pool = getSupportHeroes()
     Tank_Hero_Pool.remove(Hero.WRECKING_BALL)
     Damage_Hero_Pool.remove(Hero.VENTURE)
+    if getCurrentMap() == Map.EICHENWALDE:
+        Tank_Hero_Pool.remove(Hero.ROADHOG)
 
 
 rule "Initialize global variables":
@@ -107,6 +109,5 @@ def applyAllowedHeroes():
 
     eventPlayer.Allowed_Hero_Pool = [eventPlayer.getHero()]
     wait(0.16)
-    # 艾兴瓦尔德禁止玩家选路霸: 先过滤再抽取, 重装池仍按设置数量补齐。
-    eventPlayer.Allowed_Hero_Pool = [random.shuffle(Tank_Hero_Pool.filter(lambda hero: hero != Hero.ROADHOG) if getCurrentMap() == Map.EICHENWALDE else Tank_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[0]), random.shuffle(Damage_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[1]), random.shuffle(Support_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[2])]
+    eventPlayer.Allowed_Hero_Pool = [random.shuffle(Tank_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[0]), random.shuffle(Damage_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[1]), random.shuffle(Support_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[2])]
     eventPlayer.setAllowedHeroes(eventPlayer.Allowed_Hero_Pool)
