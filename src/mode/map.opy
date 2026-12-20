@@ -1,7 +1,5 @@
 #!mainFile "../main.opy"
 
-# 玩家落点。脑子坐标贴着地面或嵌在地形里, 直接传送会穿模掉出地图, 因此抬高 1.5 米再落到地面。
-# 只用于玩家传送: Brain_Positions 本身仍是僵尸寻路目标与吃脑判定点。
 #!define PLAYER_SPAWN_POSITION() (Brain_Positions[0] + vect(0, 1.5, 0))
 
 rule "[Mode]: Pause built-in match timer":
@@ -74,8 +72,6 @@ rule "Disable Scoring, Intro hud, Arena Locations, Spawn Loc, Spawn detect":
     elif getCurrentMap() == Map.VOLSKAYA:
         Zombie_Spawn_Positions = [vect(-66.12, -3.46, 66.52), vect(-105.17, -4.48, 72.17)]
         Brain_Positions = [vect(-108.04, -2.66, 40.88)]
-    # 刷新点黄球与脑子白光柱只是调试标记, 关闭 Debug 时不生成。
-    # 各图刷新点数量不同(庭院 1 个、艾兴瓦尔德 2 个), 越界索引会取到无效坐标, 按实际长度逐个判。
     if Debug_Enabled:
         createEffect(getPlayers(Team.2), Effect.SPHERE, Color.YELLOW, Zombie_Spawn_Positions[0], 0.3, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
         if len(Zombie_Spawn_Positions) > 1:
@@ -96,7 +92,6 @@ rule "Player Resurrect - Disable Built-in Respawn":
 
 
 # 团队死斗的出生点随机, 重生室无法进入: 出生后统一传送。
-# 僵尸只在比赛进行中传送到刷新点; 玩家无论是否开赛, 每次出生或被复活都落在脑子旁。
 rule "[Mode]: Spawn Teleport":
     @Event eachPlayer
     @Condition eventPlayer.isAlive()
@@ -108,8 +103,6 @@ rule "[Mode]: Spawn Teleport":
         eventPlayer.Spawn_Time = getTotalTimeElapsed()
         eventPlayer.No_Progress_Count = 0
         eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
-        # 重生后清除上一条命残留的移动锁定: 僵尸死亡时能力/锁定规则留下的强制油门、ROOTED、减速
-        # 会跟着玩家槽位存活, 新命会原地不动并被卡死看门狗击杀
         eventPlayer.stopForcingThrottle()
         eventPlayer.clearStatusEffect(Status.ROOTED)
         if eventPlayer.getTeam() == Team.1 and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0):
@@ -120,7 +113,6 @@ rule "[Mode]: Spawn Teleport":
         eventPlayer.teleport(PLAYER_SPAWN_POSITION())
 
 
-# 开赛前选英雄不会触发重生, 换英雄后需要再传送一次
 rule "[Mode]: Hero Change Teleport":
     @Event eachPlayer
     @Team 2
@@ -139,9 +131,6 @@ rule "Player Resurrect - Move Dead Players to Brain Points":
     @Condition isGameInProgress()
     @Condition not eventPlayer.isAlive()
 
-    # 延迟 1 秒再传送: 同一 playerDied 事件里排在后面的规则(亡语等)要读阵亡坐标,
-    # 立即传送会让它们读到出生点。死亡期间玩家由 disableRespawn 压住, 不会自行重生。
     wait(1)
-    # 这 1 秒内被复活的(亡语)跳过: 已由重生流程放回出生点, 再传送会拉回刚移动的玩家。
     if not eventPlayer.isAlive():
         eventPlayer.teleport(PLAYER_SPAWN_POSITION())

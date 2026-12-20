@@ -12,7 +12,6 @@ rule "Feska - Crusader armor":
     @Condition Tech_Id.CRUSADER in eventPlayer.Owned_Tech_Ids
     @Condition eventPlayer.isAlive()
     @Condition eventDamage > 0
-    # 只认僵尸本体造成的伤害; 脚本流血(死亡之舞)与环境伤害来源为 null, 不参与回补。
     @Condition attacker != null
     @Condition attacker != eventPlayer
 

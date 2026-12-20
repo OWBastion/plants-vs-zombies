@@ -7,12 +7,10 @@ rule "Feska - Regeneration":
     @Team 2
     @Condition Is_Attack_Phase
     @Condition eventPlayer.isAlive()
-    # 狂战士禁疗: 自我修复在狂战士期间不回血。
     @Condition not eventPlayer.Is_Berserk
     @Condition Tech_Id.SELF_REPAIR in eventPlayer.Owned_Tech_Ids
 
     wait(1, Wait.ABORT_WHEN_FALSE)
-    # 治疗者记本人名下, 急救用具与治疗强度才生效。
     heal(eventPlayer, eventPlayer, eventPlayer.getMaxHealth() * 0.08)
     if ruleCondition:
         loop()

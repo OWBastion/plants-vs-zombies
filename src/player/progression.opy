@@ -26,8 +26,6 @@ def feskaRefreshMods():
 def feskaApplyUpgradeStats():
     @Name "Feska - apply upgrade stats"
 
-    # 纯数值科技在各自文件里累加 Bonus_By_Stat 后调用这里, 保证只有一个属性写入点。
-    # 科技只累加不移除, 重放仍由 Restore stats 规则负责。
     eventPlayer.setMaxHealth(feskaHealthPercent(eventPlayer))
     eventPlayer.setHealingDealt(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING])
     feskaRefreshMods()
@@ -36,7 +34,6 @@ def feskaApplyUpgradeStats():
 def feskaStopBerserk():
     @Name "Feska - stop berserk"
 
-    # 结束(波次切换/换英雄)时恢复正常生命口径与禁疗; 移动约束由对应阶段的规则恢复。
     if Target_Player.Is_Berserk == true:
         Target_Player.Is_Berserk = false
         Target_Player.setMaxHealth(feskaHealthPercent(Target_Player))
@@ -46,7 +43,6 @@ def feskaStopBerserk():
 def feskaApplyOnePunchAttackLocks():
     @Name "Feska - apply one punch attack locks"
 
-    # 近身攻击就是主/副武器的英雄必须保留对应按钮, 否则近身会被一起禁掉。
     if Target_Player.getHero() in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES:
         Target_Player.setPrimaryFireEnabled(true)
     else:
@@ -74,8 +70,6 @@ def feskaRefreshShields():
 def feskaBuildBasePool():
     @Name "Feska - build base tech pool"
 
-    # 只依赖英雄的过滤在这里做一次, 结果按英雄缓存(Tech_Pool_Base_Hero);
-    # 依赖本人已持有与他人持有状态的过滤仍在发牌时按当前局面做。
     Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
     if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
         Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
@@ -89,7 +83,6 @@ def feskaBuildBasePool():
 def feskaBuildPool():
     @Name "Feska - build candidate pool"
 
-    # 换英雄或首次进入时补建静态抽池; 目录规则可能晚于玩家加入, 空池也视为未生成。
     if Target_Player.Tech_Pool_Base_Hero != Target_Player.getHero() or len(Target_Player.Tech_Pool_Base) == 0:
         feskaBuildBasePool()
     if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
@@ -97,7 +90,6 @@ def feskaBuildPool():
         # 弹匣上限随英雄脚本变化, 不进静态抽池, 每次发牌按当前读数过滤。
         if Target_Player.getMaxAmmo(0) <= 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in [Tech_Id.SILVER_BULLET, Tech_Id.METHODICAL])
-        # 分两条独立的 filter: 嵌套 filter(宏里带 getPlayers().filter)会共用"当前数组元素", 结果不可靠。
         if len(shieldTechHolders()) > 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SHIELD)
         if len(feskaDharmaHolders()) > 0:
@@ -106,12 +98,10 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
         if feskaDeathRattleFull():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DEATH_RATTLE)
-        # 循环往复与无限循环往复互斥: 持有其一就不再发另一个。
         if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
         if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP)
-        # 持有 0 项时潘多拉没有可重掷的对象, 整张卡是空的。
         if len(Target_Player.Owned_Tech_Ids) == 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.PANDORA_BOX)
     else:
@@ -137,16 +127,12 @@ def feskaDealCards():
             Target_Player.Card_Upgrade_Ids = []
             Target_Player.Candidate_Upgrade_Ids = []
         else:
-            # 一次抽出 6 张: 前 3 张上屏, 后 3 张留作本轮刷新预留, 刷新时不再重建抽池。
             Target_Player.Candidate_Upgrade_Ids = random.shuffle(Target_Player.Candidate_Upgrade_Ids)
             Target_Player.Card_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.slice(0, 3)
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.slice(3, 3)
-            # 亮相即消耗: 三张牌立刻记入已出现集合, 之后不论是否选中都不会再被抽到。
-            # 预留的 3 张没上屏, 不记入, 换出来时才记。
             if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
                 for Loop_Index in range(3):
                     Target_Player.Seen_Tech_Ids.append(Target_Player.Card_Upgrade_Ids[Loop_Index])
-            # 卡面上屏即播放纳米激素强化音效; 重发时先销毁旧实体, 不叠加。到期由清理规则负责。
             if Target_Player.Choice_Sound_Effect_Id != null:
                 destroyEffect(Target_Player.Choice_Sound_Effect_Id)
             createEffect(Target_Player, Effect.ANA_NANO_BOOSTED_SOUND, Color.WHITE, Target_Player, 10, EffectReeval.NONE)
@@ -157,7 +143,6 @@ def feskaDealCards():
 def feskaCreateTechEffect():
     @Name "Feska - create tech effect"
 
-    # 按 Granted_Tech_Id 建立对应科技的常驻特效实体。
     if Granted_Tech_Id == Tech_Id.BERSERK:
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and Target_Player.Is_Berserk else [], Effect.WINSTON_PRIMAL_RAGE, Color.RED, Target_Player, 1, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
@@ -168,7 +153,6 @@ def feskaCreateTechEffect():
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and Target_Player.Is_Alone else [], Effect.MERCY_DAMAGE_BOOSTED, Color.BLUE, Target_Player, 1, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
     elif Granted_Tech_Id == Tech_Id.RADIANT:
-        # 神圣光辉: 罩子与音效只在持有者身上各建一个, 靠 Radiant_Aura_Until 控制可见, 不重复创建销毁。
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and getTotalTimeElapsed() < Target_Player.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, Target_Player, 15, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and getTotalTimeElapsed() < Target_Player.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED_SOUND, Color.YELLOW, Target_Player, 15, EffectReeval.VISIBILITY)
@@ -178,8 +162,6 @@ def feskaCreateTechEffect():
 def feskaAcquireTech():
     @Name "Feska - acquire tech"
 
-    # 获得一项科技: 写入持有列表并建立一次性状态。数值加成由各科技自己的规则结算,
-    # 所以质变、潘多拉与正常选牌都只走这里, 不在这里碰 Bonus_By_Stat。
     Target_Player.Owned_Tech_Ids.append(Granted_Tech_Id)
     if Granted_Tech_Is_Transmuted:
         Target_Player.Transmuted_Tech_Ids.append(Granted_Tech_Id)
@@ -188,7 +170,6 @@ def feskaAcquireTech():
         # 护盾按持有者属性给全队, 必须整队重发; 这个子程序会改写 Target_Player, 所以放最后。
         feskaRefreshShields()
     elif Granted_Tech_Id == Tech_Id.HEARTSTEEL:
-        # 只统计获得该科技之后的消灭, 不追认此前累计的统计值。
         Target_Player.Elimination_Baseline = Target_Player.getNumberOfElims()
 
 
@@ -290,7 +271,6 @@ rule "Feska - Release player modifier":
         destroyEffect(eventPlayer.Tech_Effect_Ids[Loop_Index])
     eventPlayer.Tech_Effect_Ids = []
     if Tech_Id.SHIELD in eventPlayer.Owned_Tech_Ids:
-        # 持有者离场则科技失效: 清掉其他玩家身上本来源的护盾池, 不留常驻残血池。
         # 这里的外层循环用 Loop_Index, 池表子程序内部用 Pool_Index, 两者不会互相覆盖。
         Player_List = getPlayers(Team.2)
         for Loop_Index in range(len(Player_List)):
@@ -298,7 +278,6 @@ rule "Feska - Release player modifier":
             Temp_Pool_Tag = Temp_Pool_Id.SHIELD
             feskaClearTempPoolsByTag()
     if Tech_Id.DHARMA in eventPlayer.Owned_Tech_Ids:
-        # 光环中心离场: 句柄由 "Feska - Dharma aura" 的状态差分停掉, 这里只把中心置空。
         Dharma_Mod_Owner = null
 
 
@@ -351,8 +330,6 @@ rule "Feska - Reroll card":
     if eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index]:
         smallMessage(eventPlayer, "这张卡已刷新过")
     else:
-        # 刷新从发牌时的预留里取, 不重建抽池; 期间被他人占满的限量科技直接丢弃。
-        # 用定长 for + break: 预留最多 3 张, 循环天然有界。
         for Loop_Index in range(len(eventPlayer.Candidate_Upgrade_Ids)):
             if len(eventPlayer.Candidate_Upgrade_Ids) == 0 or not feskaTechQuotaFull(eventPlayer.Candidate_Upgrade_Ids[0]):
                 break
@@ -379,8 +356,6 @@ rule "Feska - Replace taken unique card":
         or (Tech_Id.DEATH_RATTLE in eventPlayer.Card_Upgrade_Ids and feskaDeathRattleFull())
     )
 
-    # 唯一/限量科技被其他玩家先选走后, 在场候选整体重发: 抽池过滤保证新卡里没有它,
-    # 预留与刷新次数一并重置。逐张补位会重建抽池, 把本轮预留冲掉。
     Target_Player = eventPlayer
     feskaDealCards()
 
@@ -394,7 +369,6 @@ rule "Feska - Confirm card":
     @Condition eventPlayer.Is_Card_Panel_Visible
     @Condition eventPlayer.isHoldingButton(Button.CROUCH)
 
-    # 确认期间上锁; 等待忽略条件, 结束后再核对按键, 防止松手后仍被确认。
     eventPlayer.Is_Choice_Locked = true
     wait(0.35, Wait.IGNORE_CONDITION)
     if not eventPlayer.isAlive() or not eventPlayer.isHoldingButton(Button.CROUCH):
@@ -403,7 +377,6 @@ rule "Feska - Confirm card":
     eventPlayer.Chosen_Upgrade_Id = eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index]
     if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
         Granted_Tech_Is_Transmuted = false
-        # 质变：混沌: 先把这张牌自己替换成一张随机科技, 后面与普通科技走完全相同的流程。
         if eventPlayer.Chosen_Upgrade_Id == Tech_Id.CHAOS:
             Target_Player = eventPlayer
             feskaChaosPickReplacement()
@@ -421,7 +394,6 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Card_Panel_Visible = true
             eventPlayer.Is_Choice_Locked = false
             return
-        # 限量卡不发"被拦"提示: 名额在发牌后被占满就静默重开卡面, 由池过滤保证新卡里没有它。
         if (eventPlayer.Chosen_Upgrade_Id == Tech_Id.ULTIMATE_BOT and feskaUltimateBotFull()) or (eventPlayer.Chosen_Upgrade_Id == Tech_Id.DEATH_RATTLE and feskaDeathRattleFull()):
             Target_Player = eventPlayer
             eventPlayer.Is_Choice_Locked = false
@@ -440,7 +412,6 @@ rule "Feska - Confirm card":
             eventPlayer.Is_Choice_Locked = false
             return
         if eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
-            # 潘多拉的魔盒: 整体重掷, 数量不变。撤销旧状态与重新发牌都在 pandora.opy。
             Target_Player = eventPlayer
             feskaPandoraReroll()
             # 新科技的数值由各自规则累加; 这里先把退掉的旧数值落到最大生命与伤害修改器上。
@@ -452,7 +423,6 @@ rule "Feska - Confirm card":
     else:
         eventPlayer.Pending_Stat_Upgrade_Count -= 1
         eventPlayer.Taken_Stat_Upgrade_Count += 1
-        # 属性强化可重复选择且没有"持有"状态, 无法用科技的条件触发, 只能在选牌处累加。
         eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE] += Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_DAMAGE]
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH] += Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_HEALTH]
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING] += Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_HEALING]
@@ -465,7 +435,6 @@ rule "Feska - Confirm card":
         eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] += 3
         feskaRefreshMods()
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.HEALING:
-        # 治疗强度: 造成治疗由目录列写入, 受到治疗每选一次 +10%。
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED] += 1
         eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
     Target_Player = eventPlayer
@@ -474,7 +443,6 @@ rule "Feska - Confirm card":
     eventPlayer.Candidate_Upgrade_Ids = []
     eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
     eventPlayer.Is_Card_Panel_Visible = false
-    # 必须真正松开蹲才能确认下一次; 不设超时, 防止长按跨多次发牌连续误选积攒的奖励。
     waitUntil(not eventPlayer.isHoldingButton(Button.CROUCH))
     eventPlayer.Is_Choice_Locked = false
     eventPlayer.Is_Card_Panel_Visible = true
@@ -499,7 +467,6 @@ rule "Feska - Restore stats on hero change or respawn":
     @Condition eventPlayer.Restored_For_Hero != eventPlayer.getHero() or eventPlayer.Needs_Stat_Restore
 
     # 先清理本模式生命池: 生命池是否跨死亡/换英雄保留未在工坊文档中明确, 先移除再重建,
-    # 避免旧池若保留下来导致每次重生多叠一层。
     if eventPlayer.Armor_Health_Pool != null:
         removeHealthPool(eventPlayer.Armor_Health_Pool)
     if eventPlayer.Heartsteel_Health_Pool != null:
@@ -523,7 +490,6 @@ rule "Feska - Restore stats on hero change or respawn":
     eventPlayer.Is_Armor_Impact_Armed = false
     Target_Player = eventPlayer
     feskaStopBerserk()
-    # 自由移动英雄重生后要解除油门而不是重新定点, 否则会原地卡死。
     if eventPlayer.getHero() in FREE_MOVE_HEROES:
         eventPlayer.clearStatusEffect(Status.ROOTED)
         eventPlayer.stopForcingThrottle()
@@ -534,7 +500,6 @@ rule "Feska - Restore stats on hero change or respawn":
     if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids or Tech_Id.HEARTSTEEL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.startScalingSize((feskaGiantScale() if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids else 1) + feskaHeartsteelScaleStep() * eventPlayer.Heartsteel_Stacks, false)
     eventPlayer.setHealingDealt(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING])
-    # 重生/换英雄会清掉英雄属性修改, 这里按累计状态无条件重放, 不能只在有堆叠时恢复。
     eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
     if Tech_Id.NO_ULTIMATE in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setUltEnabled(false)
@@ -543,15 +508,12 @@ rule "Feska - Restore stats on hero change or respawn":
         eventPlayer.setAbility1Enabled(false)
         eventPlayer.setAbility2Enabled(false)
     if Tech_Id.ONE_PUNCH in eventPlayer.Owned_Tech_Ids:
-        # 换英雄/重生后重放, 按当前英雄保留近身攻击对应的按钮。
         feskaApplyOnePunchAttackLocks()
     Target_Player = eventPlayer
     feskaApplyArmorPool()
     feskaApplyHeartsteelPool()
     feskaApplyShieldToPlayer()
-    # 反应装甲的护甲池由 reactive.opy 的补池规则重建, 这里只清旧池句柄(见上)。
     feskaRefreshMods()
-    # 一板一眼: 重生/换英雄会回满弹匣, 这里立即压回 1; 常驻规则随后接手。
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setAmmo(0, 1)
 
@@ -585,15 +547,12 @@ rule "Feska - Wave end cleanup":
     for Loop_Index in range(len(Player_List)):
         Target_Player = Player_List[Loop_Index]
         feskaStopBerserk()
-        # 血肉再生的池跨阶段没有意义, 准备阶段统一收掉, 进攻阶段由科技规则每 10 秒新增。
         Temp_Pool_Tag = Temp_Pool_Id.FLESH_REGENERATION
         feskaClearTempPoolsByTag()
         Player_List[Loop_Index].Victory_Will_Used_This_Wave = false
 
 
-# 科技: 每个科技一个文件, 内含目录行宏(UPGRADE_ROW_*)与该科技的规则。
 # include 顺序决定编译后的规则顺序, 所以有规则的科技按原规则顺序排列;
-# 只有目录行、没有独立规则的科技不影响规则顺序, 统一放在前面。
 #!include "feska/tech/brutal.opy"
 #!include "feska/tech/giant.opy"
 #!include "feska/tech/cannon.opy"
@@ -644,7 +603,6 @@ rule "Feska - Wave end cleanup":
 
 
 rule "Feska - Upgrade catalog":
-    # 行序必须与 env/vars.opy 的 Tech_Id / Stat_Upgrade_Id 一致, 新条目只追加到末尾。
     Upgrade_Catalog = [
         UPGRADE_ROW_BRUTAL,
         UPGRADE_ROW_GIANT,
@@ -684,7 +642,6 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_CRIT,
         UPGRADE_ROW_ULTIMATE_LOOP,
         UPGRADE_ROW_EXECUTE,
-        # 后续批次, 只能追加在末尾。
         UPGRADE_ROW_STEADFAST,
         UPGRADE_ROW_PAINFUL_HEALING,
         UPGRADE_ROW_INDOMITABLE,
@@ -718,7 +675,6 @@ rule "Feska - Upgrade catalog":
             Tech_Catalog_Indexes.append(Loop_Index)
 
 
-# 提示用 HUD 子文本(标题类 HUD 不渲染按键图标); 卡片用世界文本, 名字大、描述小, 不画边框。
 rule "Feska - Selection HUD":
     hudSubheader(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "选择费斯卡科技（{0}/4）".format(len(localPlayer.Owned_Tech_Ids) + 1) if localPlayer.Current_Choice_Kind == Choice_Kind.TECH else "属性强化（待选 {0} 次）".format(localPlayer.Pending_Stat_Upgrade_Count), HudPosition.TOP, 2, Color.YELLOW, HudReeval.VISIBILITY_AND_STRING)
     hudSubtext(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0} 切换    长按 {1} 确认".format(inputBindingString(Button.MELEE), inputBindingString(Button.CROUCH)), HudPosition.TOP, 3, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)

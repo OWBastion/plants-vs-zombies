@@ -1,6 +1,5 @@
 #!mainFile "../main.opy"
 
-# 地狱难度移除压制力较弱的 AI: 天使、朱诺。
 #!define HELL_EXCLUDED_AI_HEROES [Hero.MERCY, Hero.JUNO]
 
 rule "Copyright (c) 2025 他又（aka Teakowa）":
@@ -25,7 +24,6 @@ rule "Initialize global variables":
     Endless_Enabled = createWorkshopSettingBool("模式", "无尽模式", false, 17)
     Wave_Prep_Time_Left = Wave_Prep_Duration
     Wave_Attack_Time_Left = Wave_Attack_Duration
-    # 第一波开场时计算规则还没跑, 先给未缩放值; 0 会被当成 0% 上限, 僵尸只剩 1 点血。
     Zombie_Health_Percent = 100
     Hero_Pool_Size_By_Role[0] = createWorkshopSettingInt("英雄池", "随机英雄池：重装", 4, 1, 6, 11)
     Hero_Pool_Size_By_Role[1] = createWorkshopSettingInt("英雄池", "随机英雄池：输出", 8, 1, 12, 12)

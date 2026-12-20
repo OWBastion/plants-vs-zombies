@@ -13,7 +13,6 @@ rule "Feska - Sniper":
     @Condition eventAbility in [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE]
     @Condition distance(eventPlayer, victim) >= 15
 
-    # 只在技能确实处于冷却时返还剩余冷却的 70%, 弹丸命中时冷却尚未启动的技能不参与。
     if eventPlayer.getAbilityCooldown(eventAbility) > 0:
         eventPlayer.Sniper_Next_At = getTotalTimeElapsed() + 1
         eventPlayer.setAbilityCooldown(eventAbility, eventPlayer.getAbilityCooldown(eventAbility) * 0.3)

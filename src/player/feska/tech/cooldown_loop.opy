@@ -1,12 +1,9 @@
 #!mainFile "../../../main.opy"
 
-# 无限循环往复: 基础 20%, 每完成一波进攻再 +5%, 上限 80%。按进攻波次成长, 12 波设置下第 12 波满值。
 #!define feskaCooldownGrowthPercent() min(20 + 5 * Current_Wave, 80)
 
-# 两个科技互斥(同时持有会重复压缩同一次冷却), 共用同一套规则与状态, 因此放在同一个文件。
 #!define feskaCooldownKeep(p) (0.5 if Tech_Id.COOLDOWN_LOOP in p.Owned_Tech_Ids else (100 - feskaCooldownGrowthPercent()) / 100)
 
-# 状态表下标, 与 Cooldown_Last_Seen / Cooldown_Applied 的长度对齐。
 #!define FESKA_SLOT_ABILITY_1 0
 #!define FESKA_SLOT_ABILITY_2 1
 #!define FESKA_SLOT_SECONDARY 2
@@ -20,12 +17,9 @@ def feskaCompressCooldown():
     @Name "Feska - compress cooldown"
 
     # 工坊没有"冷却时间修正"属性, 只能在冷却启动后改写剩余时间。
-    # 读数 > 0 说明该按键有冷却在计时(也就说明可读取); 读数 <= 0 时无从判断, 也不调用设置。
-    # 归零(本次冷却结束)或读数变大(新一次施放/冷却被重新计时)才复位"本次已压", 同一次冷却只压一次。
     Target_Player.Cooldown_Probe = Target_Player.getAbilityCooldown(Cooldown_Button)
     if Target_Player.Cooldown_Probe <= 0 or Target_Player.Cooldown_Probe > Target_Player.Cooldown_Last_Seen[Cooldown_Slot]:
         Target_Player.Cooldown_Applied[Cooldown_Slot] = false
-    # 技能 1/技能 2 施放中不改写冷却(可能打断引导), 该状态由调用方给出。
     if Target_Player.Cooldown_Probe > 0 and not Target_Player.Cooldown_Applied[Cooldown_Slot] and not Cooldown_In_Use:
         Target_Player.Cooldown_Probe = Target_Player.Cooldown_Probe * feskaCooldownKeep(Target_Player)
         Target_Player.setAbilityCooldown(Cooldown_Button, Target_Player.Cooldown_Probe)
@@ -40,7 +34,6 @@ rule "Feska - Cooldown loop ability":
     @Condition eventPlayer.isAlive()
     @Condition Tech_Id.COOLDOWN_LOOP in eventPlayer.Owned_Tech_Ids or Tech_Id.COOLDOWN_LOOP_GROWTH in eventPlayer.Owned_Tech_Ids
 
-    # 技能 1/技能 2 有"正在使用"状态: 等施放结束再压。
     wait(0.2, Wait.ABORT_WHEN_FALSE)
     Target_Player = eventPlayer
     Cooldown_Slot = FESKA_SLOT_ABILITY_1
@@ -62,7 +55,6 @@ rule "Feska - Cooldown loop button":
     @Condition eventPlayer.isAlive()
     @Condition Tech_Id.COOLDOWN_LOOP in eventPlayer.Owned_Tech_Ids or Tech_Id.COOLDOWN_LOOP_GROWTH in eventPlayer.Owned_Tech_Ids
 
-    # 副武器/换弹/跳跃没有"正在使用"状态, 只能看冷却读数: 读到冷却就直接压, 读到 0 表示没有可压的冷却。
     # 设置不生效的按键下一轮读到的仍是大值, 只按复位处理再试一次, 不会把冷却压坏。
     wait(0.2, Wait.ABORT_WHEN_FALSE)
     Target_Player = eventPlayer

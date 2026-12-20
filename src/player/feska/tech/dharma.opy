@@ -2,7 +2,6 @@
 
 # 不给每只僵尸挂易伤标记, 直接改伤害结算倍率: 一个持有者一个修改器句柄, 接收者用半径查询并每帧重估,
 # 僵尸走进走出 15 米自动增删。与难度修改器乘算。
-# 唯一性由 unique.opy 的 feskaUniqueTechTaken() 保证, 光环中心就是唯一的存活持有者。
 #!define FESKA_DHARMA_RADIUS 15
 #!define FESKA_DHARMA_PERCENT 125
 #!define UPGRADE_ROW_DHARMA ["佛法自然", "使 15 米内的敌人受到的伤害增加 25%", UPGRADE_KIND_TECH, 1, 1, 0, 0, 0, []]
@@ -13,8 +12,6 @@ rule "Feska - Dharma aura":
     @Condition isGameInProgress()
     @Condition len(feskaDharmaHolders()) > 0 or Dharma_Mod_Id != null
 
-    # 唯一科技: 存活持有者就是光环中心。0.25 秒重算一次, 中心变化才重建句柄;
-    # 僵尸进出 15 米由每帧重估维护, 没有延迟。
     Player_List = feskaAliveDharmaHolders()
     Dharma_Holder = Player_List[0] if len(Player_List) > 0 else null
     if Dharma_Holder != Dharma_Mod_Owner:
@@ -37,7 +34,6 @@ rule "Feska - Dharma orb":
     @Condition Tech_Id.DHARMA in eventPlayer.Owned_Tech_Ids
     @Condition getTotalTimeElapsed() >= Dharma_Orb_Next_At
 
-    # 特效只是视觉: 0.5 秒扫一次范围, 缺特效就建、出范围或死亡就收, 不影响伤害结算。
     Dharma_Orb_Next_At = getTotalTimeElapsed() + 0.5
     Effect_Targets = getPlayersInRadius(eventPlayer, FESKA_DHARMA_RADIUS, Team.1, LosCheck.SURFACES).filter(lambda player: player.isAlive() and player.Dharma_Orb_Id == 0)
     for Loop_Index in range(len(Effect_Targets)):

@@ -19,7 +19,6 @@ rule "Feska - Reactive armor pool":
     @Team 2
     @Condition Tech_Id.REACTIVE in eventPlayer.Owned_Tech_Ids
     @Condition eventPlayer.isAlive()
-    # 该标签下没有记录即缺池: 选中科技、重生或换英雄后都从这里补建。
     @Condition Temp_Pool_Id.REACTIVE not in eventPlayer.Temp_Pool_Ids
 
     Target_Player = eventPlayer
@@ -32,7 +31,6 @@ rule "Feska - Reactive armor rebuild":
     @Condition isGameInProgress()
     @Condition Tech_Id.REACTIVE in eventPlayer.Owned_Tech_Ids
     @Condition eventPlayer.isAlive()
-    # 进攻阶段条件为假, 每次进入准备阶段时条件重新成立, 整池重建一次。
     @Condition not Is_Attack_Phase
 
     Target_Player = eventPlayer

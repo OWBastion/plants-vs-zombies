@@ -11,12 +11,8 @@ rule "Feska - Berserk guard":
     @Condition not eventPlayer.Is_Berserk_Guard_Armed
     @Condition eventPlayer.isAlive()
 
-    # 未激活时不死: 致命伤只把生命压到 1, 玩家不进入死亡结算, 单次爆发伤害也不会越过触发阈值。
-    # 999999986991104 与 movement.opy 里的等长状态同口径, 远超一局时长。
     eventPlayer.Is_Berserk_Guard_Armed = true
     eventPlayer.setStatusEffect(null, Status.UNKILLABLE, 999999986991104)
-    # 阈值与胜利意志同为 feskaMaxHealth 的 25%; 胜利意志规则排在本规则之前, 同一 tick 内先回满血时
-    # 本等待不成立, 只有未持有胜利意志(或本波已用掉)时狂战士才接管。
     waitUntil(eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25 or eventPlayer.Is_Berserk == true or not eventPlayer.isAlive() or not Is_Attack_Phase or Tech_Id.BERSERK not in eventPlayer.Owned_Tech_Ids, 999999986991104)
     eventPlayer.Is_Berserk_Guard_Armed = false
     eventPlayer.clearStatusEffect(Status.UNKILLABLE)
@@ -28,7 +24,6 @@ rule "Feska - Berserk guard":
         eventPlayer.setHealth(eventPlayer.getMaxHealth())
         # 禁疗: 挡掉英雄治疗与模式治疗动作; setHealth 与生命池创建不受影响。
         eventPlayer.setHealingReceived(0)
-        # 解除进攻定点油门; 状态结束/死亡/换英雄/波次切换时由对应规则恢复。
         eventPlayer.stopForcingThrottle()
         smallMessage(eventPlayer, "狂战士之魂：无法被治疗，每秒损失生命")
 

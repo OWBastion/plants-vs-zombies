@@ -8,7 +8,6 @@ rule "Feska - Lifesteal on elimination":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.isAlive()
     @Condition victim.getTeam() == Team.1
-    # 狂战士禁疗。
     @Condition not eventPlayer.Is_Berserk
     @Condition Tech_Id.LIFESTEAL in eventPlayer.Owned_Tech_Ids
 

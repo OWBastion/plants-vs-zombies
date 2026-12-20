@@ -2,9 +2,7 @@
 
 # 工坊有击退事件, 不需要白名单也不需要坐标差分: playerDealtKnockback(Team 2) 的 Event Player 就是击退来源。
 # 击退事件不提供 Attacker, 施加者必须显式写 eventPlayer; 传 null 时 Set Status 不生效。
-# 只覆盖击退事件, 不含路霸钩拉拽、末日铁拳上勾拳这类非击退位移。
 # setStatusEffect 的接收者是调用方: 受击方(victim).setStatusEffect(施加者, ...)。
-# AI 已把 KNOCKED_DOWN 当作行动中止(src/ai/core.opy), 僵尸会原地停顿。
 # 击退事件不提供伤害值, 追加伤害按目标最大生命值的百分比结算。
 #!define FESKA_KNOCKDOWN_SECONDS 1
 #!define FESKA_KNOCKDOWN_DAMAGE_PERCENT 5

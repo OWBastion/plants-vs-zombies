@@ -1,6 +1,5 @@
 #!mainFile "../../../main.opy"
 
-# 派生伤害与狂战士禁疗期间不触发: 前者会自我递归, 后者本来就无法被治疗。
 #!define UPGRADE_ROW_UNYIELDING ["屹立不倒", "每损失 1% 生命值，获得 2% 全能吸血", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Unyielding":

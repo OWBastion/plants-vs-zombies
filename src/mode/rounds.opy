@@ -20,7 +20,6 @@ rule "Players - Round Lead Time End":
     @Condition not Is_Attack_Phase
     @Condition Wave_Prep_Time_Left <= 0
 
-    # 备战阶段内生成; 到点不再等, 缺的由进攻前段继续补。
     if Debug_Enabled:
         logToInspector("[波次] 开波 队伍1 {0} 存活 {1} 配额 {2} 队列 {3}".format(getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), zombieWaveQuotaNow(), len(Zombie_Wave_Heroes)))
     Current_Wave++
@@ -44,15 +43,11 @@ rule "Players - Round Attack End":
     @Condition Current_Wave < waveProgressionLimit()
     @Condition Is_Attack_Phase
 
-    # 铃响只由倒计时决定。超时是防卡死的兜底, 取两倍时长, 不能在倒计时还剩一段时就关复活。
     waitUntil(Wave_Attack_Time_Left <= 0, Wave_Attack_Duration * 2)
     Wave_Attack_Time_Left = 0
-    # 铃响后停止补位: 额度没放完也不再放, 把残余僵尸交给玩家清场收尾。
     getPlayers(Team.1).disableRespawn()
-    # 安全阀: 清不掉(卡住/无敌残留)也必须能进下一波, 否则整局卡死在这一波。
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
     destroyAllDummies()
-    # 先结算已持有四项科技的玩家, 再开放本波的新科技机会。
     getPlayers(Team.2).filter(lambda player: not player.isDummy() and len(player.Owned_Tech_Ids) == MAX_TECH_COUNT).Pending_Stat_Upgrade_Count += 1
     Finished_Wave_Count = Current_Wave
     Is_Attack_Phase = false
@@ -61,9 +56,6 @@ rule "Players - Round Attack End":
         getDeadPlayers(Team.2).resurrect()
 
 
-# 最后一波没有「进攻结束」规则, 铃响后必须在这里停掉补位:
-# 额度没放完的僵尸会一直按 3~5 秒复活, 清场就永远等不到存活归零。
-# 无尽模式的最后一波由 waveProgressionLimit() 决定, 同样在这里停补位并收场。
 rule "Players - Final Wave Stop Respawn":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase

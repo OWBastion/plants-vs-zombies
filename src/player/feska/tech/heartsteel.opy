@@ -10,7 +10,6 @@ rule "Feska - Heartsteel":
     @Condition Tech_Id.HEARTSTEEL in eventPlayer.Owned_Tech_Ids
 
     wait(8, Wait.ABORT_WHEN_FALSE)
-    # 统计值被回合或重生重置时会低于基准, 此时以当前值重建基准, 不补发也不重复发放。
     if eventPlayer.getNumberOfElims() < eventPlayer.Elimination_Baseline:
         eventPlayer.Elimination_Baseline = eventPlayer.getNumberOfElims()
     if eventPlayer.getNumberOfElims() - eventPlayer.Elimination_Baseline >= 20:

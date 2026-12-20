@@ -9,7 +9,6 @@ rule "Feska - Soul purge":
     @Condition Tech_Id.SOUL_PURGE in eventPlayer.Owned_Tech_Ids
     @Condition not eventPlayer.Is_Spawning_Derived_Damage
 
-    # 派生伤害期间关闭引爆, 避免连锁爆炸递归。
     eventPlayer.Is_Spawning_Derived_Damage = true
     playEffect(getPlayers(Team.2), DynamicEffect.ZARYA_PARTICLE_CANNON_EXPLOSION, Color.TEAM_1, victim, 3)
     damage(getPlayersInRadius(victim, 5, Team.1, LosCheck.SURFACES).filter(lambda player: player != victim), eventPlayer, 60 + victim.getMaxHealth() * 0.12)

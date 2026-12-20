@@ -9,9 +9,6 @@ rule "Feska - Lone wolf":
     @Condition eventPlayer.isAlive()
     @Condition Tech_Id.LONE_WOLF in eventPlayer.Owned_Tech_Ids
 
-    # 中心传玩家时该玩家自身不计入, 所以最近玩家就是最近的队友。
-    # 该值不区分生死: 队友阵亡尸体被传送到脑子旁也会挡住加成, 这是已接受的取舍。
-    # 独自成队时返回 null, 需要单独判空, 否则 distance(null) 的比较恒为假。
     eventPlayer.Is_Alone = getClosestPlayer(eventPlayer, Team.2) == null or distance(eventPlayer, getClosestPlayer(eventPlayer, Team.2)) > 10
     feskaRefreshMods()
     wait(0.5, Wait.ABORT_WHEN_FALSE)

@@ -10,7 +10,6 @@ rule "Feska - Healing tower":
     @Condition Tech_Id.HEALING_TOWER in eventPlayer.Owned_Tech_Ids
 
     wait(2, Wait.ABORT_WHEN_FALSE)
-    # 全体治疗不含狂战士(禁疗); 其余存活真人队友都治, 含持有者。
     Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and player.Is_Berserk != true)
     if Player_List.any(lambda player: player.getHealth() < player.getMaxHealth()):
         playEffect(getPlayers(Team.2), DynamicEffect.BRIGITTE_WHIP_SHOT_HEAL_AREA, Color.GREEN, eventPlayer, 2)

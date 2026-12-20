@@ -10,7 +10,6 @@ rule "Feska - Blood regeneration":
     @Condition Tech_Id.FLESH_REGENERATION in eventPlayer.Owned_Tech_Ids
 
     wait(10, Wait.ABORT_WHEN_FALSE)
-    # 整池重建: 先删掉上一轮残余, 避免不可恢复池跨刷新无限叠加。
     Target_Player = eventPlayer
     Temp_Pool_Tag = Temp_Pool_Id.FLESH_REGENERATION
     feskaClearTempPoolsByTag()
