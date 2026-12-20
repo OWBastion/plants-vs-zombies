@@ -217,10 +217,10 @@ enum Stat_Upgrade_Id:
 #!define feskaHealthPercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH])
 #!define feskaMaxHealth(p) (p.Base_Max_Health * (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR])
 #!define feskaReactiveArmor(p) ceil(100 + feskaMaxHealth(p) * 0.1)
-# 狂战士之魂: 总生命上限变为可计入最大生命值的 21 倍(2000% 额外 + 100% 基础)。
-# setMaxHealth 按英雄原始最大生命的百分比设置且生命池另行叠加, 因此百分比里含生命池的 20 倍补偿。
-#!define feskaBerserkPercent(p) (2100 + 21 * p.Bonus_By_Stat[Stat_Bonus.HEALTH] + 2000 * (p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR]) / p.Base_Max_Health)
-#!define feskaBerserkMaxHealth(p) (21 * feskaMaxHealth(p))
+# 狂战士之魂: 总生命上限变为可计入最大生命值的 11 倍(1000% 额外 + 100% 基础)。
+# setMaxHealth 按英雄原始最大生命的百分比设置且生命池另行叠加, 因此百分比里含生命池的 10 倍补偿。
+#!define feskaBerserkPercent(p) (1100 + 11 * p.Bonus_By_Stat[Stat_Bonus.HEALTH] + 1000 * (p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR]) / p.Base_Max_Health)
+#!define feskaBerserkMaxHealth(p) (11 * feskaMaxHealth(p))
 # 复仇: 阵亡队友数 = 队伍人数 - 存活人数, 现算不存状态。
 #!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent)
 # 减伤按加算: 属性强化、一夫当关、坚韧、不屈意志相加后统一封顶 90%, 最低仍受 10% 伤害。

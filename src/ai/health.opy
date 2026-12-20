@@ -17,7 +17,7 @@ rule "Zombie - Compute health scale":
     @Condition isGameInProgress()
     @Condition not Is_Attack_Phase
     @Condition not isAssemblingHeroes()
-    # 等 1 秒: 波次结束后狂战士之魂等临时生命还在恢复中, 读到 21 倍生命会把整波倍数抬高。
+    # 等 1 秒: 波次结束后狂战士之魂等临时生命还在恢复中, 读到 11 倍生命会把整波倍数抬高。
     @Condition Wave_Prep_Time_Left <= Wave_Prep_Duration - 1
     @Condition getNumberOfPlayers(Team.2) > 0
     @Condition Zombie_Health_Wave != Current_Wave
