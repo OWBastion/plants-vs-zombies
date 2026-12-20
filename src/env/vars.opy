@@ -213,7 +213,7 @@ enum Stat_Upgrade_Id:
 # setMaxHealth 只接受百分比(相对英雄原始最大生命)。可计入最大生命值是绝对点数:
 # 英雄原始最大生命×(100+生命加成)% + 心之钢永久增量 + 护甲强化。
 # 光子护盾/血肉/反应装甲等本来源生命池不计入, 防止百分比效果把自己新增的生命值再次计入。
-# Base_Max_Health 在初始化与换英雄时读取工坊实际属性, 不维护英雄基础属性表。
+# Base_Max_Health 是 Base_Health_Parts 的合计槽, 在初始化与换英雄时读取工坊实际属性, 不维护英雄基础属性表。
 #!define feskaHealthPercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH])
 #!define feskaMaxHealth(p) (p.Base_Max_Health * (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR])
 #!define feskaReactiveArmor(p) ceil(100 + feskaMaxHealth(p) * 0.1)
@@ -284,7 +284,14 @@ playervar Is_Initialized
 playervar Owned_Tech_Ids
 # 与 Owned_Tech_Ids 下标一一对应: 该槽科技是否由质变/潘多拉重掷得到, HUD 据此加"已质变："前缀。
 playervar Transmuted_Tech_Flags
-playervar Base_Max_Health
+# 英雄基础生命值组成: 一个玩家变量数组, 通过成员别名访问。
+# 下标 0 普通生命, 1 护甲, 2 护盾, 3 合计。初始化与换英雄时读取工坊实际属性。
+# 坚定的 75% 加成用 Base_Armor, 不读含自身池的总护甲。
+playervar Base_Health_Parts
+#!defineMember Base_Health Base_Health_Parts[0]
+#!defineMember Base_Armor Base_Health_Parts[1]
+#!defineMember Base_Shields Base_Health_Parts[2]
+#!defineMember Base_Max_Health Base_Health_Parts[3]
 playervar Pending_Stat_Upgrade_Count
 playervar Taken_Stat_Upgrade_Count
 playervar Bonus_By_Stat
@@ -367,5 +374,3 @@ playervar Choice_Sound_Until
 playervar Judgment_Modification_Id
 # 装甲冲击: 已使用技能、下一次主武器/近战命中附带护甲加伤。
 playervar Is_Armor_Impact_Armed
-# 英雄原始护甲, 初始化与换英雄时读取工坊实际属性。坚定的 75% 加成按它现算, 不读含自身池的总护甲。
-playervar Base_Armor
