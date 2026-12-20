@@ -67,7 +67,7 @@ def feskaPandoraReroll():
     Pandora_Owner.setAbility2Enabled(true)
     Pandora_Owner.setUltEnabled(true)
     Pandora_Owner.Owned_Tech_Ids = []
-    Pandora_Owner.Transmuted_Tech_Flags = []
+    Pandora_Owner.Transmuted_Tech_Ids = []
     # 逐项重新发牌: 数值由各自规则累加, 这里只补持有列表与一次性状态。
     Granted_Tech_Is_Transmuted = true
     for Roll_Index in range(len(Rolled_Tech_Ids)):

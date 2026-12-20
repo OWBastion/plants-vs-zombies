@@ -181,7 +181,8 @@ def feskaAcquireTech():
     # 获得一项科技: 写入持有列表并建立一次性状态。数值加成由各科技自己的规则结算,
     # 所以质变、潘多拉与正常选牌都只走这里, 不在这里碰 Bonus_By_Stat。
     Target_Player.Owned_Tech_Ids.append(Granted_Tech_Id)
-    Target_Player.Transmuted_Tech_Flags.append(Granted_Tech_Is_Transmuted)
+    if Granted_Tech_Is_Transmuted:
+        Target_Player.Transmuted_Tech_Ids.append(Granted_Tech_Id)
     feskaCreateTechEffect()
     if Granted_Tech_Id == Tech_Id.SHIELD:
         # 护盾按持有者属性给全队, 必须整队重发; 这个子程序会改写 Target_Player, 所以放最后。
@@ -204,7 +205,7 @@ rule "Feska - Initialize player":
     @Condition not eventPlayer.Is_Initialized
 
     eventPlayer.Owned_Tech_Ids = []
-    eventPlayer.Transmuted_Tech_Flags = []
+    eventPlayer.Transmuted_Tech_Ids = []
     eventPlayer.Seen_Tech_Ids = []
     eventPlayer.Bonus_By_Stat = [0, 0, 0, 0, 0, 0, 0, 0]
     # 首次生成时没有任何本模式生命池与 setMaxHealth 修改, 读取到的就是英雄原始生命组成。

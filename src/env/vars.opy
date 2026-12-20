@@ -282,8 +282,8 @@ playervar No_Progress_Count
 # 成长状态属于玩家, 跨波次/死亡/换英雄保留, 离场清理伤害调整句柄与生命池。
 playervar Is_Initialized
 playervar Owned_Tech_Ids
-# 与 Owned_Tech_Ids 下标一一对应: 该槽科技是否由质变/潘多拉重掷得到, HUD 据此加"已质变："前缀。
-playervar Transmuted_Tech_Flags
+# 由质变/潘多拉重掷得到的科技 id; HUD 按成员判断是否加"已质变："前缀, 不必与持有列表按下标同步。
+playervar Transmuted_Tech_Ids
 # 英雄基础生命值组成: 一个玩家变量数组, 通过成员别名访问。
 # 下标 0 普通生命, 1 护甲, 2 护盾, 3 合计。初始化与换英雄时读取工坊实际属性。
 # 坚定的 75% 加成用 Base_Armor, 不读含自身池的总护甲。
