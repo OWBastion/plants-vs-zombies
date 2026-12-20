@@ -28,7 +28,12 @@ settings {
                 "blackForestWinter",
                 "oasisCityCenter",
                 "eichenwalde",
-                "templeOfAnubis"
+                "templeOfAnubis",
+                "horizonLunarColony",
+                "kingsRow",
+                "dorado",
+                "paris",
+                "volskaya"
             ]
         },
         "general": {
