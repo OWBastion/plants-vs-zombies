@@ -67,10 +67,13 @@ def feskaPandoraReroll():
     Pandora_Owner.setAbility2Enabled(true)
     Pandora_Owner.setUltEnabled(true)
     Pandora_Owner.Owned_Tech_Ids = []
+    Pandora_Owner.Transmuted_Tech_Flags = []
     # 逐项重新发牌: 数值由各自规则累加, 这里只补持有列表与一次性状态。
+    Granted_Tech_Is_Transmuted = true
     for Roll_Index in range(len(Rolled_Tech_Ids)):
         Granted_Tech_Id = Rolled_Tech_Ids[Roll_Index]
         Target_Player = Pandora_Owner
         feskaAcquireTech()
         # 用存下的持有者发提示: 抽到光子护盾时整队重发会改写 Target_Player。
         smallMessage(Pandora_Owner, "潘多拉：{0}".format(Upgrade_Catalog[Granted_Tech_Id][UPGRADE_COLUMN_NAME]))
+    Granted_Tech_Is_Transmuted = false

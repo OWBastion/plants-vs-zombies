@@ -31,9 +31,10 @@ globalvar Loop_Index
 globalvar Pool_Index
 # OverPy 只允许单字母的隐式临时变量。需要具名的临时工作值只能显式声明。
 globalvar Player_List
-# 获得科技的统一入口(progression.opy 的 feskaAcquireTech): 本次发放的科技 id。
+# 获得科技的统一入口(progression.opy 的 feskaAcquireTech): 本次发放的科技 id 与是否来自质变/潘多拉。
 # 潘多拉重掷用的新列表与目录行缓存, 以及逐项发牌用的独立循环下标。
 globalvar Granted_Tech_Id
+globalvar Granted_Tech_Is_Transmuted
 globalvar Rolled_Tech_Ids
 globalvar Roll_Index
 globalvar Tech_Row_Cache
@@ -281,6 +282,8 @@ playervar No_Progress_Count
 # 成长状态属于玩家, 跨波次/死亡/换英雄保留, 离场清理伤害调整句柄与生命池。
 playervar Is_Initialized
 playervar Owned_Tech_Ids
+# 与 Owned_Tech_Ids 下标一一对应: 该槽科技是否由质变/潘多拉重掷得到, HUD 据此加"已质变："前缀。
+playervar Transmuted_Tech_Flags
 playervar Base_Max_Health
 playervar Pending_Stat_Upgrade_Count
 playervar Taken_Stat_Upgrade_Count
