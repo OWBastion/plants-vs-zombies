@@ -320,9 +320,8 @@ rule "[ai]: Junker Queen Use Secondary Fire":
     @Condition Is_Attack_Phase
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
-    eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase, 1)
-    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+    wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
 
