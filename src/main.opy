@@ -461,7 +461,7 @@ settings {
         },
         "team2": {
             "dva": {
-                "damageDealt%": 125,
+                "damageDealt%": 105,
                 "callMechKb%": 125,
                 "ability2Cooldown%": 28,
                 "ability1Cooldown%": 100,
@@ -484,7 +484,7 @@ settings {
                 "ability1Cooldown%": 0
             },
             "cassidy": {
-                "damageDealt%": 95,
+                "damageDealt%": 100,
                 "ability1Cooldown%": 200,
             },
             "lucio": {
@@ -505,13 +505,13 @@ settings {
                 "ultDuration%": 75
             },
             "soldier": {
-                "damageDealt%": 95,
+                "damageDealt%": 100,
                 "ability2Cooldown%": 67,
                 "ultDuration%": 200,
                 "enableSpawningWithUlt": true
             },
             "mercy": {
-                "damageDealt%": 95,
+                "damageDealt%": 100,
                 "enableInfiniteAmmo": false,
                 "ability2Cooldown%": 8
             },
@@ -533,7 +533,7 @@ settings {
             },
             "brigitte": {
                 "damageDealt%": 170,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "secondaryFireRechargeRate%": 200,
                 "secondaryFireCooldown%": 100,
                 "ability1Kb%": 125,
@@ -556,7 +556,7 @@ settings {
                 "ability1Cooldown%": 150
             },
             "ramattra": {
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "ability2Cooldown%": 36,
                 "ability1Cooldown%": 50,
                 "ultDuration%": 500,
@@ -564,7 +564,7 @@ settings {
             },
             "doomfist": {
                 "damageDealt%": 110,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "ability1Cooldown%": 50,
                 "enableInfiniteAmmo": false,
                 "secondaryFireCooldown%": 100,
@@ -580,7 +580,7 @@ settings {
             },
             "zarya": {
                 "damageDealt%": 120,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "jumpVerticalSpeed%": 125,
                 "projectileSpeed%": 130,
                 "ability2Cooldown%": 89,
@@ -589,7 +589,7 @@ settings {
             },
             "reaper": {
                 "damageDealt%": 120,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "ability1Cooldown%": 95,
                 "enableInfiniteAmmo": false,
                 "ability2Cooldown%": 150,
@@ -602,7 +602,7 @@ settings {
                 "primaryFireIgniteDuration": 150
             },
             "pharah": {
-                "damageDealt%": 95,
+                "damageDealt%": 100,
                 "passiveRechargeRate%": 15,
                 "passiveMaxTime%": 60,
                 "enableAbility1": false,
@@ -612,7 +612,7 @@ settings {
             },
             "junkerQueen": {
                 "damageDealt%": 125,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "ability1Cooldown%": 67,
                 "secondaryFireKb%": 0
             },
@@ -638,7 +638,7 @@ settings {
                 "movementSpeed%": 75
             },
             "junkrat": {
-                "damageDealt%": 90,
+                "damageDealt%": 100,
                 "projectileSpeed%": 125,
                 "ability2Cooldown%": 100,
                 "enableInfiniteAmmo": false,
@@ -649,7 +649,7 @@ settings {
                 "ability1Kb%": 55
             },
             "tracer": {
-                "damageDealt%": 95,
+                "damageDealt%": 100,
                 "enableInfiniteAmmo": false,
                 "ability2Cooldown%": 100,
                 "ability1Cooldown%": 100
@@ -670,7 +670,7 @@ settings {
                 "enableSpawningWithUlt": true
             },
             "zenyatta": {
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "projectileSpeed%": 200,
                 "enableInfiniteAmmo": false,
             },
@@ -695,7 +695,7 @@ settings {
                 "primaryFireFreezeDuration%": 200,
                 "primaryFireFreezeRate%": 200,
                 "primaryFireFreezeMinimum%": 20,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "jumpVerticalSpeed%": 110,
                 "projectileSpeed%": 120,
                 "ability1Cooldown%": 50,
@@ -705,7 +705,7 @@ settings {
                 "ultFreezeMinimum%": 40,
             },
             "ashe": {
-                "damageDealt%": 90,
+                "damageDealt%": 100,
                 "ability1EnemyKb%": 150,
                 "ability2Cooldown%": 50,
                 "ability2FuseTime%": 1,
@@ -714,7 +714,7 @@ settings {
             },
             "moira": {
                 "damageDealt%": 120,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "jumpVerticalSpeed%": 110,
                 "ability1Cooldown%": 100,
                 "ability2Cooldown%": 75,
@@ -722,10 +722,10 @@ settings {
                 "primaryFireRechargeRate%": 500,
             },
             "reinhardt": {
-                "damageDealt%": 130,
+                "damageDealt%": 115,
                 "ability1Cooldown%": 144,
                 "ability1Kb%": 250,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "secondaryFireRechargeRate%": 150,
                 "secondaryFireCooldown%": 0,
                 "projectileSpeed%": 150,
@@ -741,7 +741,7 @@ settings {
             },
             "roadhog": {
                 "damageDealt%": 100,
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "healingReceived%": 25,
                 "secondaryFireRechargeRate%": 500,
                 "secondaryFireMaximumTime%": 200,
@@ -759,7 +759,7 @@ settings {
                 "ability2Cooldown%": 53
             },
             "hazard": {
-                "damageReceived%": 90,
+                "damageReceived%": 85,
                 "尖刺墙生命值": "400%",
                 "尖刺护体资源恢复": "200%",
                 "尖刺护体资源消耗": "50%",
@@ -787,7 +787,7 @@ settings {
             },
             "vendetta": {
                 "movementSpeed%": 75,
-                "damageReceived%": 90
+                "damageReceived%": 85
             },
             "doctrine": {
                 "ability1Cooldown%": 50,
@@ -803,8 +803,8 @@ settings {
                 "reaper"
             ],
             "general": {
-                "damageDealt%": 120,
-                "damageReceived%": 110,
+                "damageDealt%": 100,
+                "damageReceived%": 100,
                 "healingReceived%": 120,
                 "jumpVerticalSpeed%": 100,
                 "projectileSpeed%": 115,
