@@ -310,6 +310,22 @@ rule "[ai]: Junker Queen Use Shout":
         loop()
 
 
+rule "[ai]: Junker Queen Use Secondary Fire":
+    @Event eachPlayer
+    @Team 1
+    @Hero junker_queen
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+
+    wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase, 1)
+    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    if ruleCondition:
+        loop()
+
+
 rule "[ai]: Torbjorn Use Overload":
     @Event eachPlayer
     @Team 1
