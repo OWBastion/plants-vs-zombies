@@ -1,6 +1,6 @@
 #!mainFile "../../../main.opy"
 
-#!define UPGRADE_ROW_SNIPER ["老练狙神", "对 15 米外的敌人造成伤害时，返还所用技能 70% 的剩余冷却时间", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_SNIPER ["老练狙神", "对 8 米外的敌人造成伤害时，返还所用技能 70% 的剩余冷却时间", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 playervar Sniper_Next_At
 
@@ -11,7 +11,7 @@ rule "Feska - Sniper":
     @Condition Tech_Id.SNIPER in eventPlayer.Owned_Tech_Ids
     @Condition getTotalTimeElapsed() >= eventPlayer.Sniper_Next_At
     @Condition eventAbility in [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE]
-    @Condition distance(eventPlayer, victim) >= 15
+    @Condition distance(eventPlayer, victim) >= 8
 
     if eventPlayer.getAbilityCooldown(eventAbility) > 0:
         eventPlayer.Sniper_Next_At = getTotalTimeElapsed() + 1
