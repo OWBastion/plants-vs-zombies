@@ -92,7 +92,8 @@ rule "[ai]: Moira Use Biotic Orb":
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
-    wait(0.2, Wait.ABORT_WHEN_FALSE)
+    # 按 E 进入选球状态后技能2冷却/使用中条件会变假, 等待若用 ABORT_WHEN_FALSE 会中止规则, 辅助攻击永远按不到。
+    wait(0.2, Wait.IGNORE_CONDITION)
     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
