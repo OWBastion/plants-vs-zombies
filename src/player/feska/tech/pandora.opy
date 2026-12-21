@@ -1,7 +1,7 @@
 #!mainFile "../../../main.opy"
 
 # 数值只在这里退旧一份, 新科技的数值由它们自己的规则在下一帧累加。
-#!define UPGRADE_ROW_PANDORA_BOX ["潘多拉的魔盒", "将你持有的所有费斯卡科技变为随机科技\n数量不变，只从固定的预置池中抽取", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_PANDORA_BOX ["潘多拉的魔盒", "将你持有的所有费斯卡科技变为随机科技", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 def feskaPandoraReroll():
     @Name "Feska - Pandora reroll"
