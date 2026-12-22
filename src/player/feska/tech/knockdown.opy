@@ -5,8 +5,8 @@
 # setStatusEffect 的接收者是调用方: 受击方(victim).setStatusEffect(施加者, ...)。
 # 击退事件不提供伤害值, 追加伤害按目标最大生命值的百分比结算。
 #!define FESKA_KNOCKDOWN_SECONDS 1
-#!define FESKA_KNOCKDOWN_DAMAGE_PERCENT 5
-#!define UPGRADE_ROW_KNOCKDOWN ["大运来咯", "你的击退会将敌人击倒 1 秒，并造成其最大生命值 5% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define FESKA_KNOCKDOWN_DAMAGE_PERCENT 8
+#!define UPGRADE_ROW_KNOCKDOWN ["大运来咯", "你的击退会将敌人击倒 1 秒，并造成其最大生命值 8% 的额外伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Knockdown":
     @Event playerDealtKnockback

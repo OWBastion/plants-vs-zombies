@@ -1,9 +1,9 @@
 #!mainFile "../../../main.opy"
 
 # 判定口径按确认结果取第 0 个弹夹(getAmmo(0) == 0 即打空)。
-#!define FESKA_SILVER_BULLET_PERCENT 4
-#!define FESKA_SILVER_BULLET_MAX_HEALTH_SHARE 0.05
-#!define UPGRADE_ROW_SILVER_BULLET ["银质子弹", "弹匣的最后一枚子弹额外造成 400% 伤害，并追加目标最大生命值 5% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define FESKA_SILVER_BULLET_PERCENT 5
+#!define FESKA_SILVER_BULLET_MAX_HEALTH_SHARE 0.06
+#!define UPGRADE_ROW_SILVER_BULLET ["银质子弹", "弹匣的最后一枚子弹额外造成 500% 伤害，并追加目标最大生命值 6% 的伤害", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Silver bullet track ammo":
     @Event eachPlayer
