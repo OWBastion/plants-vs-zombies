@@ -58,7 +58,7 @@ settings {
                 "enableAbility2": false,
                 "ability1Cooldown%": 500,
                 "ability1Kb%": 0,
-                "health%": 230,
+                "health%": 115,
                 "movementGravity%": 90,
                 "ultGen%": 25,
                 "secondaryFireRechargeRate%": 500,
@@ -67,7 +67,7 @@ settings {
             "illari": {
                 "enablePrimaryFire": false,
                 "enableInfiniteAmmo": true,
-                "health%": 230,
+                "health%": 110,
                 "enableUlt": false
             },
             "hanzo": {
@@ -76,14 +76,14 @@ settings {
                 "enablePrimaryFire": false,
                 "damageReceived%": 105,
                 "enableAbility2": false,
-                "health%": 175,
+                "health%": 110,
                 "enableUlt": false,
                 "enableAbility1": false
             },
             "cassidy": {
                 "enablePrimaryFire": false,
                 "ability1Cooldown%": 200,
-                "health%": 230,
+                "health%": 120,
                 "enableUlt": false,
                 "enableSecondaryFire": false,
                 "ability2Cooldown%": 125
@@ -91,7 +91,7 @@ settings {
             "lucio": {
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 90,
-                "health%": 230,
+                "health%": 100,
                 "movementSpeed%": 50,
                 "enableSecondaryFire": false,
                 "ultGen%": 500
@@ -99,14 +99,14 @@ settings {
             "bastion": {
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 150,
-                "health%": 250,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ultDuration%": 25
             },
             "soldier": {
                 "enablePrimaryFire": false,
                 "healingDealt%": 150,
-                "health%": 160,
+                "health%": 120,
                 "ability2Cooldown%": 67,
                 "movementSpeed%": 50,
                 "enableUlt": false,
@@ -114,7 +114,7 @@ settings {
             },
             "mercy": {
                 "weaponsEnabled": "staff",
-                "health%": 150,
+                "health%": 100,
                 "movementSpeed%": 55,
                 "ultGen%": 500,
                 "passiveUltGen%": 500,
@@ -133,7 +133,7 @@ settings {
                 "enablePrimaryFire": false,
                 "combatUltGen%": 130,
                 "healingDealt%": 175,
-                "health%": 175,
+                "health%": 110,
                 "ability2Cooldown%": 180,
                 "movementSpeed%": 50,
                 "ultGen%": 130,
@@ -144,7 +144,7 @@ settings {
                 "enablePrimaryFire": false,
                 "ability1Cooldown%": 300,
                 "healingDealt%": 175,
-                "health%": 250,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ultGen%": 140,
                 "ability2Cooldown%": 240
@@ -153,7 +153,7 @@ settings {
                 "secondaryFireRechargeRate%": 75,
                 "combatUltGen%": 110,
                 "enableAbility1": false,
-                "health%": 230,
+                "health%": 140,
                 "movementSpeed%": 50,
                 "ultGen%": 110,
                 "passiveUltGen%": 110,
@@ -169,7 +169,7 @@ settings {
                 "projectileGravity%": 400,
                 "ability2Cooldown%": 35,
                 "ability2Duration%": 25,
-                "health%": 325,
+                "health%": 100,
                 "movementSpeed%": 50,
                 "ultGen%": 10,
                 "ultDuration%": 25,
@@ -178,14 +178,14 @@ settings {
                 "enableAbility1": false
             },
             "ramattra": {
-                "health%": 115,
+                "health%": 110,
                 "enablePrimaryFire": false,
                 "enableAbility2": false,
                 "ability1Cooldown%": 0,
                 "enableUlt": false
             },
             "venture": {
-                "health%": 115,
+                "health%": 100,
                 "enablePrimaryFire": false,
                 "enableUlt": false,
                 "ability1Cooldown%": 50,
@@ -196,14 +196,14 @@ settings {
                 "jumpVerticalSpeed%": 25,
                 "secondaryFireCooldown%": 0,
                 "secondaryFireKb%": 0,
-                "health%": 220,
+                "health%": 100,
                 "movementSpeed%": 50,
                 "movementGravity%": 60,
                 "enableUlt": false,
                 "enableAbility2": false
             },
             "juno": {
-                "health%": 115,
+                "health%": 100,
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 150,
                 "enableSecondaryFire": false,
@@ -214,7 +214,7 @@ settings {
                 "jumpVerticalSpeed%": 125,
                 "projectileSpeed%": 125,
                 "ability2Cooldown%": 75,
-                "health%": 230,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ability1Cooldown%": 75,
                 "enableUlt": false,
@@ -224,12 +224,12 @@ settings {
                 "enablePrimaryFire": false,
                 "ability2Cooldown%": 140,
                 "healingDealt%": 35,
-                "health%": 230,
+                "health%": 110,
                 "movementSpeed%": 50,
                 "enableUlt": false
             },
             "mauga": {
-                "health%": 115,
+                "health%": 100,
                 "enablePrimaryFire": false,
                 "enableSecondaryFire": false,
                 "enableUlt": false,
@@ -241,7 +241,7 @@ settings {
                 "jumpVerticalSpeed%": 80,
                 "enablePassiveUnlimitedFuel": true,
                 "primaryFireKb%": 75,
-                "health%": 115,
+                "health%": 100,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "enableAbility2": false,
@@ -250,13 +250,13 @@ settings {
             "junkerQueen": {
                 "enablePrimaryFire": false,
                 "ability1Cooldown%": 67,
-                "health%": 230,
+                "health%": 100,
                 "movementSpeed%": 50,
                 "secondaryFireKb%": 0,
                 "锯齿利刃（格雷西）": "关闭"
             },
             "winston": {
-                "health%": 115,
+                "health%": 120,
                 "ultKb%": 50,
                 "ability1Cooldown%": 225,
                 "ability1Kb%": 20,
@@ -274,7 +274,7 @@ settings {
                 "enablePrimaryFire": false,
                 "damageReceived%": 95,
                 "combatUltGen%": 180,
-                "health%": 230,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ultGen%": 180,
                 "ultDuration%": 175,
@@ -288,7 +288,7 @@ settings {
                 "projectileGravity%": 400,
                 "enableAbility2": false,
                 "primaryFireKb%": 75,
-                "health%": 300,
+                "health%": 120,
                 "ultGen%": 10,
                 "ultDuration%": 25,
                 "passiveUltGen%": 20,
@@ -299,7 +299,7 @@ settings {
                 "enablePrimaryFire": false,
                 "combatUltGen%": 300,
                 "projectileGravity%": 200,
-                "health%": 300,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ultGen%": 300,
                 "passiveUltGen%": 300,
@@ -308,6 +308,7 @@ settings {
                 "ability2Cooldown%": 125
             },
             "lifeweaver": {
+                "health%": 100,
                 "weaponsEnabled": "healingBlossom",
                 "enableAbility2": false
             },
@@ -318,7 +319,7 @@ settings {
                 "ammoClipSize%": 25,
                 "enableAbility2": false,
                 "combatUltGen%": 0,
-                "health%": 130,
+                "health%": 115,
                 "movementSpeed%": 50,
                 "ultGen%": 10,
                 "ultDuration%": 500,
@@ -328,7 +329,7 @@ settings {
             "zenyatta": {
                 "enablePrimaryFire": false,
                 "enableAbility2": false,
-                "health%": 175,
+                "health%": 110,
                 "movementSpeed%": 50,
                 "enableSecondaryFire": false,
                 "enableSpawningWithUlt": true,
@@ -340,7 +341,7 @@ settings {
                 "ability1Cooldown%": 300,
                 "projectileSpeed%": 100,
                 "combatUltGen%": 80,
-                "health%": 400,
+                "health%": 125,
                 "ultGen%": 80,
                 "passiveUltGen%": 95,
                 "enableSecondaryFire": false
@@ -348,7 +349,7 @@ settings {
             "sojourn": {
                 "enablePrimaryFire": false,
                 "damageReceived%": 100,
-                "health%": 160,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "充能射击": "关闭"
             },
@@ -359,7 +360,7 @@ settings {
                 "primaryFireFreezeRate%": 120,
                 "ability1Cooldown%": 500,
                 "ultFreezeRate%": 120,
-                "health%": 400,
+                "health%": 140,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "enableSecondaryFire": false
@@ -373,7 +374,7 @@ settings {
                 "ability2FuseTime%": 1,
                 "combatUltGen%": 15,
                 "projectileGravity%": 400,
-                "health%": 400,
+                "health%": 110,
                 "enableAbility1": false,
                 "ultGen%": 15,
                 "passiveUltGen%": 15
@@ -383,7 +384,7 @@ settings {
                 "ability2Cooldown%": 225,
                 "ability2MaxHealing%": 150,
                 "primaryFireRechargeRate%": 125,
-                "health%": 230,
+                "health%": 110,
                 "ultDuration%": 25,
                 "enableUlt": false
             },
@@ -392,7 +393,7 @@ settings {
                 "ability1Kb%": 15,
                 "secondaryFireRechargeRate%": 75,
                 "enableAbility2": false,
-                "health%": 75,
+                "health%": 140,
                 "movementSpeed%": 50,
                 "enableUlt": false
             },
@@ -401,7 +402,7 @@ settings {
                 "ability1Cooldown%": 200,
                 "secondaryFireCooldown%": 300,
                 "projectileSpeed%": 50,
-                "health%": 145,
+                "health%": 115,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "ability2Cooldown%": 200
@@ -409,28 +410,28 @@ settings {
             "roadhog": {
                 "enablePrimaryFire": false,
                 "healingReceived%": 85,
-                "health%": 300,
+                "health%": 125,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "enableAbility1": false
             },
             "kiriko": {
                 "enablePrimaryFire": false,
-                "health%": 230
+                "health%": 110
             },
             "hazard": {
                 "enablePrimaryFire": false,
                 "enableAbility2": false,
                 "尖刺护体移动速度惩罚": "150%",
                 "尖刺护体资源消耗": "0%",
-                "health%": 175,
+                "health%": 125,
                 "enableUlt": false
             },
             "sombra": {
                 "enablePrimaryFire": false,
                 "ability2Cooldown%": 400,
                 "projectileGravity%": 500,
-                "health%": 115,
+                "health%": 100,
                 "enableUlt": false,
                 "secondaryFireCooldown%": 250
             },
@@ -439,16 +440,16 @@ settings {
                 "ability2Cooldown%": 140,
                 "ability1Cooldown%": 200,
                 "projectileGravity%": 80,
-                "health%": 160,
+                "health%": 120,
                 "movementSpeed%": 50,
                 "ultDuration%": 300,
                 "enableSpawningWithUlt": true
             },
             "echo": {
-                "health%": 115
+                "health%": 100
             },
             "freja": {
-                "health%": 115
+                "health%": 100
             },
             "general": {
                 "damageDealt%": 100,

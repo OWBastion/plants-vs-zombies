@@ -199,7 +199,8 @@ enum Stat_Upgrade_Id:
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
-#!define DIFFICULTY_DAMAGE_PERCENT [100, 115, 130, 150]
+#!define DIFFICULTY_DAMAGE_PERCENT [110, 125, 140, 160]
+#!define DIFFICULTY_HEALTH_PERCENT [125, 140, 150, 165]
 #!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
 # 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
 #!define zombieRespawnTime() (2 if Current_Wave == waveProgressionLimit() else (1 if Difficulty_Level == 3 else 4))
