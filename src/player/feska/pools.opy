@@ -96,7 +96,7 @@ def feskaApplyShieldToPlayer():
     if len(shieldTechHolders()) > 0 and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.SHIELD
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = ceil(feskaPoolGrowthValue() + feskaMaxHealth(shieldTechHolders()[0]) * 0.15)
+        Temp_Pool_Amount = ceil(feskaGrowthAt(feskaGrowthProgressRatio(), 40, 160) + feskaMaxHealth(shieldTechHolders()[0]) * 0.10)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 
