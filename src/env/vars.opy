@@ -82,6 +82,7 @@ globalvar Endless_Enabled
 #!define UPGRADE_KIND_SKILL 3
 #!define MAX_TECH_COUNT 4
 #!define FESKA_BLOODBATH_HERO_POOL [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.GENJI, Hero.REAPER, Hero.VENTURE, Hero.DOOMFIST, Hero.JUNKER_QUEEN, Hero.HAZARD, Hero.MAUGA, Hero.DMON, Hero.VENDETTA, Hero.TORBJORN, Hero.ANRAN]
+#!define FESKA_MERCY_STRIKE_HERO_POOL [Hero.ANA, Hero.BAPTISTE, Hero.BRIGITTE, Hero.ILLARI, Hero.JETPACK_CAT, Hero.JUNO, Hero.KIRIKO, Hero.LIFEWEAVER, Hero.LUCIO, Hero.MERCY, Hero.MIZUKI, Hero.MOIRA, Hero.WUYANG, Hero.ZENYATTA]
 #!define FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES [Hero.BRIGITTE, Hero.REINHARDT, Hero.TORBJORN, Hero.VENDETTA]
 #!define FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES [Hero.JUNKER_QUEEN]
 #!define feskaOnePunchIsMelee(hero, ability) (ability == Button.MELEE or (ability == Button.PRIMARY_FIRE and hero in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES) or (ability == Button.SECONDARY_FIRE and hero in FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES))
@@ -151,6 +152,7 @@ enum Tech_Id:
     CHAOS = 56
     PANDORA_BOX = 57
     ARMOR_IMPACT = 58
+    MERCY_STRIKE = 59
 
 # 新增标签必须在 feskaAddTempPool 里补一条对应 Health 类型的 addHealthPool 分支, 否则池不会被创建。
 enum Temp_Pool_Id:
@@ -298,3 +300,4 @@ playervar Choice_Sound_Until
 # 裁决使: 对生命值低于 30% 的敌人增伤的伤害调整句柄。
 playervar Judgment_Modification_Id
 playervar Is_Armor_Impact_Armed
+playervar Is_Mercy_Strike_Armed

@@ -46,6 +46,7 @@ def feskaPandoraReroll():
     Pandora_Owner.Is_Resolute = false
     Pandora_Owner.Resolute_Until = 0
     Pandora_Owner.Is_Armor_Impact_Armed = false
+    Pandora_Owner.Is_Mercy_Strike_Armed = false
     Pandora_Owner.Cooldown_Last_Seen = [0, 0, 0, 0, 0]
     Pandora_Owner.Cooldown_Applied = [false, false, false, false, false]
     Target_Player = Pandora_Owner
