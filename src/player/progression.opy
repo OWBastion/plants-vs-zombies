@@ -240,6 +240,7 @@ rule "Feska - Initialize player":
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
     eventPlayer.Judgment_Modification_Id = null
+    eventPlayer.Giant_Slayer_Modification_Id = null
     eventPlayer.Is_Armor_Impact_Armed = false
     eventPlayer.Is_Mercy_Strike_Armed = false
     eventPlayer.Damage_Modification_Percent = 0
@@ -263,6 +264,8 @@ rule "Feska - Release player modifier":
         stopDamageModification(eventPlayer.Sword_Range_Modification_Id)
     if eventPlayer.Judgment_Modification_Id != null:
         stopDamageModification(eventPlayer.Judgment_Modification_Id)
+    if eventPlayer.Giant_Slayer_Modification_Id != null:
+        stopDamageModification(eventPlayer.Giant_Slayer_Modification_Id)
     if eventPlayer.Choice_Sound_Effect_Id != null:
         destroyEffect(eventPlayer.Choice_Sound_Effect_Id)
         eventPlayer.Choice_Sound_Effect_Id = null
@@ -270,6 +273,7 @@ rule "Feska - Release player modifier":
     eventPlayer.Received_Modification_Id = null
     eventPlayer.Sword_Range_Modification_Id = null
     eventPlayer.Judgment_Modification_Id = null
+    eventPlayer.Giant_Slayer_Modification_Id = null
     for Loop_Index in range(len(eventPlayer.Tech_Effect_Ids)):
         destroyEffect(eventPlayer.Tech_Effect_Ids[Loop_Index])
     eventPlayer.Tech_Effect_Ids = []
@@ -606,6 +610,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/one_punch.opy"
 #!include "feska/tech/armor_impact.opy"
 #!include "feska/tech/mercy_strike.opy"
+#!include "feska/tech/giant_slayer.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -669,7 +674,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_CHAOS,
         UPGRADE_ROW_PANDORA_BOX,
         UPGRADE_ROW_ARMOR_IMPACT,
-        UPGRADE_ROW_MERCY_STRIKE
+        UPGRADE_ROW_MERCY_STRIKE,
+        UPGRADE_ROW_GIANT_SLAYER
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []

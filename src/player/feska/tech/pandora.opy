@@ -36,6 +36,9 @@ def feskaPandoraReroll():
     if Pandora_Owner.Judgment_Modification_Id != null:
         stopDamageModification(Pandora_Owner.Judgment_Modification_Id)
         Pandora_Owner.Judgment_Modification_Id = null
+    if Pandora_Owner.Giant_Slayer_Modification_Id != null:
+        stopDamageModification(Pandora_Owner.Giant_Slayer_Modification_Id)
+        Pandora_Owner.Giant_Slayer_Modification_Id = null
     for Loop_Index in range(len(Pandora_Owner.Tech_Effect_Ids)):
         destroyEffect(Pandora_Owner.Tech_Effect_Ids[Loop_Index])
     Pandora_Owner.Tech_Effect_Ids = []
