@@ -58,7 +58,7 @@ settings {
                 "enableAbility2": false,
                 "ability1Cooldown%": 500,
                 "ability1Kb%": 0,
-                "health%": 115,
+                "health%": 200,
                 "movementGravity%": 90,
                 "ultGen%": 25,
                 "secondaryFireRechargeRate%": 500,
@@ -99,7 +99,7 @@ settings {
             "bastion": {
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 150,
-                "health%": 120,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "ultDuration%": 25
             },
@@ -125,7 +125,7 @@ settings {
                 "enablePrimaryFire": false,
                 "ability1Cooldown%": 100,
                 "enableAbility2": true,
-                "health%": 115,
+                "health%": 150,
                 "movementSpeed%": 50,
                 "enableSecondaryFire": false
             },
@@ -153,7 +153,7 @@ settings {
                 "secondaryFireRechargeRate%": 75,
                 "combatUltGen%": 110,
                 "enableAbility1": false,
-                "health%": 140,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "ultGen%": 110,
                 "passiveUltGen%": 110,
@@ -196,7 +196,7 @@ settings {
                 "jumpVerticalSpeed%": 25,
                 "secondaryFireCooldown%": 0,
                 "secondaryFireKb%": 0,
-                "health%": 100,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "movementGravity%": 60,
                 "enableUlt": false,
@@ -214,7 +214,7 @@ settings {
                 "jumpVerticalSpeed%": 125,
                 "projectileSpeed%": 125,
                 "ability2Cooldown%": 75,
-                "health%": 120,
+                "health%": 150,
                 "movementSpeed%": 50,
                 "ability1Cooldown%": 75,
                 "enableUlt": false,
@@ -224,7 +224,7 @@ settings {
                 "enablePrimaryFire": false,
                 "ability2Cooldown%": 140,
                 "healingDealt%": 35,
-                "health%": 110,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "enableUlt": false
             },
@@ -250,7 +250,7 @@ settings {
             "junkerQueen": {
                 "enablePrimaryFire": false,
                 "ability1Cooldown%": 67,
-                "health%": 100,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "secondaryFireKb%": 0,
                 "锯齿利刃（格雷西）": "关闭"
@@ -299,7 +299,7 @@ settings {
                 "enablePrimaryFire": false,
                 "combatUltGen%": 300,
                 "projectileGravity%": 200,
-                "health%": 120,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "ultGen%": 300,
                 "passiveUltGen%": 300,
@@ -341,7 +341,7 @@ settings {
                 "ability1Cooldown%": 300,
                 "projectileSpeed%": 100,
                 "combatUltGen%": 80,
-                "health%": 125,
+                "health%": 200,
                 "ultGen%": 80,
                 "passiveUltGen%": 95,
                 "enableSecondaryFire": false
@@ -384,7 +384,7 @@ settings {
                 "ability2Cooldown%": 225,
                 "ability2MaxHealing%": 150,
                 "primaryFireRechargeRate%": 125,
-                "health%": 110,
+                "health%": 200,
                 "ultDuration%": 25,
                 "enableUlt": false
             },
@@ -393,7 +393,7 @@ settings {
                 "ability1Kb%": 15,
                 "secondaryFireRechargeRate%": 75,
                 "enableAbility2": false,
-                "health%": 140,
+                "health%": 75,
                 "movementSpeed%": 50,
                 "enableUlt": false
             },
@@ -402,7 +402,7 @@ settings {
                 "ability1Cooldown%": 200,
                 "secondaryFireCooldown%": 300,
                 "projectileSpeed%": 50,
-                "health%": 115,
+                "health%": 150,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "ability2Cooldown%": 200
@@ -410,7 +410,7 @@ settings {
             "roadhog": {
                 "enablePrimaryFire": false,
                 "healingReceived%": 85,
-                "health%": 125,
+                "health%": 200,
                 "movementSpeed%": 50,
                 "enableUlt": false,
                 "enableAbility1": false
@@ -424,7 +424,7 @@ settings {
                 "enableAbility2": false,
                 "尖刺护体移动速度惩罚": "150%",
                 "尖刺护体资源消耗": "0%",
-                "health%": 125,
+                "health%": 150,
                 "enableUlt": false
             },
             "sombra": {

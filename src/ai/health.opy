@@ -2,10 +2,10 @@
 
 # 用 setMaxHealth 改上限再 setHealth 填满, 不叠额外生命池:
 # 上限是真实生命, 后续真实伤害科技可以直接 setHealth 扣血, 绕过减伤修改器。
-# 血量缩放 = (100 + 强度 * (人均最大生命 / 250 - 1)) * 难度生命倍率 + 波次成长。
-# 强度 150: 玩家总血池越高, 僵尸生命增长越快。
+# 血量缩放 = (100 + 强度 * (人均最大生命 / 250 - 1)) + 波次成长。
+# 强度 50: 玩家总血池越高, 僵尸生命增长越慢, 不随难度额外提高。
 #!define ZOMBIE_HEALTH_REFERENCE_PER_PLAYER 250
-#!define ZOMBIE_HEALTH_SCALE_STRENGTH 150
+#!define ZOMBIE_HEALTH_SCALE_STRENGTH 50
 #!define ZOMBIE_HEALTH_MIN_PERCENT 100
 
 rule "Zombie - Compute health scale":
@@ -25,7 +25,6 @@ rule "Zombie - Compute health scale":
     # 用 if 而不是 max(自身, 100): 后者会被编译成"修改全局变量(较大)", 游戏无法导入该动作。
     if Zombie_Health_Percent < ZOMBIE_HEALTH_MIN_PERCENT:
         Zombie_Health_Percent = ZOMBIE_HEALTH_MIN_PERCENT
-    Zombie_Health_Percent = Zombie_Health_Percent * DIFFICULTY_HEALTH_PERCENT[Difficulty_Level] / 100
     Zombie_Health_Percent += zombieWaveHealthBonusPercent()
     if Debug_Enabled:
         logToInspector("[生命] 第 {0} 波 僵尸生命 {1}%".format(Current_Wave + 1, Zombie_Health_Percent))

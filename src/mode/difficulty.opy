@@ -1,6 +1,6 @@
 #!mainFile "../main.opy"
 
-# 动态难度: 减伤与伤害用伤害修正; 难度生命倍率在 ai/health.opy 乘入僵尸生命缩放。
+# 动态难度: 减伤与伤害用伤害修正。僵尸生命值不随难度和人数量调整; 无尽曲线另在 ai/health.opy 与这里追加。
 # 伤害修正与 settings 里的 damageReceived%/damageDealt% 相乘, 不会覆盖各英雄已有的属性设置。
 rule "Difficulty - Apply zombie damage scaling":
     @Condition isGameInProgress()
