@@ -3,9 +3,9 @@
 # 用 setMaxHealth 改上限再 setHealth 填满, 不叠额外生命池:
 # 上限是真实生命, 后续真实伤害科技可以直接 setHealth 扣血, 绕过减伤修改器。
 # 血量缩放 = (100 + 强度 * (人均最大生命 / 250 - 1)) + 波次成长。
-# 强度 50: 玩家总血池越高, 僵尸生命增长越慢, 不随难度额外提高。
+# 强度 150: 玩家总血池越高, 僵尸生命增长越快, 不随难度额外提高。
 #!define ZOMBIE_HEALTH_REFERENCE_PER_PLAYER 250
-#!define ZOMBIE_HEALTH_SCALE_STRENGTH 50
+#!define ZOMBIE_HEALTH_SCALE_STRENGTH 150
 #!define ZOMBIE_HEALTH_MIN_PERCENT 100
 
 rule "Zombie - Compute health scale":
