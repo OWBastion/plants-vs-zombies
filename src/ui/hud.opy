@@ -1,6 +1,6 @@
 #!mainFile "../main.opy"
 
-#!define MODE_VERSION "v26.1222.1"
+#!define MODE_VERSION "v26.1225.1"
 
 #!define hudWaveRemaining() 100 * (Wave_Attack_Time_Left / Wave_Attack_Duration if Is_Attack_Phase else Wave_Prep_Time_Left / Wave_Prep_Duration)
 #!define hudWaveNumber() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
