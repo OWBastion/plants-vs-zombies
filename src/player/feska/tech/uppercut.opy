@@ -15,8 +15,8 @@ rule "Feska - Uppercut":
     @Condition eventDamage > 0
 
     victim.applyImpulse(Vector.UP, FESKA_UPPERCUT_LAUNCH_SPEED, Relativity.TO_WORLD)
-    playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_LEAP, Color.YELLOW, eventPlayer, 0.5)
-    playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_LEAP_SOUND, null, eventPlayer, 0.5)
-    playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT, Color.YELLOW, victim, 0.5)
-    playEffect(eventPlayer, DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT_SOUND, null, victim, 0.5)
+    playEffect(getAllPlayers(), DynamicEffect.DOOMFIST_RISING_UPPERCUT_LEAP, Color.YELLOW, eventPlayer.getPosition(), 100)
+    playEffect(getAllPlayers(), DynamicEffect.DOOMFIST_RISING_UPPERCUT_LEAP_SOUND, null, eventPlayer.getPosition(), 100)
+    playEffect(getAllPlayers(), DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT, Color.YELLOW, victim.getPosition(), 100)
+    playEffect(getAllPlayers(), DynamicEffect.DOOMFIST_RISING_UPPERCUT_IMPACT_SOUND, null, victim.getPosition(), 100)
     damage(victim, eventPlayer, ceil(victim.getMaxHealth() * FESKA_UPPERCUT_DAMAGE_PERCENT / 100))
