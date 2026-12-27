@@ -154,6 +154,8 @@ enum Tech_Id:
     ARMOR_IMPACT = 58
     MERCY_STRIKE = 59
     GIANT_SLAYER = 60
+    UPPERCUT = 61
+    NIMBLE_STRIKE = 62
 
 # 新增标签必须在 feskaAddTempPool 里补一条对应 Health 类型的 addHealthPool 分支, 否则池不会被创建。
 enum Temp_Pool_Id:

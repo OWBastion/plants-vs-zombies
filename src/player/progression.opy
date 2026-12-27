@@ -611,6 +611,8 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/armor_impact.opy"
 #!include "feska/tech/mercy_strike.opy"
 #!include "feska/tech/giant_slayer.opy"
+#!include "feska/tech/uppercut.opy"
+#!include "feska/tech/nimble_strike.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -675,7 +677,9 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_PANDORA_BOX,
         UPGRADE_ROW_ARMOR_IMPACT,
         UPGRADE_ROW_MERCY_STRIKE,
-        UPGRADE_ROW_GIANT_SLAYER
+        UPGRADE_ROW_GIANT_SLAYER,
+        UPGRADE_ROW_UPPERCUT,
+        UPGRADE_ROW_NIMBLE_STRIKE
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
