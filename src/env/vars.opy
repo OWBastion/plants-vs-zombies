@@ -182,6 +182,8 @@ enum Stat_Upgrade_Id:
 # 但玩家越大服务器负载越高, 极端值需配合 Disable Movement Collision With Environment。
 #!define feskaGiantScale() 2
 #!define feskaHeartsteelScaleStep() 0.06
+# 当前体型倍率: 相机与 startScalingSize 共用同一口径。
+#!define feskaPlayerScale(p) ((feskaGiantScale() if Tech_Id.GIANT in p.Owned_Tech_Ids else 1) + feskaHeartsteelScaleStep() * p.Heartsteel_Stacks)
 #!define feskaPoolGrowthValue() feskaGrowthAt(feskaGrowthProgressRatio(), 50, 200)
 #!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
 
@@ -305,3 +307,4 @@ playervar Judgment_Modification_Id
 playervar Is_Armor_Impact_Armed
 playervar Is_Mercy_Strike_Armed
 playervar Giant_Slayer_Modification_Id
+playervar Is_Third_Person

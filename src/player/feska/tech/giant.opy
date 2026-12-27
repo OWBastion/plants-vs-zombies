@@ -8,5 +8,5 @@ rule "Feska - Giant":
     @Condition Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids
 
     eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH] += Upgrade_Catalog[Tech_Id.GIANT][UPGRADE_COLUMN_HEALTH]
-    eventPlayer.startScalingSize(feskaGiantScale() + feskaHeartsteelScaleStep() * eventPlayer.Heartsteel_Stacks, false)
+    eventPlayer.startScalingSize(feskaPlayerScale(eventPlayer), false)
     feskaApplyUpgradeStats()

@@ -506,7 +506,7 @@ rule "Feska - Restore stats on hero change or respawn":
     # setMaxHealth 的参数是百分比, 不是生命点数; 点数口径见 feskaMaxHealth。
     eventPlayer.setMaxHealth(feskaHealthPercent(eventPlayer))
     if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids or Tech_Id.HEARTSTEEL in eventPlayer.Owned_Tech_Ids:
-        eventPlayer.startScalingSize((feskaGiantScale() if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids else 1) + feskaHeartsteelScaleStep() * eventPlayer.Heartsteel_Stacks, false)
+        eventPlayer.startScalingSize(feskaPlayerScale(eventPlayer), false)
     eventPlayer.setHealingDealt(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING])
     eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
     if Tech_Id.NO_ULTIMATE in eventPlayer.Owned_Tech_Ids:
