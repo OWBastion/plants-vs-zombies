@@ -524,8 +524,8 @@ settings {
             },
             "ana": {
                 "damageDealt%": 110,
-                "ability2Cooldown%": 150,
-                "ability1Cooldown%": 72
+                "ability2Cooldown%": 100,
+                "ability1Cooldown%": 50
             },
             "baptiste": {
                 "damageDealt%": 110,
