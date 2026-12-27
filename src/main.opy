@@ -571,7 +571,8 @@ settings {
                 "secondaryFireCooldown%": 100,
                 "secondaryFireKb%": 120,
                 "ultDuration%": 50,
-                "ability2Cooldown%": 100
+                "ability2Cooldown%": 100,
+                "movementSpeed%": 60
             },
             "juno": {
                 "damageDealt%": 130,
