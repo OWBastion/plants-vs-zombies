@@ -461,7 +461,7 @@ rule "[ai]: Symmetra Use Turret":
         loop()
 
 
-# 击退已在设置里压到 0, 不必限制距离; 冷却就绪就冲。
+# 击退已在设置里压到 0, 不必限制距离; 冷却就绪就按住蓄力后松开。
 rule "[ai]: Doomfist Use Rocket Punch":
     @Event eachPlayer
     @Team 1
@@ -469,13 +469,35 @@ rule "[ai]: Doomfist Use Rocket Punch":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.isUsingAbility2()
     @Condition eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
-    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+    eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
+    wait(random.uniform(0.32, 1.6))
+    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
+
+
+# 悍猛格挡(技能2)是持续引导, 最多 2.5 秒; 等引导结束再让冷却条件决定是否重复。
+rule "[ai]: Doomfist Use Power Block":
+    @Event eachPlayer
+    @Team 1
+    @Hero doomfist
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition not eventPlayer.isUsingUltimate()
+    @Condition not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(2.5, Wait.ABORT_WHEN_FALSE)
 
 
 rule "[ai]: Widowmaker Use Grappling Hook":

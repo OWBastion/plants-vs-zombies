@@ -194,7 +194,7 @@ settings {
             "doomfist": {
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 25,
-                "secondaryFireCooldown%": 0,
+                "secondaryFireCooldown%": 50,
                 "secondaryFireKb%": 0,
                 "health%": 200,
                 "movementSpeed%": 50,
