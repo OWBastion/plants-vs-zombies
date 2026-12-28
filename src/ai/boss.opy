@@ -39,7 +39,6 @@ rule "Boss - Initialize":
     eventPlayer.Boss_Anchored = false
     Boss_Player = eventPlayer
     eventPlayer.disableRespawn()
-    eventPlayer.startForcingName("小BOSS")
     eventPlayer.startScalingSize(BOSS_SCALE, false)
     eventPlayer.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
     wait(0.016)
@@ -50,7 +49,6 @@ rule "Boss - Initialize":
     if bossRole(Boss_Hero) == BOSS_ROLE_DAMAGE:
         startDamageModification(getPlayers(Team.2), getPlayers(Team.1), 100 + BOSS_DAMAGE_BONUS_PERCENT, DamageReeval.RECEIVERS_AND_DAMAGERS)
         Boss_Damage_Modification_Id = getLastDamageModification()
-    bigMessage(getAllPlayers(), "小BOSS 登场：{0}".format(bossBonusLabel()))
     if Debug_Enabled:
         logToInspector("[BOSS] 第 {0} 波 英雄 {1} 职责 {2}".format(Current_Wave, eventPlayer.getHero(), bossRole(Boss_Hero)))
 
@@ -70,7 +68,6 @@ rule "Boss - Defeated":
             if Player_List[Loop_Index].isAlive():
                 removeHealthPool(Player_List[Loop_Index].Boss_Armor_Pool)
             Player_List[Loop_Index].Boss_Armor_Pool = null
-    bigMessage(getAllPlayers(), "小BOSS 已被击败")
 
 
 rule "Boss - Refill ultimate":

@@ -253,7 +253,6 @@ enum Stat_Upgrade_Id:
 #!define BOSS_SUPPORT_HEROES [Hero.KIRIKO, Hero.LUCIO]
 #!define BOSS_HERO_POOL [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.HUDSON, Hero.SYMMETRA, Hero.MEI, Hero.KIRIKO, Hero.LUCIO]
 #!define bossRole(hero) (BOSS_ROLE_TANK if hero in BOSS_TANK_HEROES else (BOSS_ROLE_DAMAGE if hero in BOSS_DAMAGE_HEROES else BOSS_ROLE_SUPPORT))
-#!define bossBonusLabel() ("僵尸获得额外临时护甲" if bossRole(Boss_Hero) == BOSS_ROLE_TANK else ("僵尸伤害提高" if bossRole(Boss_Hero) == BOSS_ROLE_DAMAGE else "僵尸自动回血"))
 #!define BOSS_HEALTH_MULTIPLIER 3
 # 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
 #!define BOSS_SCALE 1.5
