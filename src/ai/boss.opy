@@ -215,20 +215,6 @@ rule "Boss - Junker Queen pattern":
         wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-rule "Boss - Junker Queen knife":
-    @Event eachPlayer
-    @Team 1
-    @Condition eventPlayer.Is_Boss
-    @Condition eventPlayer.isAlive()
-    @Condition Is_Attack_Phase
-    @Condition eventPlayer.getHero() == Hero.JUNKER_QUEEN
-
-    while true:
-        if bossHasTarget() and bossDistance() <= 18:
-            eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
-        wait(2.2, Wait.ABORT_WHEN_FALSE)
-
-
 # 哈德逊(输出): 防御性输出, E 大摆拳击退近身目标, 副武器挡雨伞无敌格挡并击退, 大招致盲。
 rule "Boss - Hudson pattern":
     @Event eachPlayer
