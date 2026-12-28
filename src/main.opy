@@ -213,10 +213,10 @@ settings {
                 "enablePrimaryFire": false,
                 "jumpVerticalSpeed%": 125,
                 "projectileSpeed%": 125,
-                "ability2Cooldown%": 75,
+                "ability2Cooldown%": 67,
                 "health%": 150,
                 "movementSpeed%": 50,
-                "ability1Cooldown%": 75,
+                "ability1Cooldown%": 50,
                 "enableUlt": false,
                 "enableSecondaryFire": false
             },
