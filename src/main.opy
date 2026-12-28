@@ -113,7 +113,7 @@ settings {
                 "enableSecondaryFire": false
             },
             "mercy": {
-                "weaponsEnabled": "staff",
+                "weaponsEnabled": "blaster",
                 "health%": 100,
                 "movementSpeed%": 55,
                 "ultGen%": 500,

@@ -53,6 +53,20 @@ rule "[ai]: Zombie Weapon Attack":
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
 
 
+# 天使机器人限定冲击枪, 手枪即主武器, 进攻阶段直接持续开火。
+rule "[ai]: Mercy Use Blaster":
+    @Event eachPlayer
+    @Team 1
+    @Hero mercy
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+
+    eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
+    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase, 999999986991104)
+    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+
+
 rule "[ai]: Use Hero Abilities":
     @Event eachPlayer
     @Team 1
