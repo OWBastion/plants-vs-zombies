@@ -1,22 +1,15 @@
 #!mainFile "../main.opy"
 
 # Bastion 第三人称: 以眼高 + 0.5 为锚点, 射线防穿墙; 相机后方距离随体型倍率等比拉远。
+#!define startThirdPersonCamera() eventPlayer.startCamera(raycastHitPosition(eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5), eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5) + eventPlayer.getFacingDirection() * (-3 * feskaPlayerScale(eventPlayer)), null, eventPlayer, true), eventPlayer + eventPlayer.getFacingDirection() * 100, 100)
+
+
 def setThirdPerson():
     @Name "[utilities/Player]: Set Third Person"
 
     eventPlayer.Is_Third_Person = not eventPlayer.Is_Third_Person
     if eventPlayer.Is_Third_Person:
-        eventPlayer.startCamera(
-            raycastHitPosition(
-                eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5),
-                eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5) + eventPlayer.getFacingDirection() * (-3 * feskaPlayerScale(eventPlayer)),
-                null,
-                eventPlayer,
-                true
-            ),
-            eventPlayer + eventPlayer.getFacingDirection() * 100,
-            100
-        )
+        startThirdPersonCamera()
     else:
         eventPlayer.stopCamera()
 
@@ -38,5 +31,4 @@ rule "[Player]: Stop third person camera on death":
     @Event playerDied
     @Team 2
 
-    eventPlayer.Is_Third_Person = false
     eventPlayer.stopCamera()

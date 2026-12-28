@@ -524,6 +524,8 @@ rule "Feska - Restore stats on hero change or respawn":
     feskaRefreshMods()
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setAmmo(0, 1)
+    if eventPlayer.Is_Third_Person:
+        startThirdPersonCamera()
 
 
 rule "Feska - Invalidate hero on death":
