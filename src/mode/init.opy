@@ -8,6 +8,7 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
     Damage_Hero_Pool = getDamageHeroes()
     Support_Hero_Pool = getSupportHeroes()
     Tank_Hero_Pool.remove(Hero.WRECKING_BALL)
+    Tank_Hero_Pool.remove(Hero.SIGMA)
     Damage_Hero_Pool.remove(Hero.VENTURE)
     if getCurrentMap() == Map.EICHENWALDE:
         Tank_Hero_Pool.remove(Hero.ROADHOG)
