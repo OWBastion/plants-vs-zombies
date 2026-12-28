@@ -39,7 +39,6 @@ rule "[ai]: Zombie Melee Bonus Damage":
 rule "[ai]: Zombie Weapon Attack":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition eventPlayer.isDummy()
     @Condition Is_Attack_Phase
@@ -73,7 +72,6 @@ rule "[ai]: Mercy Use Blaster":
 rule "[ai]: Use Hero Abilities":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
@@ -100,7 +98,6 @@ rule "[ai]: Use Hero Abilities":
 rule "[ai]: Moira Use Biotic Orb":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero moira
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -139,7 +136,6 @@ rule "[ai]: Kiriko Use Protection Suzu":
 rule "[ai]: Sombra Use Hack":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero sombra
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -156,7 +152,6 @@ rule "[ai]: Sombra Use Hack":
 rule "[ai]: Winston Use Barrier":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero winston
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -174,7 +169,6 @@ rule "[ai]: Winston Use Barrier":
 rule "[ai]: Reinhardt Use Barrier":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero reinhardt
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -193,7 +187,6 @@ rule "[ai]: Reinhardt Use Barrier":
 rule "[ai]: Brigitte Use Barrier":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero brigitte
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -213,7 +206,6 @@ rule "[ai]: Brigitte Use Barrier":
 rule "[ai]: Orisa Use Ability 2":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero orisa
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -230,7 +222,6 @@ rule "[ai]: Orisa Use Ability 2":
 rule "[ai]: Zarya Use Barrier":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero zarya
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -247,7 +238,6 @@ rule "[ai]: Zarya Use Barrier":
 rule "[ai]: Orisa Use Fortify":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero orisa
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -264,7 +254,6 @@ rule "[ai]: Orisa Use Fortify":
 rule "[ai]: Cassidy Use Roll":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero cassidy
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -311,7 +300,6 @@ rule "[ai]: Lucio Amp":
 rule "[ai]: Roadhog Use Breather":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero roadhog
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -362,7 +350,6 @@ rule "[ai]: Junker Queen Use Secondary Fire":
 rule "[ai]: Torbjorn Use Overload":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero torbjorn
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -379,7 +366,6 @@ rule "[ai]: Torbjorn Use Overload":
 rule "[ai]: venture Use Ability 1":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero venture
     @Condition eventPlayer.isAlive()
     @Condition isGameInProgress()
@@ -417,7 +403,6 @@ rule "[ai]: Use Ultimate":
 rule "[ai]: Mercy Refill Ultimate":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero mercy
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -453,7 +438,6 @@ rule "[ai]: ram Use Ability 1":
 rule "[ai]: Pharah Use Ability 1":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero pharah
     @Condition eventPlayer.isAlive()
     @Condition isGameInProgress()
@@ -491,7 +475,6 @@ rule "[ai]: Symmetra Use Turret":
 rule "[ai]: Doomfist Use Rocket Punch":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero doomfist
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -530,7 +513,6 @@ rule "[ai]: Doomfist Use Power Block":
 rule "[ai]: Widowmaker Use Grappling Hook":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero widowmaker
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -548,7 +530,6 @@ rule "[ai]: Widowmaker Use Grappling Hook":
 rule "[ai]: Widowmaker Use Venom Mine":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero widowmaker
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -567,7 +548,6 @@ rule "[ai]: Widowmaker Use Venom Mine":
 rule "[ai]: Hanzo Use Lunge":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero hanzo
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -586,7 +566,6 @@ rule "[ai]: Hanzo Use Lunge":
 rule "[ai]: Mercy Valkyrie Flight":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero mercy
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -602,7 +581,6 @@ rule "[ai]: Mercy Valkyrie Flight":
 rule "[ai]: Ashe Use Dynamite":
     @Event eachPlayer
     @Team 1
-    @Condition not eventPlayer.Is_Boss
     @Hero ashe
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()

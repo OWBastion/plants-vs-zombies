@@ -40,6 +40,7 @@ rule "Boss - Initialize":
     Boss_Player = eventPlayer
     eventPlayer.disableRespawn()
     eventPlayer.startForcingName("小BOSS {0}".format(bossDisplayName()))
+    eventPlayer.startScalingSize(BOSS_SCALE, false)
     eventPlayer.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
     wait(0.016)
     if eventPlayer.isAlive():
