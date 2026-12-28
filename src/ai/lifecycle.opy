@@ -8,7 +8,9 @@ globalvar Zombie_Refill_Hero_Index
 
 #!define zombieSpawnWindow() (Wave_Attack_Time_Left > 10 if Is_Attack_Phase else not isAssemblingHeroes())
 # 死亡的机器人仍占位，留给自动复活。
-#!define zombieNeedsSpawn() (getNumberOfPlayers(Team.1) < zombieWaveQuotaNow())
+# 小 BOSS 占独立槽位, 不算进普通僵尸配额, 避免挤掉普通僵尸。
+#!define zombieNormalCount() (getNumberOfPlayers(Team.1) - (1 if Boss_Player != null else 0))
+#!define zombieNeedsSpawn() (zombieNormalCount() < zombieWaveQuotaNow())
 
 # 最多 18 只, 对应「生成更多机器人」扩展上限(基础 6 只 + 扩展 12 只), 配额之外的跳过。
 rule "[ai]: Create AI Bot":
@@ -122,7 +124,7 @@ rule "[ai]: Create AI Bot":
                 createDummy(Zombie_Wave_Heroes[Zombie_Refill_Hero_Index], Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
                 Zombie_Refill_Hero_Index += 1
             else:
-                createDummy(sorted(getPlayers(Team.1), lambda player: getNumberOfHeroes(player.getHero(), Team.1))[0].getHero(), Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+                createDummy(sorted(getPlayers(Team.1).filter(lambda player: not player.Is_Boss), lambda player: getNumberOfHeroes(player.getHero(), Team.1))[0].getHero(), Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
             waitUntil(getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn, 1)
             if Debug_Enabled:
                 logToInspector("[生成] 补齐 {0} 队伍1 {1} 存活 {2}".format("成功" if getNumberOfPlayers(Team.1) > Zombie_Count_Before_Spawn else "失败", getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1)))

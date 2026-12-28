@@ -860,6 +860,7 @@ subroutine stuckCheck 7
 #!include "utilities/camera.opy"
 #!include "ui/debug.opy"
 #!include "ai/core.opy"
+#!include "ai/boss.opy"
 #!include "ai/abilities.opy"
 #!include "ai/lifecycle.opy"
 #!include "ai/health.opy"

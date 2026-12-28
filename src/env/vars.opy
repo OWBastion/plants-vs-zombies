@@ -72,6 +72,10 @@ globalvar Refresh_Index
 globalvar Reserve_Cards_Cache
 globalvar New_Reserve_Cards
 globalvar Refill_Tech_Id
+# 小 BOSS: 本波英雄、当前 BOSS 玩家句柄与已生成波次(防重复生成)。
+globalvar Boss_Hero
+globalvar Boss_Player
+globalvar Boss_Spawned_Wave
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -220,6 +224,9 @@ enum Stat_Upgrade_Id:
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
+# 属性强化波次从第 8 波开始: 4 个科技位到第 7 波选满, 第 8 波备战开始出属性强化牌。
+#!define BOSS_START_WAVE (MAX_TECH_COUNT * 2)
+#!define BOSS_RESERVED_SLOT 17
 #!define DIFFICULTY_DAMAGE_PERCENT [110, 125, 140, 160]
 #!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
 # 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
@@ -229,9 +236,19 @@ enum Stat_Upgrade_Id:
 #!define zombieDamagePercent() (DIFFICULTY_DAMAGE_PERCENT[Difficulty_Level] + 10 * (DIFFICULTY_PLAYER_COUNT() - 1))
 #!define DIFFICULTY_RAMP_WAVE() [Total_Wave_Count, 6, 4, 1][Difficulty_Level]
 # 数量上限由工坊扩展「生成更多机器人」抬高(基础每队 6 只, 扩展 +12), 所以配额直接按设置发满。
-#!define zombieWaveQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
+# 小 BOSS 单独占一个预留槽位(17), 因此 BOSS 波普通僵尸配额最多 17 只。
+#!define zombieBaseQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
+#!define zombieWaveQuota(wave) (min(zombieBaseQuota(wave), BOSS_RESERVED_SLOT) if wave >= BOSS_START_WAVE else zombieBaseQuota(wave))
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieWaveQuotaNow() zombieWaveQuota(zombieCurrentWave())
+#!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
+
+# 小 BOSS 单独的英雄池与基础规则: 高生命、独立技能模式。
+#!define BOSS_HERO_POOL [Hero.REINHARDT, Hero.WINSTON, Hero.SIGMA, Hero.MOIRA]
+#!define bossDisplayName() ("重锤首领" if Boss_Hero == Hero.REINHARDT else ("电击首领" if Boss_Hero == Hero.WINSTON else ("岩石首领" if Boss_Hero == Hero.SIGMA else "虹吸首领")))
+#!define BOSS_HEALTH_MULTIPLIER 3
+#!define BOSS_RANGED_HEROES [Hero.SIGMA, Hero.MOIRA]
+#!define BOSS_RANGED_HOLD_DISTANCE 9
 
 #!define waveGrowthIndex() (zombieCurrentWave() - 1)
 #!define zombieWaveHealthBonusPercent() (8 * waveGrowthIndex() + 0.7 * waveGrowthIndex() * waveGrowthIndex())
@@ -322,3 +339,5 @@ playervar Is_Armor_Impact_Armed
 playervar Is_Mercy_Strike_Armed
 playervar Giant_Slayer_Modification_Id
 playervar Is_Third_Person
+# 小 BOSS 标记: 单独生成, 走 BOSS 自己的移动与技能规则。
+playervar Is_Boss

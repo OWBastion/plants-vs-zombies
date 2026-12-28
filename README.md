@@ -7,7 +7,7 @@ Overwatch Workshop PvE 模式（植物大战僵尸），使用 [OverPy](https://
 - `src/main.opy` — 入口：settings、变量 include、按依赖顺序的模块 include。
 - `src/env/vars.opy` — 全局/玩家变量声明。
 - `src/mode/` — 模式初始化（`init`）、地图与出生点（`map`）、波次计时（`rounds`）、胜负条件（`victory`）。
-- `src/ai/` — 目标选取与移动（`core`）、生成/移除/重生（`lifecycle`）、技能施放（`abilities`）。
+- `src/ai/` — 目标选取与移动（`core`）、生成/移除/重生（`lifecycle`）、技能施放（`abilities`）、属性强化波次小 BOSS（`boss`）。
 - `src/heroes/abilities.opy` — 植物各英雄能力。
 - `src/player/movement.opy` — 玩家移动限制。
 - `src/player/progression.opy` — 费斯卡科技与属性强化：选牌流程与目录组装。

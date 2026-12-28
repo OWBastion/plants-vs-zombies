@@ -33,6 +33,10 @@ rule "Players - HUD - Show round":
     progressBarHud(getAllPlayers(), hudWaveRemaining(), "{0}  {1} {2}s".format(hudWaveLabel(), "进攻" if Is_Attack_Phase else "准备", ceil(Wave_Attack_Time_Left if Is_Attack_Phase else Wave_Prep_Time_Left)), HudPosition.TOP, 1, Color.RED if Is_Attack_Phase else Color.GREEN, Color.WHITE, ProgressHudReeval.VISIBILITY_VALUES_AND_COLOR)
 
 
+rule "Players - HUD - Show boss":
+    hudSubheader(getPlayers(Team.2), ("小BOSS {0}  {1}%".format(bossDisplayName(), ceil(100 * Boss_Player.getHealth() / max(Boss_Player.getMaxHealth(), 1))) if Boss_Player != null else ""), HudPosition.RIGHT, 2, Color.RED, HudReeval.VISIBILITY_AND_STRING)
+
+
 rule "Players - HUD - Show own tech":
     hudSubtext(getPlayers(Team.2), "费斯卡科技 {0}/{1}{2}\n{3}{4}{5}{6}".format(len(localPlayer.Owned_Tech_Ids), MAX_TECH_COUNT, HUD_LEFT_PAD, hudTechEntry(0), hudTechEntry(1), hudTechEntry(2), hudTechEntry(3)), HudPosition.LEFT, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
 

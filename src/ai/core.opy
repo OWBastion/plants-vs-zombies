@@ -115,6 +115,9 @@ def AITarget():
 
 
 #!define AI_THROTTLE 0.85
+# 小 BOSS 单独更慢: 体型与血量更高, 但移动不能快到无法应对。
+#!define AI_BOSS_THROTTLE 0.5
+#!define aiThrottle() (AI_BOSS_THROTTLE if eventPlayer.Is_Boss else AI_THROTTLE)
 
 #!define ZOMBIE_MELEE_RANGE 3.5
 #!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
@@ -138,10 +141,14 @@ def AIMove():
             eventPlayer.startThrottleInDirection(directionTowards(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)), AI_THROTTLE, Relativity.TO_WORLD)
         else:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Brain_Positions[0].getPosition()), 270)
-            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), AI_THROTTLE, Relativity.TO_WORLD)
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), aiThrottle(), Relativity.TO_WORLD)
     else:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 270)
-        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), AI_THROTTLE, Relativity.TO_WORLD)
+        # 远程小 BOSS 进入射程后停步输出, 不再贴身。
+        if eventPlayer.Is_Boss and eventPlayer.getHero() in BOSS_RANGED_HEROES and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= BOSS_RANGED_HOLD_DISTANCE:
+            eventPlayer.stopForcingThrottle()
+        else:
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), aiThrottle(), Relativity.TO_WORLD)
 
 
 def stuckCheck():

@@ -37,6 +37,8 @@ rule "Zombie - Apply health scale":
     @Condition eventPlayer.isAlive()
     @Condition eventPlayer.getHero() != null
     @Condition eventPlayer.getMaxHealth() > 0
+    # 小 BOSS 生命由 ai/boss.opy 单独设置。
+    @Condition not eventPlayer.Is_Boss
     @Condition Zombie_Health_Percent >= ZOMBIE_HEALTH_MIN_PERCENT
     @Condition eventPlayer.Zombie_Health_Applied_Hero != eventPlayer.getHero() or eventPlayer.Zombie_Health_Applied_Percent != Zombie_Health_Percent or eventPlayer.Zombie_Health_Applied_Wave != Zombie_Health_Wave
 
