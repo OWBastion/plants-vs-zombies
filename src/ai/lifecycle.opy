@@ -7,10 +7,9 @@ globalvar Zombie_Refill_Hero_Index
 #!define AI_PRELOAD_INTERVAL 0.16
 
 #!define zombieSpawnWindow() (Wave_Attack_Time_Left > 10 if Is_Attack_Phase else not isAssemblingHeroes())
-# 死亡的机器人仍占位，留给自动复活。
-# 小 BOSS 占独立槽位, 不算进普通僵尸配额, 避免挤掉普通僵尸。
-#!define zombieNormalCount() (getNumberOfPlayers(Team.1) - (1 if Boss_Player != null else 0))
-#!define zombieNeedsSpawn() (zombieNormalCount() < zombieWaveQuotaNow())
+# 死亡的机器人仍占位，留给自动复活。小 BOSS 与普通僵尸共用配额, 普通僵尸只填满配额减去 BOSS 的位置。
+#!define zombieNormalCount() len(getPlayers(Team.1).filter(lambda player: not player.Is_Boss))
+#!define zombieNeedsSpawn() (zombieNormalCount() < zombieNormalQuotaNow())
 
 # 最多 18 只, 对应「生成更多机器人」扩展上限(基础 6 只 + 扩展 12 只), 配额之外的跳过。
 rule "[ai]: Create AI Bot":
@@ -19,9 +18,9 @@ rule "[ai]: Create AI Bot":
     while true:
         waitUntil(not isAssemblingHeroes() and zombieNeedsSpawn() and zombieSpawnWindow(), 999999986991104)
         wait(AI_PRELOAD_INTERVAL)
-        Zombie_Wave_Quota = zombieWaveQuotaNow()
+        Zombie_Wave_Quota = zombieNormalQuotaNow()
         if Debug_Enabled:
-            logToInspector("[生成] 本波 第 {0} 波 配额 {1} 请求英雄 {2}".format(Current_Wave + 1, Zombie_Wave_Quota, Zombie_Wave_Heroes.slice(0, Zombie_Wave_Quota)))
+            logToInspector("[生成] 本波 第 {0} 波 普通配额 {1} 请求英雄 {2}".format(Current_Wave + 1, Zombie_Wave_Quota, Zombie_Wave_Heroes.slice(0, Zombie_Wave_Quota)))
         if getNumberOfPlayers(Team.1) == 0:
             if Zombie_Wave_Quota > 0:
                 createDummy(Zombie_Wave_Heroes[0], Team.1, 0, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])

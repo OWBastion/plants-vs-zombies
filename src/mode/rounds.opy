@@ -7,11 +7,15 @@ rule "Players - Round Lead Time Start":
 
     waitUntil(not isAssemblingHeroes() and isGameInProgress(), 999999986991104)
     destroyAllDummies()
+    if Boss_Damage_Modification_Id != null:
+        stopDamageModification(Boss_Damage_Modification_Id)
+        Boss_Damage_Modification_Id = null
     Boss_Player = null
     Boss_Hero = null
     Boss_Spawned_Wave = 0
+    Boss_Ult_Ready_At = 0
     Zombie_Wave_Heroes = random.shuffle(Zombie_Hero_Pool)
-    # 属性强化波次起每波单独选一只小 BOSS, 并从普通僵尸队列移除该英雄。
+    # 属性强化波次起每波按职责池选一只小 BOSS, 并从普通僵尸队列移除该英雄。
     if Current_Wave + 1 >= BOSS_START_WAVE:
         Boss_Hero = random.choice(BOSS_HERO_POOL)
         Zombie_Wave_Heroes = Zombie_Wave_Heroes.filter(lambda hero: hero != Boss_Hero)
@@ -28,7 +32,7 @@ rule "Players - Round Lead Time End":
     @Condition Wave_Prep_Time_Left <= 0
 
     if Debug_Enabled:
-        logToInspector("[波次] 开波 队伍1 {0} 存活 {1} 配额 {2} 队列 {3}".format(getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), zombieWaveQuotaNow(), len(Zombie_Wave_Heroes)))
+        logToInspector("[波次] 开波 队伍1 {0} 存活 {1} 普通配额 {2} 队列 {3}".format(getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), zombieNormalQuotaNow(), len(Zombie_Wave_Heroes)))
     Current_Wave++
     Wave_Attack_Time_Left = Wave_Attack_Duration
     Wave_Prep_Time_Left = 0
@@ -55,6 +59,9 @@ rule "Players - Round Attack End":
     getPlayers(Team.1).disableRespawn()
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
     destroyAllDummies()
+    if Boss_Damage_Modification_Id != null:
+        stopDamageModification(Boss_Damage_Modification_Id)
+        Boss_Damage_Modification_Id = null
     Boss_Player = null
     getPlayers(Team.2).filter(lambda player: not player.isDummy() and len(player.Owned_Tech_Ids) == MAX_TECH_COUNT).Pending_Stat_Upgrade_Count += 1
     Finished_Wave_Count = Current_Wave

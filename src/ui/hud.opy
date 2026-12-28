@@ -34,7 +34,7 @@ rule "Players - HUD - Show round":
 
 
 rule "Players - HUD - Show boss":
-    hudSubheader(getPlayers(Team.2), ("小BOSS {0}  {1}%".format(bossDisplayName(), ceil(100 * Boss_Player.getHealth() / max(Boss_Player.getMaxHealth(), 1))) if Boss_Player != null else ""), HudPosition.RIGHT, 2, Color.RED, HudReeval.VISIBILITY_AND_STRING)
+    hudSubheader(getPlayers(Team.2), ("小BOSS {0}·{1}  {2}%".format(bossDisplayName(), bossRoleLabel(), ceil(100 * Boss_Player.getHealth() / max(Boss_Player.getMaxHealth(), 1))) if Boss_Player != null else ""), HudPosition.RIGHT, 2, Color.RED, HudReeval.VISIBILITY_AND_STRING)
 
 
 rule "Players - HUD - Show own tech":

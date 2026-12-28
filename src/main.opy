@@ -179,10 +179,10 @@ settings {
             },
             "ramattra": {
                 "health%": 110,
-                "enablePrimaryFire": false,
-                "enableAbility2": false,
+                "enablePrimaryFire": true,
+                "enableAbility2": true,
                 "ability1Cooldown%": 0,
-                "enableUlt": false
+                "enableUlt": true
             },
             "venture": {
                 "health%": 100,
@@ -248,12 +248,12 @@ settings {
                 "ability2Kb%": 25
             },
             "junkerQueen": {
-                "enablePrimaryFire": false,
+                "enablePrimaryFire": true,
                 "ability1Cooldown%": 67,
                 "health%": 200,
                 "movementSpeed%": 50,
                 "secondaryFireKb%": 0,
-                "锯齿利刃（格雷西）": "关闭"
+                "锯齿利刃（格雷西）": "开启"
             },
             "winston": {
                 "health%": 120,
@@ -336,7 +336,7 @@ settings {
                 "ultGen%": 500
             },
             "symmetra": {
-                "enablePrimaryFire": false,
+                "enablePrimaryFire": true,
                 "enableAbility2": false,
                 "ability1Cooldown%": 300,
                 "projectileSpeed%": 100,
@@ -344,7 +344,7 @@ settings {
                 "health%": 200,
                 "ultGen%": 80,
                 "passiveUltGen%": 95,
-                "enableSecondaryFire": false
+                "enableSecondaryFire": true
             },
             "sojourn": {
                 "enablePrimaryFire": false,
@@ -354,16 +354,16 @@ settings {
                 "充能射击": "关闭"
             },
             "mei": {
-                "enablePrimaryFire": false,
-                "ability2Cooldown%": 200,
+                "enablePrimaryFire": true,
+                "ability2Cooldown%": 125,
                 "primaryFireFreezeDuration%": 130,
                 "primaryFireFreezeRate%": 120,
-                "ability1Cooldown%": 500,
+                "ability1Cooldown%": 125,
                 "ultFreezeRate%": 120,
                 "health%": 140,
                 "movementSpeed%": 50,
-                "enableUlt": false,
-                "enableSecondaryFire": false
+                "enableUlt": true,
+                "enableSecondaryFire": true
             },
             "ashe": {
                 "“毒蛇”无法进行普通攻击": "开启",
@@ -416,8 +416,12 @@ settings {
                 "enableAbility1": false
             },
             "kiriko": {
-                "enablePrimaryFire": false,
+                "enablePrimaryFire": true,
                 "health%": 110
+            },
+            "hudson": {
+                "health%": 100,
+                "movementSpeed%": 50
             },
             "hazard": {
                 "enablePrimaryFire": false,
