@@ -84,7 +84,7 @@ rule "[ai]: Use Hero Abilities":
                 eventPlayer.stopForcingButton(Button.ABILITY_1)
             else:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
-        elif eventPlayer.getHero() in [Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.MAUGA] and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+        elif eventPlayer.getHero() in [Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.MAUGA, Hero.ANA] and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
         elif eventPlayer.getHero() == Hero.SIGMA and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
             eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
