@@ -464,6 +464,23 @@ rule "[ai]: Doomfist Use Rocket Punch":
         loop()
 
 
+rule "[ai]: Widowmaker Use Grappling Hook":
+    @Event eachPlayer
+    @Team 1
+    @Hero widowmaker
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_1)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
 rule "[ai]: Widowmaker Use Venom Mine":
     @Event eachPlayer
     @Team 1
