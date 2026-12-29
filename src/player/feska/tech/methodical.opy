@@ -33,7 +33,6 @@ rule "Feska - Methodical damage":
     @Condition Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids
     @Condition eventAbility == Button.PRIMARY_FIRE
     @Condition eventDamage > 0
-    @Condition not eventPlayer.Is_Spawning_Derived_Damage
 
     # 弹匣只有 1 发, 每次命中都是"最后一发", 不看 getAmmo 避免换弹时序漏判;
     if eventPlayer.Methodical_Ammo_Before_Hit >= 1 and eventPlayer.getMaxAmmo(0) > 1:

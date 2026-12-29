@@ -20,9 +20,10 @@ rule "Feska - Silver bullet":
     @Team 2
     @Condition victim.getTeam() == Team.1
     @Condition Tech_Id.SILVER_BULLET in eventPlayer.Owned_Tech_Ids
+    @Condition eventAbility == Button.PRIMARY_FIRE
     @Condition eventDamage > 0
 
-    if eventPlayer.getAmmo(0) == 0 and eventPlayer.Ammo_Before_Hit >= 1 and eventPlayer.Is_Spawning_Derived_Damage != true:
+    if eventPlayer.getAmmo(0) == 0 and eventPlayer.Ammo_Before_Hit >= 1:
         eventPlayer.Ammo_Before_Hit = 0
         eventPlayer.Is_Spawning_Derived_Damage = true
         damage(victim, eventPlayer, eventDamage * FESKA_SILVER_BULLET_PERCENT + victim.getMaxHealth() * FESKA_SILVER_BULLET_MAX_HEALTH_SHARE)
