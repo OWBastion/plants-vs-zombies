@@ -8,7 +8,7 @@ def feskaPandoraReroll():
 
     # 这个子程序里不能用 eventPlayer 系列取值(子程序没有事件上下文), 目标一律经 Target_Player 传。
     Pandora_Owner = Target_Player
-    Rolled_Tech_Ids = random.shuffle(FESKA_PANDORA_TECH_POOL.filter(lambda upgrade: upgrade not in Pandora_Owner.Owned_Tech_Ids)).slice(0, len(Pandora_Owner.Owned_Tech_Ids))
+    Rolled_Tech_Ids = random.shuffle(FESKA_PANDORA_TECH_POOL.filter(lambda upgrade: upgrade not in Pandora_Owner.Owned_Tech_Ids and feskaTechHeroAllowed(Pandora_Owner.getHero(), upgrade))).slice(0, len(Pandora_Owner.Owned_Tech_Ids))
 
     if Tech_Id.SHIELD in Pandora_Owner.Owned_Tech_Ids:
         Player_List = getPlayers(Team.2)

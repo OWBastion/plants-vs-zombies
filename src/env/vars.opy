@@ -67,6 +67,11 @@ globalvar Player_Respawn_Wave_Interval 48
 globalvar Zombie_Health_Percent
 globalvar Zombie_Health_Wave
 globalvar Endless_Enabled
+# 单卡替换: 刷新玩家手牌里不再合法的牌时的工作变量, 用独立下标避免覆盖调用方的 Loop_Index。
+globalvar Refresh_Index
+globalvar Reserve_Cards_Cache
+globalvar New_Reserve_Cards
+globalvar Refill_Tech_Id
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -83,6 +88,7 @@ globalvar Endless_Enabled
 #!define MAX_TECH_COUNT 4
 #!define FESKA_BLOODBATH_HERO_POOL [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.GENJI, Hero.REAPER, Hero.VENTURE, Hero.DOOMFIST, Hero.JUNKER_QUEEN, Hero.HAZARD, Hero.MAUGA, Hero.DMON, Hero.VENDETTA, Hero.TORBJORN, Hero.ANRAN]
 #!define FESKA_MERCY_STRIKE_HERO_POOL [Hero.ANA, Hero.BAPTISTE, Hero.BRIGITTE, Hero.ILLARI, Hero.JETPACK_CAT, Hero.JUNO, Hero.KIRIKO, Hero.LIFEWEAVER, Hero.LUCIO, Hero.MERCY, Hero.MIZUKI, Hero.MOIRA, Hero.WUYANG, Hero.ZENYATTA]
+#!define FESKA_HEALTH_TECH_HERO_POOL [Hero.DVA, Hero.DOOMFIST, Hero.HAZARD, Hero.JUNKER_QUEEN, Hero.MAUGA, Hero.ORISA, Hero.RAMATTRA, Hero.REINHARDT, Hero.ROADHOG, Hero.SIGMA, Hero.WINSTON, Hero.ZARYA, Hero.BRIGITTE, Hero.TORBJORN, Hero.REAPER, Hero.VENTURE, Hero.MEI, Hero.BASTION, Hero.DMON, Hero.VENDETTA, Hero.ANRAN, Hero.MERCY, Hero.JETPACK_CAT]
 #!define FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES [Hero.BRIGITTE, Hero.REINHARDT, Hero.TORBJORN, Hero.VENDETTA]
 #!define FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES [Hero.JUNKER_QUEEN]
 #!define feskaOnePunchIsMelee(hero, ability) (ability == Button.MELEE or (ability == Button.PRIMARY_FIRE and hero in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES) or (ability == Button.SECONDARY_FIRE and hero in FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES))
@@ -187,6 +193,7 @@ enum Stat_Upgrade_Id:
 #!define feskaPoolGrowthValue() feskaGrowthAt(feskaGrowthProgressRatio(), 50, 200)
 #!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
 
+#!define FESKA_HEALTH_TECH_IDS [Tech_Id.GIANT, Tech_Id.HEARTSTEEL, Tech_Id.DEATH_RATTLE, Tech_Id.ONE_PUNCH, Tech_Id.BERSERK, Tech_Id.PRESSURE_COOKER, Tech_Id.THORNS, Tech_Id.FLESH_REGENERATION, Tech_Id.REACTIVE, Tech_Id.DEATH_DANCE, Tech_Id.SELF_REPAIR]
 #!define FESKA_PANDORA_TECH_POOL [Tech_Id.BRUTAL, Tech_Id.GIANT, Tech_Id.LIFESTEAL, Tech_Id.THORNS, Tech_Id.PRESSURE_COOKER, Tech_Id.GLASS_CANNON, Tech_Id.SOUL_PURGE, Tech_Id.DRAW_SWORD, Tech_Id.SNIPER, Tech_Id.ABILITY_REFRESH, Tech_Id.HEARTSTEEL, Tech_Id.FLESH_REGENERATION, Tech_Id.HEALING_TOWER, Tech_Id.VICTORY_WILL, Tech_Id.FIRST_AID_KIT, Tech_Id.CRUSADER, Tech_Id.REACTIVE, Tech_Id.BERSERK, Tech_Id.CRIT, Tech_Id.ULTIMATE_LOOP, Tech_Id.EXECUTE, Tech_Id.INDOMITABLE, Tech_Id.KNOCKDOWN, Tech_Id.UNYIELDING, Tech_Id.DEATH_DANCE, Tech_Id.JUDGMENT, Tech_Id.REVENGE]
 
 # setMaxHealth 只接受百分比(相对英雄原始最大生命)。可计入最大生命值是绝对点数:

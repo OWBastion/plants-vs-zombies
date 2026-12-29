@@ -70,15 +70,7 @@ def feskaRefreshShields():
 def feskaBuildBasePool():
     @Name "Feska - build base tech pool"
 
-    Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: Upgrade_Catalog[upgrade][UPGRADE_COLUMN_KIND] != UPGRADE_KIND_SKILL or Target_Player.getHero() in Upgrade_Catalog[upgrade][UPGRADE_COLUMN_HERO_POOL])
-    if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
-        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.BLOODBATH)
-    if Target_Player.getHero() not in FESKA_BLOODBATH_HERO_POOL:
-        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.ARMOR_IMPACT)
-    if Target_Player.getHero() not in FESKA_MERCY_STRIKE_HERO_POOL:
-        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.MERCY_STRIKE)
-    if Target_Player.getHero() == Hero.HANZO:
-        Target_Player.Tech_Pool_Base = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
+    Target_Player.Tech_Pool_Base = Tech_Catalog_Indexes.filter(lambda upgrade: feskaTechHeroAllowed(Target_Player.getHero(), upgrade))
     Target_Player.Tech_Pool_Base_Hero = Target_Player.getHero()
 
 
@@ -142,6 +134,41 @@ def feskaDealCards():
             Target_Player.Choice_Sound_Until = getTotalTimeElapsed() + 8
 
 
+def feskaRefreshInvalidCards():
+    @Name "Feska - refresh invalid cards"
+
+    # 手牌里某张牌变得不合法(英雄不符/名额已满)时只替换这一张并补一张新牌:
+    # 其余上屏卡、刷新预留与各槽刷新次数都不动。补位池复用 feskaBuildPool 的整套过滤,
+    # 再排除已在手里的上屏卡(已在 Seen_Tech_Ids)与预留卡(未上屏, 单独排除)。
+    if Target_Player.Current_Choice_Kind == Choice_Kind.TECH and len(Target_Player.Card_Upgrade_Ids) == 3:
+        Reserve_Cards_Cache = Target_Player.Candidate_Upgrade_Ids
+        feskaBuildPool()
+        Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in Reserve_Cards_Cache)
+        for Refresh_Index in range(3):
+            if feskaTechCardInvalid(Target_Player.getHero(), Target_Player.Card_Upgrade_Ids[Refresh_Index]):
+                if len(Target_Player.Candidate_Upgrade_Ids) == 0:
+                    # 没有可补的牌: 放弃本轮选择, 下一帧由 Offer upgrade 按当前状态重新发牌。
+                    Target_Player.Current_Choice_Kind = Choice_Kind.NONE
+                    Target_Player.Card_Upgrade_Ids = []
+                    Target_Player.Candidate_Upgrade_Ids = []
+                    return
+                Refill_Tech_Id = random.choice(Target_Player.Candidate_Upgrade_Ids)
+                Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Refill_Tech_Id)
+                Target_Player.Card_Upgrade_Ids[Refresh_Index] = Refill_Tech_Id
+                Target_Player.Seen_Tech_Ids.append(Refill_Tech_Id)
+        New_Reserve_Cards = []
+        for Refresh_Index in range(len(Reserve_Cards_Cache)):
+            if feskaTechCardInvalid(Target_Player.getHero(), Reserve_Cards_Cache[Refresh_Index]):
+                if len(Target_Player.Candidate_Upgrade_Ids) > 0:
+                    Refill_Tech_Id = random.choice(Target_Player.Candidate_Upgrade_Ids)
+                    Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Refill_Tech_Id)
+                    New_Reserve_Cards.append(Refill_Tech_Id)
+                    # 预留牌未上屏, 不进 Seen_Tech_Ids; 被刷新换出时再记。
+            else:
+                New_Reserve_Cards.append(Reserve_Cards_Cache[Refresh_Index])
+        Target_Player.Candidate_Upgrade_Ids = New_Reserve_Cards
+
+
 def feskaCreateTechEffect():
     @Name "Feska - create tech effect"
 
@@ -173,6 +200,13 @@ def feskaAcquireTech():
         feskaRefreshShields()
     elif Granted_Tech_Id == Tech_Id.HEARTSTEEL:
         Target_Player.Elimination_Baseline = Target_Player.getNumberOfElims()
+    # 限量/唯一科技被选走后, 其他未被锁定的玩家手里(上屏或刷新预留)若还留着这张牌, 只替换那一张。
+    if feskaTechIsLimited(Granted_Tech_Id):
+        Player_List = getPlayers(Team.2)
+        for Loop_Index in range(len(Player_List)):
+            if not Player_List[Loop_Index].isDummy() and Player_List[Loop_Index].Current_Choice_Kind == Choice_Kind.TECH and not Player_List[Loop_Index].Is_Choice_Locked and len(Player_List[Loop_Index].Card_Upgrade_Ids) == 3:
+                Target_Player = Player_List[Loop_Index]
+                feskaRefreshInvalidCards()
 
 
 # def 必须先定义后使用, 而这两张卡的选择分支就在下面的确认规则里, 所以它们的子程序要在规则之前展开。
@@ -338,7 +372,7 @@ rule "Feska - Reroll card":
         smallMessage(eventPlayer, "这张卡已刷新过")
     else:
         for Loop_Index in range(len(eventPlayer.Candidate_Upgrade_Ids)):
-            if len(eventPlayer.Candidate_Upgrade_Ids) == 0 or not feskaTechQuotaFull(eventPlayer.Candidate_Upgrade_Ids[0]):
+            if len(eventPlayer.Candidate_Upgrade_Ids) == 0 or not feskaTechCardInvalid(eventPlayer.getHero(), eventPlayer.Candidate_Upgrade_Ids[0]):
                 break
             eventPlayer.Candidate_Upgrade_Ids = eventPlayer.Candidate_Upgrade_Ids.slice(1, len(eventPlayer.Candidate_Upgrade_Ids) - 1)
         if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
@@ -349,22 +383,6 @@ rule "Feska - Reroll card":
         if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
             eventPlayer.Seen_Tech_Ids.append(eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index])
         eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index] = true
-
-
-rule "Feska - Replace taken unique card":
-    @Event eachPlayer
-    @Team 2
-    @Condition not eventPlayer.Is_Choice_Locked
-    @Condition eventPlayer.Current_Choice_Kind == Choice_Kind.TECH
-    @Condition (
-        (Tech_Id.SHIELD in eventPlayer.Card_Upgrade_Ids and len(shieldTechHolders()) > 0)
-        or (Tech_Id.DHARMA in eventPlayer.Card_Upgrade_Ids and len(feskaDharmaHolders()) > 0)
-        or (Tech_Id.ULTIMATE_BOT in eventPlayer.Card_Upgrade_Ids and feskaUltimateBotFull())
-        or (Tech_Id.DEATH_RATTLE in eventPlayer.Card_Upgrade_Ids and feskaDeathRattleFull())
-    )
-
-    Target_Player = eventPlayer
-    feskaDealCards()
 
 
 rule "Feska - Confirm card":
@@ -380,6 +398,10 @@ rule "Feska - Confirm card":
     wait(0.35, Wait.IGNORE_CONDITION)
     if not eventPlayer.isAlive() or not eventPlayer.isHoldingButton(Button.CROUCH):
         eventPlayer.Is_Choice_Locked = false
+        # 锁定期间被跳过的单卡替换在解锁后补上, 避免手牌长时间留着不合法或已被别人拿满的牌。
+        if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH and len(eventPlayer.Card_Upgrade_Ids) == 3:
+            Target_Player = eventPlayer
+            feskaRefreshInvalidCards()
         return
     eventPlayer.Chosen_Upgrade_Id = eventPlayer.Card_Upgrade_Ids[eventPlayer.Selected_Card_Index]
     if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
@@ -395,16 +417,14 @@ rule "Feska - Confirm card":
                 return
             eventPlayer.Chosen_Upgrade_Id = Granted_Tech_Id
             Granted_Tech_Is_Transmuted = true
-        if feskaUniqueTechTaken(eventPlayer.Chosen_Upgrade_Id):
-            smallMessage(eventPlayer, "该科技已被其他玩家选走")
-            eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
-            eventPlayer.Is_Card_Panel_Visible = true
-            eventPlayer.Is_Choice_Locked = false
-            return
-        if (eventPlayer.Chosen_Upgrade_Id == Tech_Id.ULTIMATE_BOT and feskaUltimateBotFull()) or (eventPlayer.Chosen_Upgrade_Id == Tech_Id.DEATH_RATTLE and feskaDeathRattleFull()):
+        # 长按等待期间英雄或名额可能已经变化: 只替换不可用的那一张, 保留其余手牌与刷新预留,
+        # 等玩家松开按键后再重新确认(避免把替换后的卡直接当作原选择确认)。
+        if feskaTechCardInvalid(eventPlayer.getHero(), eventPlayer.Chosen_Upgrade_Id):
             Target_Player = eventPlayer
+            feskaRefreshInvalidCards()
+            smallMessage(eventPlayer, "该科技已不可用，已更换为其他科技")
+            waitUntil(not eventPlayer.isHoldingButton(Button.CROUCH))
             eventPlayer.Is_Choice_Locked = false
-            feskaDealCards()
             return
         if eventPlayer.Chosen_Upgrade_Id == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in eventPlayer.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in eventPlayer.Owned_Tech_Ids):
             smallMessage(eventPlayer, "与已持有的科技冲突")
@@ -488,6 +508,10 @@ rule "Feska - Restore stats on hero change or respawn":
         eventPlayer.Base_Armor = eventPlayer.getMaxHealthOfType(Health.ARMOR)
         eventPlayer.Base_Shields = eventPlayer.getMaxHealthOfType(Health.SHIELDS)
         eventPlayer.Base_Max_Health = eventPlayer.getMaxHealth()
+        # 手牌按旧英雄抽的: 换成新英雄后只替换不再适用的单张牌, 其余手牌与刷新预留保留。
+        if eventPlayer.Current_Choice_Kind == Choice_Kind.TECH:
+            Target_Player = eventPlayer
+            feskaRefreshInvalidCards()
     eventPlayer.Restored_For_Hero = eventPlayer.getHero()
     eventPlayer.Needs_Stat_Restore = false
     eventPlayer.Is_Choice_Locked = false
