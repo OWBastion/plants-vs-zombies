@@ -99,7 +99,9 @@ enum Stat_Bonus:
     HEALING
     ARMOR
     DAMAGE_REDUCTION
+    LIFESTEAL = 5
     HEALING_RECEIVED = 6
+    OMNIVAMP = 7
 
 enum Choice_Kind:
     NONE = 0
@@ -180,6 +182,11 @@ enum Stat_Upgrade_Id:
     NOURISHMENT = 12
     ARMOR = 27
     DAMAGE_REDUCTION = 28
+    LIFESTEAL = 63
+    OMNIVAMP = 64
+
+#!define FESKA_STAT_LIFESTEAL_PERCENT 10
+#!define FESKA_STAT_OMNIVAMP_PERCENT 5
 
 #!define feskaGrowthAt(progress, base, span) round(base + span * progress)
 #!define feskaGrowthProgressRatio() min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1)

@@ -83,7 +83,9 @@ def feskaBuildPool():
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
         # 弹匣上限随英雄脚本变化, 不进静态抽池, 每次发牌按当前读数过滤。
         if Target_Player.getMaxAmmo(0) <= 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in [Tech_Id.SILVER_BULLET, Tech_Id.METHODICAL])
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SILVER_BULLET)
+        if Target_Player.getMaxAmmo(0) <= 10 or Target_Player.getMaxAmmo(0) > 150:
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.METHODICAL)
         if len(shieldTechHolders()) > 0:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SHIELD)
         if len(feskaDharmaHolders()) > 0:
@@ -464,6 +466,10 @@ rule "Feska - Confirm card":
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.HEALING:
         eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED] += 1
         eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
+    elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.LIFESTEAL:
+        eventPlayer.Bonus_By_Stat[Stat_Bonus.LIFESTEAL] += FESKA_STAT_LIFESTEAL_PERCENT
+    elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.OMNIVAMP:
+        eventPlayer.Bonus_By_Stat[Stat_Bonus.OMNIVAMP] += FESKA_STAT_OMNIVAMP_PERCENT
     Target_Player = eventPlayer
     smallMessage(eventPlayer, "已选择：{0}".format(Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_NAME]))
     eventPlayer.Card_Upgrade_Ids = []
@@ -705,7 +711,9 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_MERCY_STRIKE,
         UPGRADE_ROW_GIANT_SLAYER,
         UPGRADE_ROW_UPPERCUT,
-        UPGRADE_ROW_NIMBLE_STRIKE
+        UPGRADE_ROW_NIMBLE_STRIKE,
+        ["属性强化：生命汲取", "主武器、副武器与近战伤害的 {0}% 转化为自身治疗".format(FESKA_STAT_LIFESTEAL_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
+        ["属性强化：全能吸血", "对僵尸造成的伤害的 {0}% 转化为自身治疗（含技能）".format(FESKA_STAT_OMNIVAMP_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []]
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
@@ -728,3 +736,29 @@ rule "Feska - Selection HUD":
     createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[1] else 1), feskaCardPosition(0, -0.15), 1.1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 1 else Color.WHITE, SpecVisibility.NEVER)
     createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 2 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]), feskaCardPosition(-1.7, 0.4), 2.2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE, SpecVisibility.NEVER)
     createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[2] else 1), feskaCardPosition(-1.7, -0.15), 1.1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE, SpecVisibility.NEVER)
+
+
+rule "Feska - Stat lifesteal":
+    @Event playerDealtDamage
+    @Team 2
+    @Condition eventPlayer.Bonus_By_Stat[Stat_Bonus.LIFESTEAL] > 0
+    @Condition victim.getTeam() == Team.1
+    @Condition eventDamage > 0
+    @Condition eventPlayer.isAlive()
+    @Condition not eventPlayer.Is_Berserk
+    @Condition eventAbility in [Button.PRIMARY_FIRE, Button.SECONDARY_FIRE, Button.MELEE]
+
+    heal(eventPlayer, eventPlayer, eventDamage * eventPlayer.Bonus_By_Stat[Stat_Bonus.LIFESTEAL] / 100)
+
+
+rule "Feska - Stat omnivamp":
+    @Event playerDealtDamage
+    @Team 2
+    @Condition eventPlayer.Bonus_By_Stat[Stat_Bonus.OMNIVAMP] > 0
+    @Condition victim.getTeam() == Team.1
+    @Condition eventDamage > 0
+    @Condition eventPlayer.isAlive()
+    @Condition not eventPlayer.Is_Berserk
+    @Condition not eventPlayer.Is_Spawning_Derived_Damage
+
+    heal(eventPlayer, eventPlayer, eventDamage * eventPlayer.Bonus_By_Stat[Stat_Bonus.OMNIVAMP] / 100)
