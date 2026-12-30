@@ -363,7 +363,7 @@ playervar Is_Armor_Impact_Armed
 playervar Is_Mercy_Strike_Armed
 playervar Giant_Slayer_Modification_Id
 playervar Is_Third_Person
-# 炼狱导管: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表] 四列子数组, 只占 1 个玩家变量槽。
+# 炼狱熔流: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表] 四列子数组, 只占 1 个玩家变量槽。
 playervar Conduit_Data
 # 小 BOSS 标记与状态: 走 BOSS 专属移动/技能循环; 坦克护甲池句柄; 卢西奥是否已固定站位。
 playervar Is_Boss
