@@ -110,3 +110,17 @@ def applyAllowedHeroes():
     wait(0.16)
     eventPlayer.Allowed_Hero_Pool = [random.shuffle(Tank_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[0]), random.shuffle(Damage_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[1]), random.shuffle(Support_Hero_Pool).slice(0, Hero_Pool_Size_By_Role[2])]
     eventPlayer.setAllowedHeroes(eventPlayer.Allowed_Hero_Pool)
+
+
+# 开局后玩家已选择英雄(hasSpawned, 不要求 isAlive)就把可选英雄收敛为当前英雄, 防止阵亡瞬间按 H 换英雄。
+rule "[Player]: Lock allowed hero after game start":
+    @Event eachPlayer
+    @Team 2
+    @Condition isGameInProgress()
+    @Condition not eventPlayer.isDummy()
+    @Condition not Debug_Enabled
+    @Condition len(eventPlayer.Allowed_Hero_Pool) != 1
+    @Condition eventPlayer.hasSpawned()
+
+    eventPlayer.Allowed_Hero_Pool = [eventPlayer.getHero()]
+    eventPlayer.setAllowedHeroes(eventPlayer.Allowed_Hero_Pool)
