@@ -181,7 +181,7 @@ settings {
                 "health%": 110,
                 "enablePrimaryFire": true,
                 "enableAbility2": true,
-                "ability1Cooldown%": 0,
+                "ability1Cooldown%": 100,
                 "enableUlt": true
             },
             "venture": {
@@ -252,8 +252,7 @@ settings {
                 "ability1Cooldown%": 67,
                 "health%": 200,
                 "movementSpeed%": 50,
-                "secondaryFireKb%": 0,
-                "锯齿利刃（格雷西）": "开启"
+                "secondaryFireKb%": 0
             },
             "winston": {
                 "health%": 120,

@@ -269,6 +269,8 @@ enum Stat_Upgrade_Id:
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
 # BOSS 的停步距离与移动速度系数: 近战坦克贴近, 远程在各自射程内停步; 卢西奥到光环距离后固定站位。
 #!define bossHoldDistance(hero) (0 if hero in BOSS_TANK_HEROES else (7 if hero == Hero.MEI else (9 if hero == Hero.HUDSON else (11 if hero == Hero.SYMMETRA else (13 if hero == Hero.KIRIKO else BOSS_LUCIO_ANCHOR_DISTANCE)))))
+# 大招释放的最大交战距离: 避免统一大招规则在出生点远离玩家时放空。
+#!define bossUltRange(hero) (9 if hero == Hero.RAMATTRA else (14 if hero == Hero.JUNKER_QUEEN else (22 if hero == Hero.HUDSON else (24 if hero == Hero.SYMMETRA else (18 if hero == Hero.MEI else (22 if hero == Hero.KIRIKO else BOSS_LUCIO_ANCHOR_DISTANCE))))))
 #!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.55)))
 
 #!define waveGrowthIndex() (zombieCurrentWave() - 1)

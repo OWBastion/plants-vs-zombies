@@ -40,6 +40,8 @@ rule "Boss - Spawn":
 
     Boss_Player.Is_Boss = true
     Boss_Player.Boss_Anchored = false
+    # BOSS 不按普通僵尸的 movementSpeed%: 50 减速, 移速基准恢复为原始速度再乘 bossThrottle。
+    Boss_Player.setMoveSpeed(100)
     Boss_Player.disableRespawn()
     if not Is_Attack_Phase:
         Boss_Player.setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
@@ -97,6 +99,8 @@ rule "Boss - Use Ultimate":
     @Condition Is_Attack_Phase
     @Condition bossUltReady()
     @Condition not eventPlayer.isUsingUltimate()
+    @Condition bossHasTarget()
+    @Condition bossDistance() <= bossUltRange(eventPlayer.getHero())
 
     eventPlayer.startForcingButton(Button.ULTIMATE)
     wait(0.3, Wait.IGNORE_CONDITION)
@@ -164,7 +168,7 @@ rule "Boss - Face target":
         wait(0.2, Wait.ABORT_WHEN_FALSE)
 
 
-# 拉玛刹(坦克): 抗线推进, 循环虚空屏障、E 引力涡旋与复仇形态。
+# 拉玛刹(坦克): 智械形态法杖远程射击、右键点放虚空屏障掩护、E 吞噬漩涡; 天罚形态贴近 10 米猛拳射程出拳, 不常驻按住铁臂。
 rule "Boss - Ramattra pattern":
     @Event eachPlayer
     @Team 1
@@ -175,14 +179,26 @@ rule "Boss - Ramattra pattern":
 
     while true:
         if bossHasTarget():
+            if eventPlayer.isUsingAbility1():
+                # 天罚形态(技能1生效中): 猛拳射程 10 米; 右键铁臂会减速 50%, 不常驻按住。
+                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+                if bossDistance() <= 10:
+                    eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
+                else:
+                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            else:
+                # 智械形态: 右键是虚空屏障(12 秒冷却), 只能点放不能按住, 否则全程放盾不开枪。
+                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+                if bossDistance() <= 25 and not eventPlayer.isUsingAbility2():
+                    eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
+                else:
+                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+                if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and bossDistance() <= 20:
+                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+                    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+                    wait(0.5, Wait.ABORT_WHEN_FALSE)
             if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
-            if bossDistance() <= 6:
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-            else:
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -309,12 +325,13 @@ rule "Boss - Symmetra turret recharge":
 
     wait(8, Wait.ABORT_WHEN_FALSE)
     while true:
-        if bossHasTarget() and eventPlayer.getAbilityCharge(Button.ABILITY_1) == 0:
-            eventPlayer.setAbilityCooldown(Button.ABILITY_1, 0)
+        # 摄像头是充能技能, setAbilityCooldown 不会恢复层数, 用 setAbilityCharge 补层。
+        if bossHasTarget() and eventPlayer.getAbilityCharge(Button.ABILITY_1) < 3:
+            eventPlayer.setAbilityCharge(Button.ABILITY_1, eventPlayer.getAbilityCharge(Button.ABILITY_1) + 1)
         wait(6, Wait.ABORT_WHEN_FALSE)
 
 
-# 美(输出): 冰墙分割战场, 低血量急冻回血, 近程冰霜/远程冰锥输出。
+# 美(输出): 技能1(ABILITY_1)是急冻冰箱, 技能2(ABILITY_2)才是冰墙; 低血开冰箱回血, 平时冰墙分割战场、冰霜/冰锥输出。
 rule "Boss - Mei pattern":
     @Event eachPlayer
     @Team 1
@@ -325,24 +342,29 @@ rule "Boss - Mei pattern":
 
     while true:
         if bossHasTarget():
-            if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+            if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
+                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+                eventPlayer.forceButtonPress(Button.ABILITY_1)
+                # 急冻持续 4 秒且期间无法行动, 等满 4.2 秒再进入下一轮。
+                wait(4.2, Wait.ABORT_WHEN_FALSE)
+            elif bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
-                wait(4, Wait.ABORT_WHEN_FALSE)
+                # 兼容冰墙预览确认模式: 补一次左键确认; 若已直接放置则只是空喷一下冰霜。
+                wait(0.3, Wait.ABORT_WHEN_FALSE)
+                eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+                wait(0.9, Wait.ABORT_WHEN_FALSE)
             else:
-                if bossDistance() <= 11 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
-                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                    eventPlayer.forceButtonPress(Button.ABILITY_1)
-                    wait(0.6, Wait.ABORT_WHEN_FALSE)
-                if bossDistance() <= 8:
+                if bossDistance() <= 10:
                     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
                 else:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                    if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
-                        eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+                    # 冰锥前摇 0.4 秒、射速间隔 0.8 秒, 按攻击间隔节奏点射避免按键被前摇吞掉。
+                    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+                    wait(0.85, Wait.ABORT_WHEN_FALSE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -388,7 +410,7 @@ rule "Boss - Kiriko pattern":
             wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-# 卢西奥(辅助): 进入光环距离后固定站位, 只切换速度歌和按冷却强音。
+# 卢西奥(辅助): 出生默认加速歌, 不再按技能1切歌(避免切成治疗歌); 进入光环距离后固定站位, 按冷却强音。
 rule "Boss - Lucio pattern":
     @Event eachPlayer
     @Team 1
@@ -396,9 +418,6 @@ rule "Boss - Lucio pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.LUCIO
-
-    eventPlayer.forceButtonPress(Button.ABILITY_1)
-    wait(0.5, Wait.ABORT_WHEN_FALSE)
     while true:
         if bossHasTarget():
             if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
