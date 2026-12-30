@@ -2,7 +2,7 @@
 
 #!define FESKA_CONDUIT_DURATION 3
 #!define FESKA_CONDUIT_BASE_DAMAGE 22
-#!define FESKA_CONDUIT_WAVE_DAMAGE 4
+#!define FESKA_CONDUIT_MAX_HEALTH_PERCENT 2
 #!define FESKA_CONDUIT_COOLDOWN_REDUCTION 0.15
 #!define FESKA_CONDUIT_STACK_ICD 0.5
 
@@ -18,7 +18,7 @@ globalvar Conduit_Col
 globalvar Conduit_Total_Stacks
 globalvar Conduit_Reduction
 
-#!define UPGRADE_ROW_INFERNAL_CONDUIT ["炼狱熔硫", "技能施加一层无限叠加的灼烧，在{0}秒内每秒造成{1} + {2}×波次伤害，并缩短技能冷却时间".format(FESKA_CONDUIT_DURATION, FESKA_CONDUIT_BASE_DAMAGE, FESKA_CONDUIT_WAVE_DAMAGE), UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_INFERNAL_CONDUIT ["炼狱熔硫", "技能施加无限叠加的灼烧，持续{0}秒，每秒造成层数×{1} + 目标最大生命值{2}%的伤害，并缩短技能冷却时间".format(FESKA_CONDUIT_DURATION, FESKA_CONDUIT_BASE_DAMAGE, FESKA_CONDUIT_MAX_HEALTH_PERCENT), UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 # 每个玩家只对自己造成的灼烧计层与结算减 CD；ICD 外的命中叠 1 层并整组刷新到期时间。
 rule "Feska - Infernal conduit apply":
@@ -64,7 +64,7 @@ rule "Feska - Infernal conduit tick":
         eventPlayer.Is_Spawning_Derived_Damage = true
         for Conduit_Tick_Index in range(len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS])):
             Conduit_Total_Stacks += eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index]
-            damage(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index], eventPlayer, eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index] * (FESKA_CONDUIT_BASE_DAMAGE + FESKA_CONDUIT_WAVE_DAMAGE * Current_Wave))
+            damage(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index], eventPlayer, eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index] * FESKA_CONDUIT_BASE_DAMAGE + ceil(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index].getMaxHealth() * FESKA_CONDUIT_MAX_HEALTH_PERCENT / 100))
         Conduit_Reduction = Conduit_Total_Stacks * FESKA_CONDUIT_COOLDOWN_REDUCTION
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0:
             eventPlayer.setAbilityCooldown(Button.ABILITY_1, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_1) - Conduit_Reduction))
