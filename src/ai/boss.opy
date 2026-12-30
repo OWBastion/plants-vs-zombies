@@ -135,6 +135,7 @@ rule "Boss - Face target":
     @Event eachPlayer
     @Team 1
     @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.getHero() != Hero.KIRIKO
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
 
@@ -357,7 +358,12 @@ rule "Boss - Mei pattern":
         wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-# 雾子(辅助): 灵狐加速僵尸推进, 铃铛保护周围僵尸, 治疗符与苦无切换输出/治疗。
+#!define bossKirikoInjuredAllies(radius, hpPercent) getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= radius and player.getHealth() <= player.getMaxHealth() * hpPercent)
+#!define bossKirikoLowestHpAlly() sorted(bossKirikoInjuredAllies(25, 92), lambda player: player.getHealth() / player.getMaxHealth())[0]
+
+
+# 雾子(辅助): 灵狐加速僵尸推进, 铃铛保护周围僵尸, 治疗御札奶队友; 副武器苦无直接禁用, 不攻击玩家。
+# 雾子主武器(PRIMARY_FIRE)是治疗御札, 副武器(SECONDARY_FIRE)才是苦无。
 rule "Boss - Kiriko pattern":
     @Event eachPlayer
     @Team 1
@@ -366,29 +372,44 @@ rule "Boss - Kiriko pattern":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.KIRIKO
 
+    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    eventPlayer.setSecondaryFireEnabled(false)
+    eventPlayer.setPrimaryFireEnabled(true)
     while true:
-        if bossHasTarget():
-            if bossUltReady() and bossDistance() <= 20:
+        if bossUltReady() and not eventPlayer.isUsingUltimate():
+            eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            if bossHasTarget():
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition()), 360)
+            # 后摇中单击可能被引擎吞掉, 按住大招键跨多帧触发; 确认能量消耗后再排下一次补能量时间。
+            eventPlayer.startForcingButton(Button.ULTIMATE)
+            wait(0.3, Wait.IGNORE_CONDITION)
+            eventPlayer.stopForcingButton(Button.ULTIMATE)
+            waitUntil(eventPlayer.getUltCharge() < 100, 1.5)
+            if eventPlayer.getUltCharge() < 100:
                 Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INTERVAL
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                eventPlayer.forceButtonPress(Button.ULTIMATE)
-                wait(1.5, Wait.IGNORE_CONDITION)
-            elif eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (bossDistance() <= 12 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.75 or len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and distance(player, eventPlayer) <= 14 and player.getHealth() <= player.getMaxHealth() * 0.7)) > 0):
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                eventPlayer.forceButtonPress(Button.ABILITY_2)
-                wait(1, Wait.ABORT_WHEN_FALSE)
-            elif len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and distance(player, eventPlayer) <= 18 and player.getHealth() <= player.getMaxHealth() * 0.75)) > 0:
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-            else:
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
+            wait(0.8, Wait.ABORT_WHEN_FALSE)
+        elif eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossKirikoInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or (bossHasTarget() and bossDistance() <= 12)):
+            eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            if len(bossKirikoInjuredAllies(25, 92)) > 0:
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
+            elif bossHasTarget():
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition()), 360)
+            wait(0.3, Wait.ABORT_WHEN_FALSE)
+            eventPlayer.forceButtonPress(Button.ABILITY_2)
+            wait(0.8, Wait.ABORT_WHEN_FALSE)
+        elif len(bossKirikoInjuredAllies(25, 92)) > 0:
+            # 治疗御札按面朝方向窄锥锁定队友, 先转向血量比例最低的队友再引导。
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
+            wait(0.35, Wait.ABORT_WHEN_FALSE)
+            eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
+            wait(0.7, Wait.ABORT_WHEN_FALSE)
+            eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            wait(0.2, Wait.ABORT_WHEN_FALSE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-            eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-        wait(0.3, Wait.ABORT_WHEN_FALSE)
+            if bossHasTarget():
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition()), 360)
+            wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
 # 卢西奥(辅助): 进入光环距离后固定站位, 只切换速度歌、按冷却强音和释放音障。
