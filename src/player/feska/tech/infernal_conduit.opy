@@ -1,9 +1,9 @@
 #!mainFile "../../../main.opy"
 
 #!define FESKA_CONDUIT_DURATION 3
-#!define FESKA_CONDUIT_BASE_DAMAGE 10
-#!define FESKA_CONDUIT_WAVE_DAMAGE 2
-#!define FESKA_CONDUIT_COOLDOWN_REDUCTION 0.08
+#!define FESKA_CONDUIT_BASE_DAMAGE 22
+#!define FESKA_CONDUIT_WAVE_DAMAGE 4
+#!define FESKA_CONDUIT_COOLDOWN_REDUCTION 0.15
 #!define FESKA_CONDUIT_STACK_ICD 0.5
 
 # Conduit_Data 四列子数组下标: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表]
