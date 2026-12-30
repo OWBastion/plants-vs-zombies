@@ -265,7 +265,7 @@ enum Stat_Upgrade_Id:
 #!define BOSS_DAMAGE_BONUS_PERCENT 25
 #!define BOSS_SUPPORT_REGEN_PERCENT 2
 #!define BOSS_ULT_INITIAL_DELAY 6
-#!define BOSS_ULT_INTERVAL 14
+#!define BOSS_ULT_INTERVAL 10
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
 # BOSS 的停步距离与移动速度系数: 近战坦克贴近, 远程在各自射程内停步; 卢西奥到光环距离后固定站位。
 #!define bossHoldDistance(hero) (0 if hero in BOSS_TANK_HEROES else (7 if hero == Hero.MEI else (9 if hero == Hero.HUDSON else (11 if hero == Hero.SYMMETRA else (13 if hero == Hero.KIRIKO else BOSS_LUCIO_ANCHOR_DISTANCE)))))
