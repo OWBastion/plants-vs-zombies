@@ -4,7 +4,7 @@
 # - 与普通僵尸共用配额: 有 BOSS 的波次为 1 只 BOSS + 配额减 1 只普通僵尸;
 # - 英雄池按职责划分(坦克/输出/辅助), 每只 BOSS 存活时给普通僵尸提供一种角色光环;
 # - 只找最近玩家交战和拖延, 不向脑子推进;
-# - 技能与大招走各英雄的专属循环, 生命为本波普通僵尸缩放后的 3 倍。
+# - 技能与大招走各英雄的专属循环, 生命为本波普通僵尸缩放后的 6 倍。
 
 # Boss_Target_Player / Boss_Target_Distance 由各 BOSS 循环每轮开头统一刷新一次, 分支里直接读缓存不重复算距离。
 #!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())

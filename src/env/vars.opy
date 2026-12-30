@@ -77,6 +77,7 @@ globalvar Boss_Hero
 globalvar Boss_Player
 globalvar Boss_Spawned_Wave
 globalvar Boss_Damage_Modification_Id
+globalvar Boss_Received_Modification_Id
 globalvar Boss_Ult_Ready_At
 globalvar Boss_Spawn_Target_Wave
 globalvar Boss_Spawn_Candidates
@@ -259,7 +260,9 @@ enum Stat_Upgrade_Id:
 #!define BOSS_SUPPORT_HEROES [Hero.KIRIKO, Hero.LUCIO]
 #!define BOSS_HERO_POOL [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.HUDSON, Hero.SYMMETRA, Hero.MEI, Hero.KIRIKO, Hero.LUCIO]
 #!define bossRole(hero) (BOSS_ROLE_TANK if hero in BOSS_TANK_HEROES else (BOSS_ROLE_DAMAGE if hero in BOSS_DAMAGE_HEROES else BOSS_ROLE_SUPPORT))
-#!define BOSS_HEALTH_MULTIPLIER 3
+#!define BOSS_HEALTH_MULTIPLIER 6
+# 小 BOSS 在通用僵尸减伤之外的额外减伤百分比。
+#!define BOSS_MITIGATION_PERCENT 25
 # 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
 #!define BOSS_SCALE 1.5
 #!define BOSS_TANK_ARMOR_PERCENT 20
