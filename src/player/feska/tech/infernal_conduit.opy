@@ -26,7 +26,7 @@ rule "Feska - Infernal conduit apply":
     @Team 2
     @Condition victim.getTeam() == Team.1
     @Condition Tech_Id.INFERNAL_CONDUIT in eventPlayer.Owned_Tech_Ids
-    @Condition eventAbility in [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE]
+    @Condition eventAbility in [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE, Button.ULTIMATE]
     @Condition eventDamage > 0
     @Condition not eventPlayer.Is_Spawning_Derived_Damage
 
