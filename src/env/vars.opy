@@ -78,6 +78,8 @@ globalvar Boss_Player
 globalvar Boss_Spawned_Wave
 globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
+globalvar Boss_Spawn_Target_Wave
+globalvar Boss_Spawn_Candidates
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -243,6 +245,8 @@ enum Stat_Upgrade_Id:
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
 #!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
+# BOSS 独占普通僵尸展开槽位(0..配额-1)之后的下一个槽位, 不与普通僵尸 createDummy 冲突。
+#!define bossSlot() zombieNormalQuotaNow()
 
 # 小 BOSS: 按英雄职责选角并给全队僵尸提供一种角色光环。
 #!define BOSS_ROLE_TANK 0

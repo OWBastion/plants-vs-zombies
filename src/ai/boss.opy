@@ -11,46 +11,52 @@
 #!define bossUltReady() (eventPlayer.getUltCharge() == 100)
 
 
+# 备战阶段与普通僵尸同时创建 BOSS, 确保 BOSS 英雄模型在首批模型(引擎拒绝第 4 种以后的新模型)内加载。
+# 确认机器人真正入场后才标记 Is_Boss 并初始化; 被拒时每秒重试, 开波后前 50 秒兜底补生成。
 rule "Boss - Spawn":
     @Condition isGameInProgress()
-    @Condition Is_Attack_Phase
+    @Condition not isAssemblingHeroes()
     @Condition isBossWave()
     @Condition Boss_Hero != null
-    @Condition Boss_Spawned_Wave != Current_Wave
     @Condition Boss_Player == null
+    @Condition Boss_Spawned_Wave != zombieCurrentWave()
+    @Condition not Is_Attack_Phase or Wave_Attack_Time_Left > 10
 
-    Boss_Spawned_Wave = Current_Wave
-    createDummy(Boss_Hero, Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+    Boss_Spawn_Target_Wave = zombieCurrentWave()
+    while Boss_Player == null and Boss_Spawned_Wave != Boss_Spawn_Target_Wave and isGameInProgress() and not isAssemblingHeroes() and (not Is_Attack_Phase or Wave_Attack_Time_Left > 10):
+        createDummy(Boss_Hero, Team.1, bossSlot(), random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+        wait(1, Wait.ABORT_WHEN_FALSE)
+        if not ruleCondition:
+            return
+        Boss_Spawn_Candidates = getPlayers(Team.1).filter(lambda player: player.getSlot() == bossSlot() and player.getHero() == Boss_Hero and not player.Is_Boss)
+        if len(Boss_Spawn_Candidates) == 0:
+            Boss_Spawn_Candidates = getPlayers(Team.1).filter(lambda player: player.getHero() == Boss_Hero and not player.Is_Boss)
+        if len(Boss_Spawn_Candidates) > 0:
+            Boss_Player = Boss_Spawn_Candidates[0]
+            Boss_Spawned_Wave = Boss_Spawn_Target_Wave
 
+    if Boss_Player == null:
+        return
 
-rule "Boss - Initialize":
-    @Event eachPlayer
-    @Team 1
-    @Condition isGameInProgress()
-    @Condition Is_Attack_Phase
-    @Condition eventPlayer.isDummy()
-    @Condition not eventPlayer.Is_Boss
-    @Condition Boss_Player == null
-    @Condition Boss_Hero != null
-    @Condition eventPlayer.getHero() == Boss_Hero
-    @Condition Boss_Spawned_Wave == Current_Wave
-
-    eventPlayer.Is_Boss = true
-    eventPlayer.Boss_Anchored = false
-    Boss_Player = eventPlayer
-    eventPlayer.disableRespawn()
-    eventPlayer.startScalingSize(BOSS_SCALE, false)
-    eventPlayer.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
+    Boss_Player.Is_Boss = true
+    Boss_Player.Boss_Anchored = false
+    Boss_Player.disableRespawn()
+    if not Is_Attack_Phase:
+        Boss_Player.setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
+    Boss_Player.startScalingSize(BOSS_SCALE, false)
+    waitUntil(Wave_Prep_Time_Left <= Wave_Prep_Duration - 1 or Is_Attack_Phase, 5)
+    Boss_Player.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
     wait(0.016)
-    if eventPlayer.isAlive():
-        eventPlayer.setHealth(eventPlayer.getMaxHealth())
-    eventPlayer.setUltCharge(0)
+    if Boss_Player.isAlive():
+        Boss_Player.setHealth(Boss_Player.getMaxHealth())
+    Boss_Player.setUltCharge(0)
     Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INITIAL_DELAY
     if bossRole(Boss_Hero) == BOSS_ROLE_DAMAGE:
         startDamageModification(getPlayers(Team.2), getPlayers(Team.1), 100 + BOSS_DAMAGE_BONUS_PERCENT, DamageReeval.RECEIVERS_AND_DAMAGERS)
         Boss_Damage_Modification_Id = getLastDamageModification()
     if Debug_Enabled:
-        logToInspector("[BOSS] 第 {0} 波 英雄 {1} 职责 {2}".format(Current_Wave, eventPlayer.getHero(), bossRole(Boss_Hero)))
+        enableInspector()
+        logToInspector("[BOSS] 第 {0} 波 英雄 {1} 职责 {2} 已生成".format(zombieCurrentWave(), Boss_Player.getHero(), bossRole(Boss_Hero)))
 
 
 rule "Boss - Defeated":
