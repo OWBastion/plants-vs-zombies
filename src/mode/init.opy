@@ -23,7 +23,6 @@ rule "Initialize global variables":
     Wave_Prep_Duration = 20
     Player_Respawn_Wave_Interval = 1
     Endless_Enabled = createWorkshopSettingBool("模式", "无尽模式", false, 17)
-    Boss_Start_Wave = createWorkshopSettingInt("模式", "测试：BOSS 起始波次", 8, 1, 45, 18)
     Wave_Prep_Time_Left = Wave_Prep_Duration
     Wave_Attack_Time_Left = Wave_Attack_Duration
     Zombie_Health_Percent = 100
