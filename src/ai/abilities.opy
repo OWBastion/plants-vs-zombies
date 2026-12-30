@@ -3,6 +3,7 @@
 rule "[ai]: Base Melee":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition eventPlayer.isDummy()
     @Condition isGameInProgress()
@@ -27,6 +28,7 @@ rule "[ai]: Base Melee":
 rule "[ai]: Zombie Melee Bonus Damage":
     @Event playerDealtDamage
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Condition victim.getTeam() == Team.2
     @Condition eventAbility == Button.MELEE
     @Condition eventDamage > 0
@@ -117,6 +119,7 @@ rule "[ai]: Moira Use Biotic Orb":
 rule "[ai]: Kiriko Use Protection Suzu":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero kiriko
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -267,6 +270,7 @@ rule "[ai]: Cassidy Use Roll":
 rule "[ai]: Lucio Speed Song":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero lucio
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -279,6 +283,7 @@ rule "[ai]: Lucio Speed Song":
 rule "[ai]: Lucio Amp":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero lucio
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -312,6 +317,7 @@ rule "[ai]: Roadhog Use Breather":
 rule "[ai]: Junker Queen Use Shout":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero junker_queen
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
@@ -328,14 +334,17 @@ rule "[ai]: Junker Queen Use Shout":
 rule "[ai]: Junker Queen Use Secondary Fire":
     @Event eachPlayer
     @Team 1
+    @Condition eventPlayer.Is_Boss
     @Hero junker_queen
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition eventPlayer.Chase_Target_Player != null
+    @Condition eventPlayer.Chase_Target_Player.isAlive()
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
-    wait(1, Wait.ABORT_WHEN_FALSE)
+    wait(2.2, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
 
@@ -380,6 +389,7 @@ rule "[ai]: venture Use Ability 1":
 rule "[ai]: Use Ultimate":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
@@ -409,6 +419,7 @@ rule "[ai]: Mercy Refill Ultimate":
 rule "[ai]: ram Use Ability 1":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero ramattra
     @Condition eventPlayer.isAlive()
     @Condition isGameInProgress()
@@ -448,6 +459,7 @@ rule "[ai]: Pharah Use Ability 1":
 rule "[ai]: Symmetra Use Turret":
     @Event eachPlayer
     @Team 1
+    @Condition not eventPlayer.Is_Boss
     @Hero symmetra
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()

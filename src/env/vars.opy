@@ -72,6 +72,15 @@ globalvar Refresh_Index
 globalvar Reserve_Cards_Cache
 globalvar New_Reserve_Cards
 globalvar Refill_Tech_Id
+# 小 BOSS: 本波英雄、当前 BOSS 玩家句柄、已生成波次(防重复生成)、角色光环修改器与下次大招充能时间。
+globalvar Boss_Hero
+globalvar Boss_Player
+globalvar Boss_Spawned_Wave
+globalvar Boss_Damage_Modification_Id
+globalvar Boss_Ult_Ready_At
+globalvar Boss_Spawn_Target_Wave
+globalvar Boss_Spawn_Candidates
+globalvar Boss_Start_Wave
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -222,6 +231,8 @@ enum Stat_Upgrade_Id:
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
+# BOSS 起始波次由大厅设置决定(默认第 8 波, 临时测试设置, 后续正式方案定稿后收回常量)。
+#!define BOSS_START_WAVE Boss_Start_Wave
 #!define DIFFICULTY_DAMAGE_PERCENT [110, 125, 140, 160]
 #!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
 # 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
@@ -231,9 +242,38 @@ enum Stat_Upgrade_Id:
 #!define zombieDamagePercent() (DIFFICULTY_DAMAGE_PERCENT[Difficulty_Level] + 10 * (DIFFICULTY_PLAYER_COUNT() - 1))
 #!define DIFFICULTY_RAMP_WAVE() [Total_Wave_Count, 6, 4, 1][Difficulty_Level]
 # 数量上限由工坊扩展「生成更多机器人」抬高(基础每队 6 只, 扩展 +12), 所以配额直接按设置发满。
-#!define zombieWaveQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
+# BOSS 与普通僵尸共用同一配额: 有 BOSS 的波次为 1 只 BOSS + 配额减 1 只普通僵尸。
+#!define zombieBaseQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
+#!define zombieNormalQuota(wave) (zombieBaseQuota(wave) - (1 if wave >= BOSS_START_WAVE else 0))
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
-#!define zombieWaveQuotaNow() zombieWaveQuota(zombieCurrentWave())
+#!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
+#!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
+# BOSS 独占普通僵尸展开槽位(0..配额-1)之后的下一个槽位, 不与普通僵尸 createDummy 冲突。
+#!define bossSlot() zombieNormalQuotaNow()
+
+# 小 BOSS: 按英雄职责选角并给全队僵尸提供一种角色光环。
+#!define BOSS_ROLE_TANK 0
+#!define BOSS_ROLE_DAMAGE 1
+#!define BOSS_ROLE_SUPPORT 2
+#!define BOSS_TANK_HEROES [Hero.RAMATTRA, Hero.JUNKER_QUEEN]
+#!define BOSS_DAMAGE_HEROES [Hero.HUDSON, Hero.SYMMETRA, Hero.MEI]
+#!define BOSS_SUPPORT_HEROES [Hero.KIRIKO, Hero.LUCIO]
+#!define BOSS_HERO_POOL [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.HUDSON, Hero.SYMMETRA, Hero.MEI, Hero.KIRIKO, Hero.LUCIO]
+#!define bossRole(hero) (BOSS_ROLE_TANK if hero in BOSS_TANK_HEROES else (BOSS_ROLE_DAMAGE if hero in BOSS_DAMAGE_HEROES else BOSS_ROLE_SUPPORT))
+#!define BOSS_HEALTH_MULTIPLIER 3
+# 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
+#!define BOSS_SCALE 1.5
+#!define BOSS_TANK_ARMOR_PERCENT 20
+#!define BOSS_DAMAGE_BONUS_PERCENT 25
+#!define BOSS_SUPPORT_REGEN_PERCENT 2
+#!define BOSS_ULT_INITIAL_DELAY 6
+#!define BOSS_ULT_INTERVAL 10
+#!define BOSS_LUCIO_ANCHOR_DISTANCE 10
+# BOSS 的停步距离与移动速度系数: 近战坦克贴近, 远程在各自射程内停步; 卢西奥到光环距离后固定站位。
+#!define bossHoldDistance(hero) (0 if hero in BOSS_TANK_HEROES else (7 if hero == Hero.MEI else (9 if hero == Hero.HUDSON else (11 if hero == Hero.SYMMETRA else (13 if hero == Hero.KIRIKO else BOSS_LUCIO_ANCHOR_DISTANCE)))))
+# 大招释放的最大交战距离: 避免统一大招规则在出生点远离玩家时放空。
+#!define bossUltRange(hero) (9 if hero == Hero.RAMATTRA else (14 if hero == Hero.JUNKER_QUEEN else (22 if hero == Hero.HUDSON else (24 if hero == Hero.SYMMETRA else (18 if hero == Hero.MEI else (22 if hero == Hero.KIRIKO else BOSS_LUCIO_ANCHOR_DISTANCE))))))
+#!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.55)))
 
 #!define waveGrowthIndex() (zombieCurrentWave() - 1)
 #!define zombieWaveHealthBonusPercent() (8 * waveGrowthIndex() + 0.7 * waveGrowthIndex() * waveGrowthIndex())
@@ -326,3 +366,9 @@ playervar Giant_Slayer_Modification_Id
 playervar Is_Third_Person
 # 炼狱导管: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表] 四列子数组, 只占 1 个玩家变量槽。
 playervar Conduit_Data
+# 小 BOSS 标记与状态: 走 BOSS 专属移动/技能循环; 坦克护甲池句柄; 卢西奥是否已固定站位。
+playervar Is_Boss
+playervar Boss_Armor_Pool
+playervar Boss_Anchored
+playervar Boss_Target_Player
+playervar Boss_Target_Distance

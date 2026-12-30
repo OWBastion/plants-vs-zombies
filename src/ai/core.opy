@@ -91,6 +91,14 @@ rule "[ai]: Set Bot Name":
 def refreshTarget():
     @Name "//AI Refresh Target"
 
+    # 小 BOSS 只找最近玩家交战, 不向脑子推进, 也不受"必须比僵尸更靠近脑子"的限制。
+    # 原生 getClosestPlayer 直接取最近的玩家, 省掉 filter + sorted(lambda) 的全量排序开销。
+    if eventPlayer.Is_Boss:
+        eventPlayer.Chase_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        if eventPlayer.Chase_Target_Player != null and (not eventPlayer.Chase_Target_Player.isAlive() or not eventPlayer.Chase_Target_Player.hasSpawned()):
+            eventPlayer.Chase_Target_Player = null
+        return
+
     if eventPlayer.getHero() in AI_BRAIN_RUSH_HEROES:
         eventPlayer.Visible_Target_Candidates = []
         eventPlayer.Chase_Target_Player = null
@@ -115,6 +123,8 @@ def AITarget():
 
 
 #!define AI_THROTTLE 0.85
+# 小 BOSS 的速度与停步距离按英雄职责在 vars.opy 中定义。
+#!define aiThrottle() (bossThrottle(eventPlayer.getHero()) if eventPlayer.Is_Boss else AI_THROTTLE)
 
 #!define ZOMBIE_MELEE_RANGE 3.5
 #!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
@@ -132,20 +142,56 @@ def AITarget():
 def AIMove():
     @Name "//AI Move"
 
+    # 小 BOSS 只与玩家交战: 有目标时按英雄停步距离推进/站桩, 没有目标时原地等待而不是走向脑子。
+    if eventPlayer.Is_Boss:
+        if eventPlayer.Chase_Target_Player == null or eventPlayer.Chase_Target_Player.isAlive() != true or eventPlayer.Boss_Anchored:
+            eventPlayer.stopForcingThrottle()
+            return
+        if eventPlayer.getHero() == Hero.LUCIO and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= BOSS_LUCIO_ANCHOR_DISTANCE:
+            eventPlayer.Boss_Anchored = true
+            eventPlayer.stopForcingThrottle()
+            return
+        if distance(eventPlayer, eventPlayer.Chase_Target_Player) > bossHoldDistance(eventPlayer.getHero()):
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), aiThrottle(), Relativity.TO_WORLD)
+        else:
+            eventPlayer.stopForcingThrottle()
+        return
+
     if eventPlayer.Chase_Target_Player == null or eventPlayer.Chase_Target_Player.isAlive() != true:
         if eventPlayer.getHero() in AI_BRAIN_RUSH_HEROES:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), vect(Brain_Positions[0].x, eventPlayer.getEyePosition().y, Brain_Positions[0].z)), 270)
             eventPlayer.startThrottleInDirection(directionTowards(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)), AI_THROTTLE, Relativity.TO_WORLD)
         else:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Brain_Positions[0].getPosition()), 270)
-            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), AI_THROTTLE, Relativity.TO_WORLD)
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), aiThrottle(), Relativity.TO_WORLD)
     else:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 270)
-        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), AI_THROTTLE, Relativity.TO_WORLD)
+        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), aiThrottle(), Relativity.TO_WORLD)
 
 
 def stuckCheck():
     @Name "//AI Stuck Recovery"
+
+    # 小 BOSS 没有向脑子推进的路径: 只在需要接近目标时检测卡住并原地起跳, 固定站位的卢西奥不检测。
+    if eventPlayer.Is_Boss:
+        if eventPlayer.Boss_Anchored or eventPlayer.Chase_Target_Player == null or eventPlayer.Chase_Target_Player.isAlive() != true or distance(eventPlayer, eventPlayer.Chase_Target_Player) <= bossHoldDistance(eventPlayer.getHero()):
+            eventPlayer.No_Progress_Count = 0
+            eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
+            return
+        if eventPlayer.hasStatus(Status.STUNNED) or eventPlayer.hasStatus(Status.ROOTED) or eventPlayer.hasStatus(Status.FROZEN) or eventPlayer.hasStatus(Status.KNOCKED_DOWN):
+            return
+        if eventPlayer.isUsingAbility1() or eventPlayer.isUsingAbility2() or eventPlayer.isUsingUltimate():
+            return
+        if distance(eventPlayer.getPosition(), eventPlayer.Last_Progress_Position) >= 1.5:
+            eventPlayer.No_Progress_Count = 0
+            eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
+        else:
+            eventPlayer.No_Progress_Count += 1
+            if eventPlayer.No_Progress_Count >= 3:
+                eventPlayer.No_Progress_Count = 0
+                eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
+                eventPlayer.forceButtonPress(Button.JUMP)
+        return
 
     if (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE) or distance(eventPlayer, Brain_Positions[0]) <= 2.5:
         eventPlayer.No_Progress_Count = 0
