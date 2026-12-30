@@ -80,6 +80,8 @@ globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
 globalvar Boss_Spawn_Target_Wave
 globalvar Boss_Spawn_Candidates
+globalvar Boss_Pre_Spawn_Players
+globalvar Boss_Spawn_Fail_Count
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -241,14 +243,12 @@ enum Stat_Upgrade_Id:
 #!define zombieDamagePercent() (DIFFICULTY_DAMAGE_PERCENT[Difficulty_Level] + 10 * (DIFFICULTY_PLAYER_COUNT() - 1))
 #!define DIFFICULTY_RAMP_WAVE() [Total_Wave_Count, 6, 4, 1][Difficulty_Level]
 # 数量上限由工坊扩展「生成更多机器人」抬高(基础每队 6 只, 扩展 +12), 所以配额直接按设置发满。
-# BOSS 与普通僵尸共用同一配额: 有 BOSS 的波次为 1 只 BOSS + 配额减 1 只普通僵尸。
+# BOSS 在场时共用同一配额(1 只 BOSS + 配额减 1 只普通僵尸); BOSS 未生成时不扣普通配额, 避免白少一只普通僵尸。
 #!define zombieBaseQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
-#!define zombieNormalQuota(wave) (zombieBaseQuota(wave) - (1 if wave >= BOSS_START_WAVE else 0))
+#!define zombieNormalQuota(wave) (zombieBaseQuota(wave) - (1 if Boss_Player != null else 0))
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
 #!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
-# BOSS 独占普通僵尸展开槽位(0..配额-1)之后的下一个槽位, 不与普通僵尸 createDummy 冲突。
-#!define bossSlot() zombieNormalQuotaNow()
 
 # 小 BOSS: 按英雄职责选角并给全队僵尸提供一种角色光环。
 #!define BOSS_ROLE_TANK 0

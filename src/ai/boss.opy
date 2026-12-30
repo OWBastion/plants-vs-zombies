@@ -12,8 +12,8 @@
 #!define bossUltReady() (eventPlayer.getUltCharge() == 100)
 
 
-# 备战阶段与普通僵尸同时创建 BOSS, 确保 BOSS 英雄模型在首批模型(引擎拒绝第 4 种以后的新模型)内加载。
-# 确认机器人真正入场后才标记 Is_Boss 并初始化; 被拒时每秒重试, 开波后前 50 秒兜底补生成。
+# 备战开始与普通僵尸同时创建 BOSS(使用 -1 自动分配空栏位), 通过前后玩家快照精确识别本次新建机器人。
+# 与普通僵尸共享模型以复用已加载的英雄模型(受皮肤组合上限时不再被当作新模型拒绝), 失败每 0.5 秒重试。
 rule "Boss - Spawn":
     @Condition isGameInProgress()
     @Condition not isAssemblingHeroes()
@@ -24,17 +24,21 @@ rule "Boss - Spawn":
     @Condition not Is_Attack_Phase or Wave_Attack_Time_Left > 10
 
     Boss_Spawn_Target_Wave = zombieCurrentWave()
+    Boss_Spawn_Fail_Count = 0
     while Boss_Player == null and Boss_Spawned_Wave != Boss_Spawn_Target_Wave and isGameInProgress() and not isAssemblingHeroes() and (not Is_Attack_Phase or Wave_Attack_Time_Left > 10):
-        createDummy(Boss_Hero, Team.1, bossSlot(), random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
-        wait(1, Wait.ABORT_WHEN_FALSE)
+        Boss_Pre_Spawn_Players = getPlayers(Team.1)
+        createDummy(Boss_Hero, Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+        wait(0.5, Wait.ABORT_WHEN_FALSE)
         if not ruleCondition:
             return
-        Boss_Spawn_Candidates = getPlayers(Team.1).filter(lambda player: player.getSlot() == bossSlot() and player.getHero() == Boss_Hero and not player.Is_Boss)
-        if len(Boss_Spawn_Candidates) == 0:
-            Boss_Spawn_Candidates = getPlayers(Team.1).filter(lambda player: player.getHero() == Boss_Hero and not player.Is_Boss)
+        Boss_Spawn_Candidates = getPlayers(Team.1).filter(lambda player: not player.Is_Boss and not (player in Boss_Pre_Spawn_Players) and player.getHero() == Boss_Hero)
         if len(Boss_Spawn_Candidates) > 0:
             Boss_Player = Boss_Spawn_Candidates[0]
             Boss_Spawned_Wave = Boss_Spawn_Target_Wave
+        else:
+            Boss_Spawn_Fail_Count += 1
+            if Boss_Spawn_Fail_Count >= 4 and getNumberOfPlayers(Team.1) > 0 and getNumberOfHeroes(Boss_Hero, Team.1) == 0:
+                Boss_Hero = random.choice(getPlayers(Team.1)).getHero()
 
     if Boss_Player == null:
         return
