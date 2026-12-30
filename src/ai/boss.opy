@@ -6,8 +6,9 @@
 # - 只找最近玩家交战和拖延, 不向脑子推进;
 # - 技能与大招走各英雄的专属循环, 生命为本波普通僵尸缩放后的 3 倍。
 
-#!define bossHasTarget() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive())
-#!define bossDistance() distance(eventPlayer, eventPlayer.Chase_Target_Player)
+# Boss_Target_Player / Boss_Target_Distance 由各 BOSS 循环每轮开头统一刷新一次, 分支里直接读缓存不重复算距离。
+#!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())
+#!define bossDistance() eventPlayer.Boss_Target_Distance
 #!define bossUltReady() (eventPlayer.getUltCharge() == 100)
 
 
@@ -40,8 +41,6 @@ rule "Boss - Spawn":
 
     Boss_Player.Is_Boss = true
     Boss_Player.Boss_Anchored = false
-    # BOSS 不按普通僵尸的 movementSpeed%: 50 减速, 移速基准恢复为原始速度再乘 bossThrottle。
-    Boss_Player.setMoveSpeed(100)
     Boss_Player.disableRespawn()
     if not Is_Attack_Phase:
         Boss_Player.setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
@@ -99,8 +98,9 @@ rule "Boss - Use Ultimate":
     @Condition Is_Attack_Phase
     @Condition bossUltReady()
     @Condition not eventPlayer.isUsingUltimate()
-    @Condition bossHasTarget()
-    @Condition bossDistance() <= bossUltRange(eventPlayer.getHero())
+    @Condition getClosestPlayer(eventPlayer, Team.2) != null
+    @Condition getClosestPlayer(eventPlayer, Team.2).isAlive()
+    @Condition distance(eventPlayer, getClosestPlayer(eventPlayer, Team.2)) <= bossUltRange(eventPlayer.getHero())
 
     eventPlayer.startForcingButton(Button.ULTIMATE)
     wait(0.3, Wait.IGNORE_CONDITION)
@@ -163,12 +163,15 @@ rule "Boss - Face target":
     @Condition Is_Attack_Phase
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
-            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 360)
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 360)
         wait(0.2, Wait.ABORT_WHEN_FALSE)
 
 
-# 拉玛刹(坦克): 智械形态法杖远程射击、右键点放虚空屏障掩护、E 吞噬漩涡; 天罚形态贴近 10 米猛拳射程出拳, 不常驻按住铁臂。
+# 拉玛刹(坦克): 技能1(天罚)0 冷却, 由本循环把控变身节奏, 交战时非天罚即变身、近常驻天罚猛拳;
+# 智械间隙射法杖、冷却好时右键点放虚空屏障掩护, E 吞噬漩涡按冷却丢出; 不常驻按住铁臂避免减速。
 rule "Boss - Ramattra pattern":
     @Event eachPlayer
     @Team 1
@@ -178,46 +181,35 @@ rule "Boss - Ramattra pattern":
     @Condition eventPlayer.getHero() == Hero.RAMATTRA
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if eventPlayer.isUsingAbility1():
-                # 天罚形态(技能1生效中): 猛拳射程 10 米; 右键铁臂会减速 50%, 不常驻按住。
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 if bossDistance() <= 10:
                     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
                 else:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             else:
-                # 智械形态: 右键是虚空屏障(12 秒冷却), 只能点放不能按住, 否则全程放盾不开枪。
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 if bossDistance() <= 25 and not eventPlayer.isUsingAbility2():
                     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
                 else:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and bossDistance() <= 20:
+                if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and bossDistance() <= 20 and not eventPlayer.isUsingAbility2():
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
-                    wait(0.5, Wait.ABORT_WHEN_FALSE)
+                    wait(0.4, Wait.ABORT_WHEN_FALSE)
             if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
+            if not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingUltimate() and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+                eventPlayer.forceButtonPress(Button.ABILITY_1)
+                wait(0.4, Wait.ABORT_WHEN_FALSE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-        wait(0.35, Wait.ABORT_WHEN_FALSE)
-
-
-rule "Boss - Ramattra Nemesis cycle":
-    @Event eachPlayer
-    @Team 1
-    @Condition eventPlayer.Is_Boss
-    @Condition eventPlayer.isAlive()
-    @Condition Is_Attack_Phase
-    @Condition eventPlayer.getHero() == Hero.RAMATTRA
-
-    wait(3, Wait.ABORT_WHEN_FALSE)
-    while true:
-        if bossHasTarget() and bossDistance() <= 14 and not eventPlayer.isUsingUltimate() and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
-            eventPlayer.forceButtonPress(Button.ABILITY_1)
-        wait(8, Wait.ABORT_WHEN_FALSE)
+        wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
 # 渣客女王(坦克): 快速推进, 战吼加速全队、E 斧击近战、副武器飞刀消耗。
@@ -230,6 +222,8 @@ rule "Boss - Junker Queen pattern":
     @Condition eventPlayer.getHero() == Hero.JUNKER_QUEEN
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if bossDistance() <= 5 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -256,6 +250,8 @@ rule "Boss - Hudson pattern":
     @Condition eventPlayer.getHero() == Hero.HUDSON
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if bossDistance() <= 8 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -284,6 +280,8 @@ rule "Boss - Symmetra pattern":
     @Condition eventPlayer.getHero() == Hero.SYMMETRA
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if bossDistance() <= 8:
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -309,6 +307,8 @@ rule "Boss - Symmetra turrets":
 
     wait(1.5, Wait.ABORT_WHEN_FALSE)
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget() and bossDistance() <= 20 and eventPlayer.getAbilityCharge(Button.ABILITY_1) > 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
             wait(2, Wait.ABORT_WHEN_FALSE)
@@ -325,6 +325,8 @@ rule "Boss - Symmetra turret recharge":
 
     wait(8, Wait.ABORT_WHEN_FALSE)
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         # 摄像头是充能技能, setAbilityCooldown 不会恢复层数, 用 setAbilityCharge 补层。
         if bossHasTarget() and eventPlayer.getAbilityCharge(Button.ABILITY_1) < 3:
             eventPlayer.setAbilityCharge(Button.ABILITY_1, eventPlayer.getAbilityCharge(Button.ABILITY_1) + 1)
@@ -341,6 +343,8 @@ rule "Boss - Mei pattern":
     @Condition eventPlayer.getHero() == Hero.MEI
 
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -386,12 +390,14 @@ rule "Boss - Kiriko pattern":
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossKirikoInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or (bossHasTarget() and bossDistance() <= 12)):
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             if len(bossKirikoInjuredAllies(25, 92)) > 0:
                 eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
             elif bossHasTarget():
-                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition()), 360)
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
             wait(0.3, Wait.ABORT_WHEN_FALSE)
             eventPlayer.forceButtonPress(Button.ABILITY_2)
             wait(0.8, Wait.ABORT_WHEN_FALSE)
@@ -406,11 +412,11 @@ rule "Boss - Kiriko pattern":
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             if bossHasTarget():
-                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition()), 360)
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
             wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-# 卢西奥(辅助): 出生默认加速歌, 不再按技能1切歌(避免切成治疗歌); 进入光环距离后固定站位, 按冷却强音。
+# 卢西奥(辅助): 进入光环距离后固定站位, 按冷却强音; 切歌由独立规则按随机间隔来回切换。
 rule "Boss - Lucio pattern":
     @Event eachPlayer
     @Team 1
@@ -418,8 +424,26 @@ rule "Boss - Lucio pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.LUCIO
+
     while true:
+        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
         wait(0.5, Wait.ABORT_WHEN_FALSE)
+
+
+# 卢西奥切歌(技能1 Crossfade): 每隔随机几秒按一次, 在治疗歌与加速歌之间来回切换。
+rule "Boss - Lucio crossfade":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getHero() == Hero.LUCIO
+
+    while true:
+        wait(random.uniform(3, 7), Wait.ABORT_WHEN_FALSE)
+        if not eventPlayer.isUsingUltimate():
+            eventPlayer.forceButtonPress(Button.ABILITY_1)

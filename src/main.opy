@@ -181,7 +181,7 @@ settings {
                 "health%": 110,
                 "enablePrimaryFire": true,
                 "enableAbility2": true,
-                "ability1Cooldown%": 100,
+                "ability1Cooldown%": 0,
                 "enableUlt": true
             },
             "venture": {

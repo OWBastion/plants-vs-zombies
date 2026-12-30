@@ -366,3 +366,5 @@ playervar Is_Third_Person
 playervar Is_Boss
 playervar Boss_Armor_Pool
 playervar Boss_Anchored
+playervar Boss_Target_Player
+playervar Boss_Target_Distance

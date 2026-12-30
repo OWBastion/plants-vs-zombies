@@ -92,11 +92,10 @@ def refreshTarget():
     @Name "//AI Refresh Target"
 
     # 小 BOSS 只找最近玩家交战, 不向脑子推进, 也不受"必须比僵尸更靠近脑子"的限制。
+    # 原生 getClosestPlayer 直接取最近的玩家, 省掉 filter + sorted(lambda) 的全量排序开销。
     if eventPlayer.Is_Boss:
-        eventPlayer.Visible_Target_Candidates = getLivingPlayers(getOppositeTeam(eventPlayer.getTeam())).filter(lambda player: player.hasSpawned() and not player.isDummy())
-        if len(eventPlayer.Visible_Target_Candidates) > 0:
-            eventPlayer.Chase_Target_Player = sorted(eventPlayer.Visible_Target_Candidates, lambda player: distance(eventPlayer, player))[0]
-        else:
+        eventPlayer.Chase_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        if eventPlayer.Chase_Target_Player != null and (not eventPlayer.Chase_Target_Player.isAlive() or not eventPlayer.Chase_Target_Player.hasSpawned()):
             eventPlayer.Chase_Target_Player = null
         return
 
