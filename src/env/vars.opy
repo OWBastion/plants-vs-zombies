@@ -164,6 +164,8 @@ enum Tech_Id:
     GIANT_SLAYER = 60
     UPPERCUT = 61
     NIMBLE_STRIKE = 62
+    # 63、64 为属性强化（生命汲取、全能吸血）的目录槽位。
+    INFERNAL_CONDUIT = 65
 
 # 新增标签必须在 feskaAddTempPool 里补一条对应 Health 类型的 addHealthPool 分支, 否则池不会被创建。
 enum Temp_Pool_Id:
@@ -322,3 +324,5 @@ playervar Is_Armor_Impact_Armed
 playervar Is_Mercy_Strike_Armed
 playervar Giant_Slayer_Modification_Id
 playervar Is_Third_Person
+# 炼狱导管: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表] 四列子数组, 只占 1 个玩家变量槽。
+playervar Conduit_Data

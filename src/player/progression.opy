@@ -94,6 +94,8 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
         if feskaDeathRattleFull():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DEATH_RATTLE)
+        if feskaConduitFull():
+            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.INFERNAL_CONDUIT)
         if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
         if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
@@ -226,6 +228,7 @@ rule "Feska - Initialize player":
     eventPlayer.Owned_Tech_Ids = []
     eventPlayer.Transmuted_Tech_Ids = []
     eventPlayer.Seen_Tech_Ids = []
+    eventPlayer.Conduit_Data = [[], [], [], []]
     eventPlayer.Bonus_By_Stat = [0, 0, 0, 0, 0, 0, 0, 0]
     # 首次生成时没有任何本模式生命池与 setMaxHealth 修改, 读取到的就是英雄原始生命组成。
     eventPlayer.Base_Health = eventPlayer.getMaxHealthOfType(Health.NORMAL)
@@ -645,6 +648,7 @@ rule "Feska - Wave end cleanup":
 #!include "feska/tech/giant_slayer.opy"
 #!include "feska/tech/uppercut.opy"
 #!include "feska/tech/nimble_strike.opy"
+#!include "feska/tech/infernal_conduit.opy"
 
 
 rule "Feska - Upgrade catalog":
@@ -713,7 +717,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_UPPERCUT,
         UPGRADE_ROW_NIMBLE_STRIKE,
         ["属性强化：生命汲取", "主武器、副武器与近战伤害的 {0}% 转化为自身治疗".format(FESKA_STAT_LIFESTEAL_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
-        ["属性强化：全能吸血", "对僵尸造成的伤害的 {0}% 转化为自身治疗（含技能）".format(FESKA_STAT_OMNIVAMP_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []]
+        ["属性强化：全能吸血", "对僵尸造成的伤害的 {0}% 转化为自身治疗（含技能）".format(FESKA_STAT_OMNIVAMP_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
+        UPGRADE_ROW_INFERNAL_CONDUIT
     ]
     Tech_Catalog_Indexes = []
     Stat_Catalog_Indexes = []
