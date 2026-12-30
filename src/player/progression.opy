@@ -716,8 +716,8 @@ rule "Feska - Upgrade catalog":
         UPGRADE_ROW_GIANT_SLAYER,
         UPGRADE_ROW_UPPERCUT,
         UPGRADE_ROW_NIMBLE_STRIKE,
-        ["属性强化：生命汲取", "主武器、副武器与近战伤害的 {0}% 转化为自身治疗".format(FESKA_STAT_LIFESTEAL_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
-        ["属性强化：全能吸血", "对僵尸造成的伤害的 {0}% 转化为自身治疗（含技能）".format(FESKA_STAT_OMNIVAMP_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
+        ["属性强化：生命汲取", "获得{0}%生命汲取".format(FESKA_STAT_LIFESTEAL_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
+        ["属性强化：全能吸血", "获得{0}%全能吸血".format(FESKA_STAT_OMNIVAMP_PERCENT), UPGRADE_KIND_STAT, 0, 1, 0, 0, 0, []],
         UPGRADE_ROW_INFERNAL_CONDUIT
     ]
     Tech_Catalog_Indexes = []
