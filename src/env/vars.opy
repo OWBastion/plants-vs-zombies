@@ -80,6 +80,7 @@ globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
 globalvar Boss_Spawn_Target_Wave
 globalvar Boss_Spawn_Candidates
+globalvar Boss_Start_Wave
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -228,8 +229,8 @@ enum Stat_Upgrade_Id:
 #!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
-# 属性强化波次从第 8 波开始: 4 个科技位到第 7 波选满, 第 8 波备战开始出属性强化牌。
-#!define BOSS_START_WAVE (MAX_TECH_COUNT * 2)
+# BOSS 起始波次由大厅设置决定(默认第 8 波, 临时测试设置, 后续正式方案定稿后收回常量)。
+#!define BOSS_START_WAVE Boss_Start_Wave
 #!define DIFFICULTY_DAMAGE_PERCENT [110, 125, 140, 160]
 #!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
 # 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
