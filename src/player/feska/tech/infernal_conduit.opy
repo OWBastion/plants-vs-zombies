@@ -18,7 +18,7 @@ globalvar Conduit_Col
 globalvar Conduit_Total_Stacks
 globalvar Conduit_Reduction
 
-#!define UPGRADE_ROW_INFERNAL_CONDUIT ["炼狱熔硫", "技能施加无限叠加的灼烧，持续{0}秒，每秒造成层数×{1} + 目标最大生命值{2}%的伤害，并缩短技能冷却时间".format(FESKA_CONDUIT_DURATION, FESKA_CONDUIT_BASE_DAMAGE, FESKA_CONDUIT_MAX_HEALTH_PERCENT), UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_INFERNAL_CONDUIT ["炼狱熔硫", "技能施加一层无限叠加的灼烧，在3秒内每秒造成10 + 2×波次伤害，并缩短技能冷却时间", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 # 每个玩家只对自己造成的灼烧计层与结算减 CD；ICD 外的命中叠 1 层并整组刷新到期时间。
 rule "Feska - Infernal conduit apply":
