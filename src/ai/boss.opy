@@ -497,27 +497,34 @@ rule "Boss - Heavy gunner pattern":
         wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-# 奥丽莎: 不按主辅攻击(不左键射击也不右键投能量标枪); 只用技能1强固防御、技能2标枪旋击和大招撼地猛刺。
-rule "Boss - Orisa pattern":
+# 奥丽莎: 不按主辅攻击(不左键射击也不右键投能量标枪); 技能1强固、技能2标枪旋击按条件一次性触发, 大招撼地猛刺走统一大招规则。
+rule "Boss - Orisa Fortify":
     @Event eachPlayer
     @Team 1
     @Condition eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.ORISA
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or (bossHasTarget() and bossDistance() <= 10))
 
-    while true:
-        eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
-        eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
-        eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-        if bossHasTarget():
-            if bossDistance() <= 7 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
-                eventPlayer.forceButtonPress(Button.ABILITY_2)
-                wait(0.4, Wait.ABORT_WHEN_FALSE)
-            if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or bossDistance() <= 10):
-                eventPlayer.forceButtonPress(Button.ABILITY_1)
-        wait(0.35, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_1)
+    waitUntil(eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0, 1.5)
+
+
+rule "Boss - Orisa Javelin Spin":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getHero() == Hero.ORISA
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition bossHasTarget() and bossDistance() <= 7
+
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    waitUntil(eventPlayer.getAbilityCooldown(Button.ABILITY_2) > 0, 1.5)
 
 
 # 西格玛: 不用左键超能之球; 用技能1动能俘获、技能2质量吸附(投石)和大招引力乱流。
