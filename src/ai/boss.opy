@@ -4,7 +4,7 @@
 # - 不额外 createDummy 抢英雄模型名额: 每波直接把本波第一只已刷出的普通僵尸晋升为 BOSS;
 # - 与普通僵尸共用配额: BOSS 在场时普通僵尸补到配额减 1, 总压力不变, BOSS 阵亡后不重复晋升并补回普通僵尸;
 # - 晋升时仅对该 BOSS 玩家放开武器/技能/大招开关, 按真实职责给普通僵尸提供坦克护甲/增伤/回血光环;
-# - 只找最近玩家交战和拖延, 不向脑子推进;
+# - 只找最近玩家交战和拖延, 不向脑子推进; 不在远距离用武器/技能大量消耗玩家;
 # - 技能与大招走各英雄的专属循环, 生命为本波普通僵尸缩放后的 10 倍, 受到伤害固定为 50%。
 
 # Boss_Target_Player / Boss_Target_Distance 由各 BOSS 循环每轮开头统一刷新一次, 分支里直接读缓存不重复算距离。
@@ -206,7 +206,7 @@ rule "Boss - Ramattra pattern":
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             else:
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                if bossDistance() <= 25 and not eventPlayer.isUsingAbility2():
+                if bossDistance() <= 14 and not eventPlayer.isUsingAbility2():
                     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
                 else:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -275,7 +275,7 @@ rule "Boss - Hudson pattern":
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                 eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
                 wait(2.05, Wait.ABORT_WHEN_FALSE)
-            elif bossDistance() <= 16:
+            elif bossDistance() <= 8:
                 eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
             else:
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -284,7 +284,7 @@ rule "Boss - Hudson pattern":
         wait(0.25, Wait.ABORT_WHEN_FALSE)
 
 
-# 秩序之光(输出): 摄像头骚扰、能量球远程输出。
+# 秩序之光(输出): 近距离光束与摄像头骚扰, 不蓄力远程发射能量球。
 rule "Boss - Symmetra pattern":
     @Event eachPlayer
     @Team 1
@@ -296,19 +296,12 @@ rule "Boss - Symmetra pattern":
     while true:
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
-        if bossHasTarget():
-            if bossDistance() <= 8:
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-            else:
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-                wait(0.65, Wait.ABORT_WHEN_FALSE)
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+        eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+        if bossHasTarget() and bossDistance() <= 8:
+            eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-            eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-        wait(0.2, Wait.ABORT_WHEN_FALSE)
+        wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
 rule "Boss - Symmetra turrets":
@@ -323,7 +316,7 @@ rule "Boss - Symmetra turrets":
     while true:
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
-        if bossHasTarget() and bossDistance() <= 20 and eventPlayer.getAbilityCharge(Button.ABILITY_1) > 0:
+        if bossHasTarget() and bossDistance() <= 12 and eventPlayer.getAbilityCharge(Button.ABILITY_1) > 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
             wait(2, Wait.ABORT_WHEN_FALSE)
         wait(1, Wait.ABORT_WHEN_FALSE)
@@ -347,7 +340,7 @@ rule "Boss - Symmetra turret recharge":
         wait(6, Wait.ABORT_WHEN_FALSE)
 
 
-# 美(输出): 技能1(ABILITY_1)是急冻冰箱, 技能2(ABILITY_2)才是冰墙; 低血开冰箱回血, 平时冰墙分割战场、冰霜/冰锥输出。
+# 美(输出): 技能1(ABILITY_1)是急冻冰箱, 技能2(ABILITY_2)才是冰墙; 低血开冰箱回血, 近距离冰墙分割战场、冰霜喷雾冻结, 不远程射冰锥。
 rule "Boss - Mei pattern":
     @Event eachPlayer
     @Team 1
@@ -359,33 +352,26 @@ rule "Boss - Mei pattern":
     while true:
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
+        eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
         if bossHasTarget():
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
                 # 急冻持续 4 秒且期间无法行动, 等满 4.2 秒再进入下一轮。
                 wait(4.2, Wait.ABORT_WHEN_FALSE)
-            elif bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+            elif bossDistance() <= 14 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
                 # 兼容冰墙预览确认模式: 补一次左键确认; 若已直接放置则只是空喷一下冰霜。
                 wait(0.3, Wait.ABORT_WHEN_FALSE)
                 eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
                 wait(0.9, Wait.ABORT_WHEN_FALSE)
+            elif bossDistance() <= 8:
+                eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
             else:
-                if bossDistance() <= 10:
-                    eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-                    eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-                else:
-                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                    # 冰锥前摇 0.4 秒、射速间隔 0.8 秒, 按攻击间隔节奏点射避免按键被前摇吞掉。
-                    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
-                    wait(0.85, Wait.ABORT_WHEN_FALSE)
+                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-            eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
         wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
@@ -478,19 +464,19 @@ rule "Boss - Melee bruiser pattern":
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
-            if eventPlayer.getHero() == Hero.REINHARDT and bossDistance() > 5 and bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+            if eventPlayer.getHero() == Hero.REINHARDT and bossDistance() > 5 and bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
             elif eventPlayer.getHero() == Hero.BRIGITTE:
-                if bossDistance() <= 16 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
                 elif bossDistance() <= 8 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
             elif eventPlayer.getHero() == Hero.WINSTON:
                 if bossDistance() <= 8 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
-                elif bossDistance() > 8 and bossDistance() <= 25 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                elif bossDistance() > 8 and bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
-            elif eventPlayer.getHero() == Hero.TORBJORN and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+            elif eventPlayer.getHero() == Hero.TORBJORN and bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
             if bossDistance() <= bossPrimaryRange(eventPlayer.getHero()):
                 eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
@@ -515,20 +501,20 @@ rule "Boss - Heavy gunner pattern":
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if eventPlayer.getHero() == Hero.DVA:
-                if bossDistance() <= 22 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.MAUGA:
-                if bossDistance() <= 16 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
-                elif bossDistance() > 10 and bossDistance() <= 25 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                elif bossDistance() > 6 and bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
             elif eventPlayer.getHero() == Hero.ORISA:
-                if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
                 if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.75 or bossDistance() <= 10):
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
             elif eventPlayer.getHero() == Hero.SIGMA:
-                if bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.ZARYA:
                 if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.75 or bossDistance() <= 12):
@@ -538,7 +524,7 @@ rule "Boss - Heavy gunner pattern":
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
                     wait(2, Wait.ABORT_WHEN_FALSE)
-                elif bossDistance() > 5 and bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                elif bossDistance() > 4 and bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
                     wait(0.8, Wait.ABORT_WHEN_FALSE)
@@ -564,10 +550,10 @@ rule "Boss - Doomfist pattern":
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget() and not eventPlayer.isUsingUltimate():
-            if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and bossDistance() <= 18 and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2():
+            if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and bossDistance() <= 14 and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                 eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-                wait(random.uniform(0.5, 1.1), Wait.IGNORE_CONDITION)
+                wait(random.uniform(0.4, 0.8), Wait.IGNORE_CONDITION)
                 eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
                 wait(0.6, Wait.ABORT_WHEN_FALSE)
             elif bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
@@ -605,7 +591,7 @@ rule "Boss - Diver pattern":
                     if eventPlayer.isAlive() and bossHasTarget():
                         eventPlayer.forceButtonPress(Button.ABILITY_1)
                     wait(0.5, Wait.ABORT_WHEN_FALSE)
-                elif bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                elif bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             else:
                 if bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
@@ -667,7 +653,7 @@ rule "Boss - Flanker pattern":
                 else:
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             else:
-                if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                if bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
                 if bossDistance() <= bossPrimaryRange(eventPlayer.getHero()):
                     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
@@ -678,7 +664,7 @@ rule "Boss - Flanker pattern":
         wait(0.3, Wait.ABORT_WHEN_FALSE)
 
 
-# 远程输出(76/索杰恩/卡西迪/艾什/堡垒/半藏/黑百合/回声/弗蕾娅/法老之鹰): 主武器持续射击或节奏点射/拉弓, 配各自直射/范围技能。
+# 远程输出(76/索杰恩/卡西迪/艾什/堡垒/半藏/黑百合/回声/弗蕾娅/法老之鹰): 不做远距离消耗, 贴近到 10 米内才用武器和爆发技能。
 rule "Boss - Ranged dps pattern":
     @Event eachPlayer
     @Team 1
@@ -692,34 +678,34 @@ rule "Boss - Ranged dps pattern":
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         if bossHasTarget():
             if eventPlayer.getHero() == Hero.SOLDIER:
-                if bossDistance() >= 6 and bossDistance() <= 26 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
+                if bossDistance() >= 5 and bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
                     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
                 if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.65 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.SOJOURN:
-                if bossDistance() <= 24 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.CASSIDY:
-                if bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 8 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.ASHE:
-                if bossDistance() <= 25 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 12 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.BASTION:
-                if bossDistance() <= 22 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
                     eventPlayer.forceButtonPress(Button.ABILITY_1)
                     wait(0.5, Wait.ABORT_WHEN_FALSE)
-                elif bossDistance() >= 10 and bossDistance() <= 22 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
+                elif bossDistance() >= 4 and bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
                     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
             elif eventPlayer.getHero() == Hero.WIDOWMAKER:
-                if bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                if bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getHero() == Hero.ECHO:
-                if bossDistance() <= 15 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+                if bossDistance() <= 8 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                     eventPlayer.forceButtonPress(Button.ABILITY_2)
-                    wait(1.8, Wait.ABORT_WHEN_FALSE)
-                elif bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and not eventPlayer.isUsingAbility2():
+                    wait(1.2, Wait.ABORT_WHEN_FALSE)
+                elif bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and not eventPlayer.isUsingAbility2():
                     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
                     wait(0.6, Wait.ABORT_WHEN_FALSE)
@@ -739,10 +725,14 @@ rule "Boss - Ranged dps pattern":
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
         wait(0.35, Wait.ABORT_WHEN_FALSE)
 
 
-# 支援型(安娜/巴蒂斯特/伊拉瑞/朱诺/禅雅塔/莫伊拉/天使): 输出同时保留各自招牌技能(睡针禁疗雷/维生力场/光塔/超能环/乱/黑球/手枪)。
+#!define bossSupportInjuredAllies(radius, hpPercent) (getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= radius and player.getHealth() <= player.getMaxHealth() * hpPercent))
+
+
+# 支援型(安娜/巴蒂斯特/伊拉瑞/朱诺/禅雅塔/莫伊拉/天使): 同雾子一样不用武器远程攻击玩家, 只治疗/增益/保护僵尸队友和近距离自保控制。
 rule "Boss - Support kit pattern":
     @Event eachPlayer
     @Team 1
@@ -754,47 +744,26 @@ rule "Boss - Support kit pattern":
     while true:
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
-        if bossHasTarget():
-            if eventPlayer.getHero() == Hero.ANA:
-                if bossDistance() <= 16 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_1)
-                    wait(0.6, Wait.ABORT_WHEN_FALSE)
-                if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-            elif eventPlayer.getHero() == Hero.BAPTISTE:
-                if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_1)
-                if (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.7 or bossDistance() <= 10) and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-            elif eventPlayer.getHero() == Hero.ILLARI:
-                if bossDistance() <= 7 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_1)
-                if bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-            elif eventPlayer.getHero() == Hero.JUNO:
-                if bossDistance() <= 18 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-            elif eventPlayer.getHero() == Hero.ZENYATTA:
-                if bossDistance() <= 24 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-                    wait(0.8, Wait.ABORT_WHEN_FALSE)
-            elif eventPlayer.getHero() == Hero.MOIRA:
-                if bossDistance() <= 20 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                    eventPlayer.forceButtonPress(Button.ABILITY_2)
-                    wait(0.2, Wait.IGNORE_CONDITION)
-                    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
-                    wait(0.8, Wait.ABORT_WHEN_FALSE)
-            if eventPlayer.getHero() == Hero.ILLARI:
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-                if bossDistance() <= bossPrimaryRange(eventPlayer.getHero()):
-                    eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-                    wait(0.5, Wait.IGNORE_CONDITION)
-                    eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-            elif bossDistance() <= bossPrimaryRange(eventPlayer.getHero()):
-                eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
-            else:
-                eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        else:
-            eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        wait(0.3, Wait.ABORT_WHEN_FALSE)
+        eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+        if eventPlayer.getHero() == Hero.ANA:
+            if bossHasTarget() and bossDistance() <= 6 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                eventPlayer.forceButtonPress(Button.ABILITY_1)
+                wait(0.6, Wait.ABORT_WHEN_FALSE)
+            if bossHasTarget() and bossDistance() <= 10 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                eventPlayer.forceButtonPress(Button.ABILITY_2)
+        elif eventPlayer.getHero() == Hero.BAPTISTE:
+            if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85 or len(bossSupportInjuredAllies(12, 85)) > 0):
+                eventPlayer.forceButtonPress(Button.ABILITY_1)
+            if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.7 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                eventPlayer.forceButtonPress(Button.ABILITY_2)
+        elif eventPlayer.getHero() == Hero.ILLARI:
+            if bossHasTarget() and bossDistance() <= 7 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+                eventPlayer.forceButtonPress(Button.ABILITY_1)
+            if len(bossSupportInjuredAllies(12, 85)) > 0 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                eventPlayer.forceButtonPress(Button.ABILITY_2)
+        elif eventPlayer.getHero() == Hero.MOIRA and len(bossSupportInjuredAllies(15, 92)) > 0:
+            Player_List = sorted(bossSupportInjuredAllies(15, 92), lambda player: player.getHealth() / player.getMaxHealth())
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
+            eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
+            wait(0.7, Wait.ABORT_WHEN_FALSE)
+        wait(0.6, Wait.ABORT_WHEN_FALSE)

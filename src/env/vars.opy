@@ -265,12 +265,12 @@ enum Stat_Upgrade_Id:
 #!define BOSS_ULT_INITIAL_DELAY 6
 #!define BOSS_ULT_INTERVAL 10
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
-# BOSS 的停步距离与主武器开火距离: 近战贴近, 远程在各自射程内停步; 卢西奥到光环距离后固定站位。
-#!define BOSS_HOLD_CLOSE_HEROES [Hero.DVA, Hero.DOOMFIST, Hero.ZARYA, Hero.WINSTON, Hero.REAPER, Hero.VENTURE, Hero.ROADHOG, Hero.MAUGA, Hero.HAZARD, Hero.TORBJORN]
-#!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.REINHARDT, Hero.BRIGITTE] else 4 if hero in BOSS_HOLD_CLOSE_HEROES else 7 if hero == Hero.MEI else 9 if hero == Hero.HUDSON else 11 if hero == Hero.SYMMETRA else 13 if hero == Hero.KIRIKO else 22 if hero in [Hero.HANZO, Hero.WIDOWMAKER] else 12 if hero == Hero.LUCIO else 13)
-#!define bossPrimaryRange(hero) (8 if hero == Hero.WINSTON else 5 if hero in [Hero.REINHARDT, Hero.BRIGITTE] else 4.5 if hero == Hero.TORBJORN else 13 if hero in [Hero.DVA, Hero.REAPER, Hero.ZARYA, Hero.ROADHOG, Hero.TRACER, Hero.MOIRA] else 16 if hero in [Hero.MAUGA, Hero.HAZARD, Hero.SOMBRA] else 30 if hero in [Hero.WIDOWMAKER, Hero.PHARAH] else 24)
-# 大招释放的最大交战距离: 避免统一大招规则在出生点远离玩家时放空; 范围型大招取贴身半径。
-#!define bossUltRange(hero) (10 if hero == Hero.LUCIO else 8 if hero == Hero.MAUGA else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.WINSTON] else 14 if hero in [Hero.JUNKER_QUEEN, Hero.REINHARDT, Hero.BRIGITTE, Hero.ZARYA, Hero.DOOMFIST, Hero.ROADHOG, Hero.TRACER, Hero.SOMBRA, Hero.GENJI] else 22 if hero in [Hero.HUDSON, Hero.KIRIKO] else 24 if hero in [Hero.SYMMETRA, Hero.MOIRA, Hero.SOLDIER, Hero.HANZO, Hero.SOJOURN] else 18 if hero in [Hero.MEI, Hero.PHARAH, Hero.MERCY, Hero.ILLARI, Hero.ASHE, Hero.BASTION] else 18)
+# BOSS 的停步距离与主武器开火距离: 不做远程消耗, 输出型贴近到 4~5 米交战、近战射程内开火; 支援型保持距离不射击玩家。
+#!define BOSS_HOLD_CLOSE_HEROES [Hero.DVA, Hero.DOOMFIST, Hero.ZARYA, Hero.WINSTON, Hero.REAPER, Hero.VENTURE, Hero.ROADHOG, Hero.MAUGA, Hero.HAZARD, Hero.TORBJORN, Hero.SIGMA, Hero.ORISA, Hero.GENJI, Hero.SOMBRA]
+#!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.REINHARDT, Hero.BRIGITTE] else 4 if hero in BOSS_HOLD_CLOSE_HEROES else 5 if hero in [Hero.HUDSON, Hero.MEI, Hero.HANZO, Hero.CASSIDY, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.PHARAH, Hero.TRACER, Hero.SOJOURN, Hero.ASHE, Hero.WIDOWMAKER, Hero.SYMMETRA] else 13 if hero == Hero.KIRIKO else 10 if hero == Hero.LUCIO else 8)
+#!define bossPrimaryRange(hero) (4.5 if hero == Hero.TORBJORN else 5 if hero in [Hero.REINHARDT, Hero.BRIGITTE] else 8 if hero in [Hero.WINSTON, Hero.GENJI, Hero.WIDOWMAKER] else 12 if hero == Hero.MAUGA else 9 if hero in [Hero.ROADHOG, Hero.REAPER, Hero.TRACER, Hero.PHARAH] else 10)
+# 大招释放的最大交战距离: 伤害型大招只在贴近后释放, 增益/治疗/视野类大招保留支援距离。
+#!define bossUltRange(hero) (15 if hero == Hero.KIRIKO else 14 if hero in [Hero.ZENYATTA, Hero.ASHE, Hero.WIDOWMAKER, Hero.SYMMETRA] else 12 if hero in [Hero.HANZO, Hero.MEI, Hero.BASTION, Hero.FREJA] else 8 if hero in [Hero.MAUGA, Hero.CASSIDY, Hero.TRACER, Hero.PHARAH, Hero.GENJI] else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.WINSTON] else 10)
 #!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.8)))
 
 #!define waveGrowthIndex() (zombieCurrentWave() - 1)
