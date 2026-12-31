@@ -420,7 +420,8 @@ settings {
             },
             "hudson": {
                 "health%": 100,
-                "movementSpeed%": 50
+                "movementSpeed%": 50,
+                "secondaryFireMaximumTime%": 300
             },
             "hazard": {
                 "enablePrimaryFire": false,

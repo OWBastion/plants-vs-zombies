@@ -89,6 +89,8 @@ rule "[Mode]: setup zombie heros":
     Zombie_Hero_Pool.append(Hero.MOIRA)
     Zombie_Hero_Pool.append(Hero.KIRIKO)
     Zombie_Hero_Pool.append(Hero.MERCY)
+    Zombie_Hero_Pool.append(Hero.HUDSON)
+    Zombie_Hero_Pool.append(Hero.MEI)
     if Difficulty_Level == 3:
         Zombie_Hero_Pool = Zombie_Hero_Pool.filter(lambda hero: hero not in HELL_EXCLUDED_AI_HEROES)
 
