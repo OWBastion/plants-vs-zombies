@@ -3,6 +3,7 @@
 #!define MODE_VERSION "v27.0101.2"
 
 #!define hudWaveRemaining() 100 * (Wave_Attack_Time_Left / Wave_Attack_Duration if Is_Attack_Phase else Wave_Prep_Time_Left / Wave_Prep_Duration)
+#!define hudWaveTimerText() ("击杀BOSS" if Is_Attack_Phase and Wave_Attack_Time_Left <= 0 and hasLivingBoss() else "{0}s".format(ceil(Wave_Attack_Time_Left if Is_Attack_Phase else Wave_Prep_Time_Left)))
 #!define hudWaveNumber() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define hudWaveLabel() ("第 {0}/∞ 波".format(hudWaveNumber()) if Endless_Enabled and hudWaveNumber() > Total_Wave_Count else "第 {0}/{1} 波".format(hudWaveNumber(), Total_Wave_Count))
 #!define HUD_LEFT_PAD "　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　"
@@ -30,7 +31,7 @@ rule "Hud text":
 
 rule "Players - HUD - Show round":
     hudSubheader(getAllPlayers(), "植物大战僵尸 PvE  {0}".format(MODE_VERSION), HudPosition.TOP, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
-    progressBarHud(getAllPlayers(), hudWaveRemaining(), "{0}  {1} {2}s".format(hudWaveLabel(), "进攻" if Is_Attack_Phase else "准备", ceil(Wave_Attack_Time_Left if Is_Attack_Phase else Wave_Prep_Time_Left)), HudPosition.TOP, 1, Color.RED if Is_Attack_Phase else Color.GREEN, Color.WHITE, ProgressHudReeval.VISIBILITY_VALUES_AND_COLOR)
+    progressBarHud(getAllPlayers(), hudWaveRemaining(), "{0}  {1} {2}".format(hudWaveLabel(), "进攻" if Is_Attack_Phase else "准备", hudWaveTimerText()), HudPosition.TOP, 1, Color.RED if Is_Attack_Phase else Color.GREEN, Color.WHITE, ProgressHudReeval.VISIBILITY_VALUES_AND_COLOR)
 
 
 rule "Players - HUD - Show own tech":
