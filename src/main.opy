@@ -424,7 +424,7 @@ settings {
                 "ability1Cooldown%": 50,
                 "ability2Cooldown%": 50,
                 "secondaryFireCooldown%": 50,
-                "secondaryFireMaximumTime%": 300
+                "挡雨伞最长时间": "300%"
             },
             "hazard": {
                 "enablePrimaryFire": false,
