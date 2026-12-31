@@ -618,3 +618,82 @@ rule "[ai]: Ashe Use Dynamite":
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
         loop()
+
+
+rule "[ai]: Hudson Use Umbrella":
+    @Event eachPlayer
+    @Team 1
+    @Hero hudson
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
+    @Condition eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition not eventPlayer.isUsingUltimate()
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+    waitUntil(eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) > 0, 8)
+
+
+rule "[ai]: Hudson Use Abilities":
+    @Event eachPlayer
+    @Team 1
+    @Hero hudson
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition not eventPlayer.isUsingUltimate()
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 or eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+        eventPlayer.forceButtonPress(Button.ABILITY_2)
+    else:
+        eventPlayer.forceButtonPress(Button.ABILITY_1)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
+rule "[ai]: Mei Use Cryo-Freeze":
+    @Event eachPlayer
+    @Team 1
+    @Hero mei
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
+    @Condition eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingUltimate()
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_1)
+    waitUntil(eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0, 5)
+
+
+rule "[ai]: Mei Use Ice Wall":
+    @Event eachPlayer
+    @Team 1
+    @Hero mei
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition not eventPlayer.isUsingUltimate()
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_2)
+    wait(0.3, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+    wait(1, Wait.ABORT_WHEN_FALSE)

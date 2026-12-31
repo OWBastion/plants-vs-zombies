@@ -232,7 +232,7 @@ rule "Boss - Junker Queen pattern":
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
 
 
-# 哈德逊(输出): 挡雨伞持续时间由游戏设置延长, 右键按冷却撑伞、E 大摆拳按冷却击退。
+# 哈德逊(输出): 挡雨伞持续时间由统一持续时间设置延长, 右键按冷却撑伞、E 大摆拳按冷却击退。
 rule "Boss - Hudson pattern":
     @Event eachPlayer
     @Team 1

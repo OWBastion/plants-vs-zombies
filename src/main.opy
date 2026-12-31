@@ -421,6 +421,9 @@ settings {
             "hudson": {
                 "health%": 100,
                 "movementSpeed%": 50,
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50,
                 "secondaryFireMaximumTime%": 300
             },
             "hazard": {
