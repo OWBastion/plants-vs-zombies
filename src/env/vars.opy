@@ -78,6 +78,8 @@ globalvar Boss_Player
 globalvar Boss_Spawned_Wave
 globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
+globalvar Boss_Support_Regen_At
+globalvar Boss_Lucio_Crossfade_At
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
