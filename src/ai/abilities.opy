@@ -43,6 +43,7 @@ rule "[ai]: Zombie Weapon Attack":
     @Condition eventPlayer.isDummy()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in ZOMBIE_WEAPON_MELEE_HEROES
+    @Condition not eventPlayer.Is_Boss
 
     if zombieWeaponInRange():
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
@@ -63,6 +64,7 @@ rule "[ai]: Mercy Use Blaster":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
 
     eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase, 999999986991104)
@@ -76,6 +78,7 @@ rule "[ai]: Use Hero Abilities":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.DVA, Hero.MAUGA, Hero.WINSTON, Hero.REINHARDT, Hero.HAZARD, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.REAPER, Hero.GENJI, Hero.TRACER, Hero.SOJOURN, Hero.ILLARI, Hero.BAPTISTE, Hero.JUNO, Hero.SIGMA, Hero.MOIRA, Hero.ANA]
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     if not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2() and not eventPlayer.isUsingUltimate():
@@ -105,6 +108,7 @@ rule "[ai]: Moira Use Biotic Orb":
     @Condition not eventPlayer.isUsingAbility1()
     @Condition not eventPlayer.isUsingAbility2()
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -141,6 +145,7 @@ rule "[ai]: Sombra Use Hack":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -157,6 +162,7 @@ rule "[ai]: Winston Use Barrier":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -173,6 +179,7 @@ rule "[ai]: Reinhardt Use Barrier":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
 
     if not zombieWeaponInRange():
         wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
@@ -191,6 +198,7 @@ rule "[ai]: Brigitte Use Barrier":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
 
     if not zombieWeaponInRange():
         wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
@@ -211,6 +219,7 @@ rule "[ai]: Orisa Use Ability 2":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -227,6 +236,7 @@ rule "[ai]: Zarya Use Barrier":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -243,6 +253,7 @@ rule "[ai]: Orisa Use Fortify":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -259,6 +270,7 @@ rule "[ai]: Cassidy Use Roll":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -306,6 +318,7 @@ rule "[ai]: Roadhog Use Breather":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.5
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -357,6 +370,7 @@ rule "[ai]: Torbjorn Use Overload":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -374,6 +388,7 @@ rule "[ai]: venture Use Ability 1":
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
     @Condition Is_Attack_Phase
     @Condition not zombieInMeleeRange()
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -411,6 +426,7 @@ rule "[ai]: Mercy Refill Ultimate":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.isUsingUltimate()
     @Condition eventPlayer.getUltCharge() < 100
+    @Condition not eventPlayer.Is_Boss
 
     wait(0.2, Wait.ABORT_WHEN_FALSE)
     eventPlayer.setUltCharge(100)
@@ -446,6 +462,7 @@ rule "[ai]: Pharah Use Ability 1":
     @Condition not eventPlayer.isInAir()
     @Condition Is_Attack_Phase
     @Condition distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -483,6 +500,7 @@ rule "[ai]: Doomfist Use Rocket Punch":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.isUsingAbility2()
     @Condition eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
@@ -506,6 +524,7 @@ rule "[ai]: Doomfist Use Power Block":
     @Condition not eventPlayer.isUsingUltimate()
     @Condition not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -521,6 +540,7 @@ rule "[ai]: Widowmaker Use Grappling Hook":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.isUsingAbility1()
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -537,6 +557,7 @@ rule "[ai]: Widowmaker Use Venom Mine":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -554,6 +575,7 @@ rule "[ai]: Hanzo Use Lunge":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.JUMP)
@@ -574,6 +596,7 @@ rule "[ai]: Mercy Valkyrie Flight":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.isUsingUltimate()
     @Condition (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() > AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS)
+    @Condition not eventPlayer.Is_Boss
 
     eventPlayer.startForcingButton(Button.JUMP)
     waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) <= AI_BRAIN_LAND_RADIUS), 20)
@@ -588,6 +611,7 @@ rule "[ai]: Ashe Use Dynamite":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+    @Condition not eventPlayer.Is_Boss
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_2)
