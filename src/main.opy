@@ -400,7 +400,7 @@ settings {
                 "ability1Cooldown%": 50,
                 "ability2Cooldown%": 50,
                 "secondaryFireCooldown%": 50,
-                "挡雨伞最长时间": "300%"
+                "挡雨伞持续时间倍率": "300%"
             },
             "hazard": {
                 "enablePrimaryFire": false,
