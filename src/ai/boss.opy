@@ -244,7 +244,7 @@ rule "Boss - Junker Queen pattern":
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
 
 
-# 哈德逊(输出): 挡雨伞持续时间由统一持续时间设置延长, 右键按冷却撑伞、E 大摆拳按冷却击退。
+# 哈德逊(输出): 挡雨伞持续时间由统一持续时间设置延长, 右键撑伞随机等待一段时间再收伞, E 大摆拳按冷却击退。
 rule "Boss - Hudson pattern":
     @Event eachPlayer
     @Team 1
@@ -259,6 +259,9 @@ rule "Boss - Hudson pattern":
             wait(0.9, Wait.ABORT_WHEN_FALSE)
         if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
             eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+            wait(random.uniform(2, 5), Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+            wait(0.5, Wait.ABORT_WHEN_FALSE)
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
