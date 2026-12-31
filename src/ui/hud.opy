@@ -30,7 +30,7 @@ rule "Hud text":
 
 
 rule "Players - HUD - Show round":
-    hudSubheader(getAllPlayers(), "植物大战僵尸 PvE  {0}".format(MODE_VERSION), HudPosition.TOP, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
+    hudSubheader(getAllPlayers(), "植物大战僵尸 PvE  {0} | 英杰植物交流群：445152554".format(MODE_VERSION), HudPosition.TOP, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
     progressBarHud(getAllPlayers(), hudWaveRemaining(), "{0}  {1} {2}".format(hudWaveLabel(), "进攻" if Is_Attack_Phase else "准备", hudWaveTimerText()), HudPosition.TOP, 1, Color.RED if Is_Attack_Phase else Color.GREEN, Color.WHITE, ProgressHudReeval.VISIBILITY_VALUES_AND_COLOR)
 
 
