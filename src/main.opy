@@ -517,7 +517,8 @@ settings {
             "mercy": {
                 "damageDealt%": 100,
                 "enableInfiniteAmmo": false,
-                "ability2Cooldown%": 8
+                "ability2Cooldown%": 8,
+                "ammoClipSize%": 134
             },
             "orisa": {
                 "projectileSpeed%": 130,
