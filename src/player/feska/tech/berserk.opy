@@ -18,11 +18,13 @@ rule "Feska - Berserk guard":
     eventPlayer.clearStatusEffect(Status.UNKILLABLE)
     if eventPlayer.isAlive() and eventPlayer.Is_Berserk == false and Is_Attack_Phase and Tech_Id.BERSERK in eventPlayer.Owned_Tech_Ids and eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25:
         eventPlayer.Is_Berserk = true
-        eventPlayer.setMaxHealth(feskaBerserkPercent(eventPlayer))
-        # setMaxHealth 下一帧才生效; 填满时读游戏内的实际最大生命, 不用属性反推的点数。
-        wait()
-        eventPlayer.setHealth(eventPlayer.getMaxHealth())
-        # 禁疗: 挡掉英雄治疗与模式治疗动作; setHealth 与生命池创建不受影响。
+        # 不可恢复生命池: 池随伤害耗尽后消失, 不改最大生命值, 亡语按死亡瞬间的 getMaxHealth() 结算不会被放大。
+        Target_Player = eventPlayer
+        Temp_Pool_Tag = Temp_Pool_Id.BERSERK
+        Temp_Pool_Amount = ceil(feskaBerserkPool(eventPlayer))
+        Temp_Pool_Expire = 0
+        feskaAddTempPool()
+        # 禁疗: 挡掉英雄治疗与模式治疗动作; 生命池创建不受影响。
         eventPlayer.setHealingReceived(0)
         eventPlayer.stopForcingThrottle()
         smallMessage(eventPlayer, "狂战士之魂：无法被治疗，每秒损失生命")

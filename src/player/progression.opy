@@ -36,8 +36,9 @@ def feskaStopBerserk():
 
     if Target_Player.Is_Berserk == true:
         Target_Player.Is_Berserk = false
-        Target_Player.setMaxHealth(feskaHealthPercent(Target_Player))
         Target_Player.setHealingReceived(100 + 10 * Target_Player.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
+    Temp_Pool_Tag = Temp_Pool_Id.BERSERK
+    feskaClearTempPoolsByTag()
 
 
 def feskaApplyOnePunchAttackLocks():

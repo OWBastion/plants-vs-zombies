@@ -184,6 +184,7 @@ enum Temp_Pool_Id:
     REACTIVE
     STEADFAST
     PAINFUL_HEALING
+    BERSERK
 
 enum Stat_Upgrade_Id:
     DAMAGE = 7
@@ -220,8 +221,8 @@ enum Stat_Upgrade_Id:
 #!define feskaHealthPercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH])
 #!define feskaMaxHealth(p) (p.Base_Max_Health * (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR])
 #!define feskaReactiveArmor(p) ceil(100 + feskaMaxHealth(p) * 0.1)
-# setMaxHealth 按英雄原始最大生命的百分比设置且生命池另行叠加, 因此百分比里含生命池的 10 倍补偿。
-#!define feskaBerserkPercent(p) (1100 + 11 * p.Bonus_By_Stat[Stat_Bonus.HEALTH] + 1000 * (p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR]) / p.Base_Max_Health)
+# 狂战士之魂: 1000% 额外不可恢复生命池; 自损按 11 倍最大生命值(基础 + 额外池)的 10% 计。
+#!define feskaBerserkPool(p) (10 * feskaMaxHealth(p))
 #!define feskaBerserkMaxHealth(p) (11 * feskaMaxHealth(p))
 #!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent)
 #!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))

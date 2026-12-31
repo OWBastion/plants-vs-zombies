@@ -20,6 +20,8 @@ def feskaAddTempPool():
             Target_Player.addHealthPool(Health.ARMOR, Temp_Pool_Amount, true, false)
         elif Temp_Pool_Tag == Temp_Pool_Id.PAINFUL_HEALING:
             Target_Player.addHealthPool(Health.NORMAL, Temp_Pool_Amount, true, false)
+        elif Temp_Pool_Tag == Temp_Pool_Id.BERSERK:
+            Target_Player.addHealthPool(Health.NORMAL, Temp_Pool_Amount, false, false)
         # 上面必须覆盖全部标签。漏配时 getLastCreatedHealthPool() 会拿到上一个池,
         Target_Player.Temp_Pool_Ids.append(Temp_Pool_Tag)
         Target_Player.Temp_Pool_Handles.append(getLastCreatedHealthPool())
