@@ -265,12 +265,11 @@ enum Stat_Upgrade_Id:
 #!define BOSS_ULT_INITIAL_DELAY 6
 #!define BOSS_ULT_INTERVAL 10
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
-# BOSS 的停步距离与主武器开火距离: 不做远程消耗, 输出型贴近到 4~5 米交战、近战射程内开火; 支援型保持距离不射击玩家。
-#!define BOSS_HOLD_CLOSE_HEROES [Hero.DVA, Hero.DOOMFIST, Hero.ZARYA, Hero.WINSTON, Hero.REAPER, Hero.VENTURE, Hero.ROADHOG, Hero.MAUGA, Hero.HAZARD, Hero.TORBJORN, Hero.SIGMA, Hero.ORISA, Hero.GENJI, Hero.SOMBRA]
-#!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.JUNKER_QUEEN, Hero.REINHARDT, Hero.BRIGITTE] else 4 if hero in BOSS_HOLD_CLOSE_HEROES else 5 if hero in [Hero.HUDSON, Hero.MEI, Hero.HANZO, Hero.CASSIDY, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.PHARAH, Hero.TRACER, Hero.SOJOURN, Hero.ASHE, Hero.WIDOWMAKER, Hero.SYMMETRA] else 13 if hero == Hero.KIRIKO else 10 if hero == Hero.LUCIO else 8)
-#!define bossPrimaryRange(hero) (4.5 if hero == Hero.TORBJORN else 5 if hero in [Hero.REINHARDT, Hero.BRIGITTE] else 8 if hero in [Hero.WINSTON, Hero.GENJI, Hero.WIDOWMAKER] else 12 if hero == Hero.MAUGA else 9 if hero in [Hero.ROADHOG, Hero.REAPER, Hero.TRACER, Hero.PHARAH] else 10)
-# 大招释放的最大交战距离: 伤害型大招只在贴近后释放, 增益/治疗/视野类大招保留支援距离。
-#!define bossUltRange(hero) (15 if hero == Hero.KIRIKO else 14 if hero in [Hero.ZENYATTA, Hero.ASHE, Hero.WIDOWMAKER, Hero.SYMMETRA] else 12 if hero in [Hero.HANZO, Hero.MEI, Hero.BASTION, Hero.FREJA] else 8 if hero in [Hero.MAUGA, Hero.CASSIDY, Hero.TRACER, Hero.PHARAH, Hero.GENJI] else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.WINSTON] else 10)
+# BOSS 停步距离只控制走位靠近到哪停下, 按不按主辅武器由各英雄的循环单独控制。
+#!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.REINHARDT] else 2 if hero in [Hero.JUNKER_QUEEN, Hero.BRIGITTE] else 3 if hero in [Hero.DOOMFIST, Hero.GENJI] else 4 if hero in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN] else 5 if hero in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY] else 6 if hero in [Hero.ZARYA, Hero.HUDSON] else 7 if hero == Hero.MEI else 8 if hero in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA] else 13 if hero == Hero.KIRIKO else 12 if hero == Hero.ANA else 11 if hero in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH] else 10)
+# 不自动按大招的 BOSS: 秩序之光按要求不开大; 回声人格复制不开放; 堡垒/76/索杰恩/路霸大招依赖主辅射击或等于远程扫射, 与禁主辅冲突; D.VA 自毁会下机甲且高爆伤, 改走矩阵流。
+#!define BOSS_NO_ULT_HEROES [Hero.ECHO, Hero.SYMMETRA, Hero.DVA, Hero.ROADHOG, Hero.SOLDIER, Hero.SOJOURN, Hero.BASTION, Hero.PHARAH]
+#!define bossUltRange(hero) (20 if hero == Hero.WIDOWMAKER else 18 if hero == Hero.MEI else 15 if hero == Hero.KIRIKO else 14 if hero in [Hero.JUNKER_QUEEN, Hero.JUNO, Hero.ILLARI, Hero.MERCY, Hero.CASSIDY, Hero.ASHE, Hero.HANZO, Hero.FREJA, Hero.DOOMFIST] else 13 if hero == Hero.ZARYA else 12 if hero in [Hero.ANA, Hero.BAPTISTE, Hero.SOMBRA, Hero.SIGMA, Hero.GENJI] else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.ORISA] else 10)
 #!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.8)))
 
 #!define waveGrowthIndex() (zombieCurrentWave() - 1)

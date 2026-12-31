@@ -354,7 +354,6 @@ rule "[ai]: Junker Queen Use Secondary Fire":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.Chase_Target_Player != null
     @Condition eventPlayer.Chase_Target_Player.isAlive()
-    @Condition distance(eventPlayer, eventPlayer.Chase_Target_Player) <= 12
 
     wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
