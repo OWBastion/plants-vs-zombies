@@ -335,8 +335,10 @@ playervar Is_Berserk
 playervar Is_Berserk_Guard_Armed
 playervar Heartsteel_Stacks
 playervar Tech_Effect_Ids
-playervar Victory_Will_Effect_End
-playervar Radiant_Aura_Until
+# 共享无敌特效: 可见性由 Invincible_Effect_Until 时间戳持续重估(胜利意志、神圣光辉及后续无敌科技共用)。
+# Invincible_Effect_Ids 按顺序存 [视觉句柄, 音效句柄]: 视觉每个玩家建一份, 音效只给拥有无敌科技的玩家补建。
+playervar Invincible_Effect_Until
+playervar Invincible_Effect_Ids
 playervar Temp_Pool_Ids
 playervar Temp_Pool_Handles
 playervar Temp_Pool_Expire_At

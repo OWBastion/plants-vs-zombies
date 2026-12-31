@@ -12,7 +12,11 @@ rule "Feska - Radiant light":
     wait(6, Wait.ABORT_WHEN_FALSE)
     # 15 米内所有友方(含持有者)获得 2.5 秒无敌。setStatusEffect 只叠加时长,
     # 不会清除其他来源的无敌; 不要求视线, 与卡面"15 米内所有友方"一致。
-    getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and distance(player, eventPlayer) <= 15).setStatusEffect(eventPlayer, Status.INVINCIBLE, 2.5)
-    eventPlayer.Radiant_Aura_Until = getTotalTimeElapsed() + 2.5
+    # 群体无敌: 每个实际获得无敌的队友都要抬高自己的共享无敌特效时间戳, 否则只有持有者能看到特效。
+    # 持有者自身也在列表内, 且只有科技拥有者才有音效句柄, 所以音效只在持有者身上播放。
+    Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and distance(player, eventPlayer) <= 15)
+    Player_List.setStatusEffect(eventPlayer, Status.INVINCIBLE, 2.5)
+    for Loop_Index in range(len(Player_List)):
+        Player_List[Loop_Index].Invincible_Effect_Until = max(Player_List[Loop_Index].Invincible_Effect_Until, getTotalTimeElapsed() + 2.5)
     if ruleCondition:
         loop()

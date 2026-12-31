@@ -42,8 +42,8 @@ def feskaPandoraReroll():
     for Loop_Index in range(len(Pandora_Owner.Tech_Effect_Ids)):
         destroyEffect(Pandora_Owner.Tech_Effect_Ids[Loop_Index])
     Pandora_Owner.Tech_Effect_Ids = []
-    Pandora_Owner.Radiant_Aura_Until = 0
-    Pandora_Owner.Victory_Will_Effect_End = 0
+    # 共享无敌特效实体不随科技销毁, 只清零可见时间戳。
+    Pandora_Owner.Invincible_Effect_Until = 0
     Pandora_Owner.Missing_Health_Percent = 0
     Pandora_Owner.Is_Alone = false
     Pandora_Owner.Is_Resolute = false

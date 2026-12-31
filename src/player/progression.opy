@@ -177,19 +177,13 @@ def feskaRefreshInvalidCards():
 def feskaCreateTechEffect():
     @Name "Feska - create tech effect"
 
+    # 无敌类科技不在这里建特效: 共用初始化时按玩家只建一次的 Invincible_Effect_Ids,
+    # 各科技只负责抬高 Invincible_Effect_Until。
     if Granted_Tech_Id == Tech_Id.BERSERK:
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and Target_Player.Is_Berserk else [], Effect.WINSTON_PRIMAL_RAGE, Color.RED, Target_Player, 1, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
-    elif Granted_Tech_Id == Tech_Id.VICTORY_WILL:
-        createEffect(getPlayers(Team.2) if isGameInProgress() and Target_Player.isAlive() and getTotalTimeElapsed() < Target_Player.Victory_Will_Effect_End and Target_Player.hasStatusEffect(Status.INVINCIBLE) else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, Target_Player, 1, EffectReeval.VISIBILITY)
-        Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
     elif Granted_Tech_Id == Tech_Id.LONE_WOLF:
         createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and Target_Player.Is_Alone else [], Effect.MERCY_DAMAGE_BOOSTED, Color.BLUE, Target_Player, 1, EffectReeval.VISIBILITY)
-        Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
-    elif Granted_Tech_Id == Tech_Id.RADIANT:
-        createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and getTotalTimeElapsed() < Target_Player.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, Target_Player, 15, EffectReeval.VISIBILITY)
-        Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
-        createEffect(getPlayers(Team.2) if isGameInProgress() and Is_Attack_Phase and Target_Player.isAlive() and getTotalTimeElapsed() < Target_Player.Radiant_Aura_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED_SOUND, Color.YELLOW, Target_Player, 15, EffectReeval.VISIBILITY)
         Target_Player.Tech_Effect_Ids.append(getLastCreatedEntity())
 
 
@@ -264,7 +258,8 @@ rule "Feska - Initialize player":
     eventPlayer.Temp_Pool_Handles = []
     eventPlayer.Temp_Pool_Expire_At = []
     eventPlayer.Victory_Will_Used_This_Wave = false
-    eventPlayer.Victory_Will_Effect_End = 0
+    eventPlayer.Invincible_Effect_Until = 0
+    eventPlayer.Invincible_Effect_Ids = null
     eventPlayer.Tech_Effect_Ids = []
     eventPlayer.Missing_Health_Percent = 0
     eventPlayer.Is_Resolute = false
@@ -289,6 +284,39 @@ rule "Feska - Initialize player":
     Target_Player = eventPlayer
     feskaBuildBasePool()
     eventPlayer.Is_Initialized = true
+
+
+rule "Feska - Initialize invincible effect":
+    @Event eachPlayer
+    @Team 2
+    @Condition not eventPlayer.isDummy()
+    @Condition eventPlayer.Is_Initialized
+    @Condition eventPlayer.hasSpawned()
+    @Condition eventPlayer.isAlive()
+    @Condition eventPlayer.Invincible_Effect_Ids == null
+
+    # 共享无敌特效: 每个玩家只创建一次视觉特效, 可见性由 Invincible_Effect_Until 变量持续重估;
+    # 胜利意志、神圣光辉等只抬高时间戳, 不再各自创建/销毁特效。
+    # 半径 200 与 VISIBILITY_POSITION_AND_RADIUS 对齐 Bastion 单体(胜利意志)与群体(向我靠拢)无敌事件的写法:
+    # 群体无敌是每个实际获得无敌的玩家各显示一份自己的视觉特效, 而不是只给施法者挂一份。
+    createEffect(getPlayers(Team.2) if Is_Attack_Phase and eventPlayer.isAlive() and getTotalTimeElapsed() < eventPlayer.Invincible_Effect_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED, Color.YELLOW, eventPlayer, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    eventPlayer.Invincible_Effect_Ids = [getLastCreatedEntity()]
+
+
+rule "Feska - Initialize invincible sound":
+    @Event eachPlayer
+    @Team 2
+    @Condition not eventPlayer.isDummy()
+    @Condition eventPlayer.Invincible_Effect_Ids != null
+    @Condition len(eventPlayer.Invincible_Effect_Ids) < 2
+    @Condition eventPlayer.hasSpawned()
+    @Condition eventPlayer.isAlive()
+    @Condition (Tech_Id.VICTORY_WILL in eventPlayer.Owned_Tech_Ids or Tech_Id.RADIANT in eventPlayer.Owned_Tech_Ids)
+
+    # 音效只在科技拥有者身上: 只有拿到无敌类科技的玩家才补建一次共享音效句柄(同一玩家多个无敌科技共用),
+    # 可见性直接复用 Invincible_Effect_Until, 不另设音效时间戳。新增无敌科技时把它的 Tech_Id 加进上面的拥有条件。
+    createEffect(getPlayers(Team.2) if Is_Attack_Phase and eventPlayer.isAlive() and getTotalTimeElapsed() < eventPlayer.Invincible_Effect_Until else [], Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED_SOUND, Color.YELLOW, eventPlayer, 200, EffectReeval.VISIBILITY_POSITION_AND_RADIUS)
+    eventPlayer.Invincible_Effect_Ids.append(getLastCreatedEntity())
 
 
 rule "Feska - Release player modifier":
@@ -317,6 +345,11 @@ rule "Feska - Release player modifier":
     for Loop_Index in range(len(eventPlayer.Tech_Effect_Ids)):
         destroyEffect(eventPlayer.Tech_Effect_Ids[Loop_Index])
     eventPlayer.Tech_Effect_Ids = []
+    if eventPlayer.Invincible_Effect_Ids != null:
+        for Loop_Index in range(len(eventPlayer.Invincible_Effect_Ids)):
+            destroyEffect(eventPlayer.Invincible_Effect_Ids[Loop_Index])
+        eventPlayer.Invincible_Effect_Ids = null
+    eventPlayer.Invincible_Effect_Until = 0
     if Tech_Id.SHIELD in eventPlayer.Owned_Tech_Ids:
         # 这里的外层循环用 Loop_Index, 池表子程序内部用 Pool_Index, 两者不会互相覆盖。
         Player_List = getPlayers(Team.2)
@@ -572,7 +605,7 @@ rule "Feska - Invalidate hero on death":
     eventPlayer.Is_Choice_Locked = false
     eventPlayer.Is_Armor_Impact_Armed = false
     eventPlayer.Is_Mercy_Strike_Armed = false
-    eventPlayer.Victory_Will_Effect_End = 0
+    eventPlayer.Invincible_Effect_Until = 0
 
 
 rule "Feska - Wave start":

@@ -15,5 +15,5 @@ rule "Feska - Victory will":
     eventPlayer.Victory_Will_Used_This_Wave = true
     heal(eventPlayer, eventPlayer, eventPlayer.getMaxHealth())
     eventPlayer.setStatusEffect(eventPlayer, Status.INVINCIBLE, 8)
-    eventPlayer.Victory_Will_Effect_End = getTotalTimeElapsed() + 8
+    eventPlayer.Invincible_Effect_Until = max(eventPlayer.Invincible_Effect_Until, getTotalTimeElapsed() + 8)
     smallMessage(eventPlayer, "胜利意志：8 秒无敌")
