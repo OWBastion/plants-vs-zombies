@@ -15,5 +15,7 @@ rule "Feska - Victory will":
     eventPlayer.Victory_Will_Used_This_Wave = true
     heal(eventPlayer, eventPlayer, eventPlayer.getMaxHealth())
     eventPlayer.setStatusEffect(eventPlayer, Status.INVINCIBLE, 8)
-    eventPlayer.Invincible_Effect_Until = max(eventPlayer.Invincible_Effect_Until, getTotalTimeElapsed() + 8)
+    # 不写 max(原值, now + 8): wright 会把它编译成工坊导入不接受的「修改玩家变量 → 较大」操作。
+    if getTotalTimeElapsed() + 8 > eventPlayer.Invincible_Effect_Until:
+        eventPlayer.Invincible_Effect_Until = getTotalTimeElapsed() + 8
     smallMessage(eventPlayer, "胜利意志：8 秒无敌")

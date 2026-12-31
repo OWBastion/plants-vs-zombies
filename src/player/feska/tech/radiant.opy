@@ -17,6 +17,8 @@ rule "Feska - Radiant light":
     Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy() and distance(player, eventPlayer) <= 15)
     Player_List.setStatusEffect(eventPlayer, Status.INVINCIBLE, 2.5)
     for Loop_Index in range(len(Player_List)):
-        Player_List[Loop_Index].Invincible_Effect_Until = max(Player_List[Loop_Index].Invincible_Effect_Until, getTotalTimeElapsed() + 2.5)
+        # 先比较再赋值: 不写 max(原值, ...), 避免 wright 生成工坊导入不接受的「修改玩家变量 → 较大」操作。
+        if getTotalTimeElapsed() + 2.5 > Player_List[Loop_Index].Invincible_Effect_Until:
+            Player_List[Loop_Index].Invincible_Effect_Until = getTotalTimeElapsed() + 2.5
     if ruleCondition:
         loop()
