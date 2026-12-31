@@ -249,8 +249,8 @@ enum Stat_Upgrade_Id:
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
 #!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
-# 场上有存活 BOSS 时波次不因倒计时归零而结束, 普通僵尸持续复活; BOSS 阵亡或句柄失效(不在存活列表)后恢复正常收尾。
-#!define hasLivingBoss() (Boss_Player != null and Boss_Player in getLivingPlayers(Team.1))
+# 场上有已重生(存活且在场)的 BOSS 时波次不因倒计时归零而结束; BOSS 阵亡或被卡掉未重生后恢复正常收尾。
+#!define hasLivingBoss() (Boss_Player != null and Boss_Player.hasSpawned())
 
 # 小 BOSS: 每波钦定第一只已刷出的普通僵尸为 BOSS, 按英雄职责给全队僵尸提供一种角色光环。
 #!define BOSS_ROLE_TANK 0

@@ -97,7 +97,7 @@ rule "Boss - Defeated":
 rule "Boss - Reconcile missing boss":
     @Condition isGameInProgress()
     @Condition Boss_Player != null
-    @Condition Boss_Player not in getLivingPlayers(Team.1)
+    @Condition not Boss_Player.hasSpawned()
 
     if Boss_Damage_Modification_Id != null:
         stopDamageModification(Boss_Damage_Modification_Id)
