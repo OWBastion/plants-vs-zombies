@@ -80,6 +80,8 @@ globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
 globalvar Boss_Support_Regen_At
 globalvar Boss_Lucio_Crossfade_At
+# 普通僵尸下次允许放大招的时间点(按 getTotalTimeElapsed 计时, 跨波无需重置); 追加在全局变量末尾以免改变已有变量槽位。
+globalvar Zombie_Ult_Next_At
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -247,6 +249,8 @@ enum Stat_Upgrade_Id:
 #!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
 #!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
+# 场上有存活 BOSS 时波次不因倒计时归零而结束, 普通僵尸持续复活; BOSS 阵亡后恢复正常收尾。
+#!define hasLivingBoss() (Boss_Player != null and Boss_Player.isAlive())
 
 # 小 BOSS: 每波钦定第一只已刷出的普通僵尸为 BOSS, 按英雄职责给全队僵尸提供一种角色光环。
 #!define BOSS_ROLE_TANK 0

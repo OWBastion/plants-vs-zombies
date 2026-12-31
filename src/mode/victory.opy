@@ -22,6 +22,7 @@ rule "Barrier - Win":
     @Condition Is_Attack_Phase
     @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
+    @Condition not hasLivingBoss()
     @Condition getNumberOfLivingPlayers(Team.2) > 0
 
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)

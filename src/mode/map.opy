@@ -105,7 +105,8 @@ rule "[Mode]: Spawn Teleport":
         eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
         eventPlayer.stopForcingThrottle()
         eventPlayer.clearStatusEffect(Status.ROOTED)
-        if eventPlayer.getTeam() == Team.1 and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0):
+        # BOSS 不自动复活; BOSS 存活期间普通僵尸即使倒计时归零也保持复活。
+        if eventPlayer.getTeam() == Team.1 and not eventPlayer.Is_Boss and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0 or hasLivingBoss()):
             eventPlayer.enableRespawn()
         # 实测请求值比实际复活等待多约 2 秒: 5 -> 约 3 秒, 3 -> 约 1 秒
         eventPlayer.setRespawnTime(zombieRespawnTime())

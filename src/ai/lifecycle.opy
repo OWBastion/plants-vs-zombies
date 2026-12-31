@@ -6,7 +6,8 @@ globalvar Zombie_Refill_Hero_Index
 
 #!define AI_PRELOAD_INTERVAL 0.16
 
-#!define zombieSpawnWindow() (Wave_Attack_Time_Left > 10 if Is_Attack_Phase else not isAssemblingHeroes())
+# BOSS 存活时普通僵尸的补生成窗口不受最后 10 秒与倒计时归零限制, BOSS 阵亡后立即关闭。
+#!define zombieSpawnWindow() ((Wave_Attack_Time_Left > 10 or hasLivingBoss()) if Is_Attack_Phase else not isAssemblingHeroes())
 # 死亡的机器人仍占位，留给自动复活。小 BOSS 与普通僵尸共用配额, 普通僵尸只填满配额减去 BOSS 的位置。
 #!define zombieNormalCount() len(getPlayers(Team.1).filter(lambda player: not player.Is_Boss))
 #!define zombieNeedsSpawn() (zombieNormalCount() < zombieNormalQuotaNow())

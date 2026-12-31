@@ -50,7 +50,8 @@ rule "Players - Round Attack End":
     @Condition Current_Wave < waveProgressionLimit()
     @Condition Is_Attack_Phase
 
-    waitUntil(Wave_Attack_Time_Left <= 0, Wave_Attack_Duration * 2)
+    # BOSS 存活时即使倒计时归零也不结束本波, 等 BOSS 阵亡后再停止复活并清场; 超时上限放到无限避免兜底提前结算。
+    waitUntil(Wave_Attack_Time_Left <= 0 and not hasLivingBoss(), 999999986991104)
     Wave_Attack_Time_Left = 0
     getPlayers(Team.1).disableRespawn()
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
@@ -72,5 +73,6 @@ rule "Players - Final Wave Stop Respawn":
     @Condition Is_Attack_Phase
     @Condition Current_Wave == waveProgressionLimit()
     @Condition Wave_Attack_Time_Left == 0
+    @Condition not hasLivingBoss()
 
     getPlayers(Team.1).disableRespawn()
