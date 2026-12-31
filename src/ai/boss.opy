@@ -93,6 +93,18 @@ rule "Boss - Defeated":
             Player_List[Loop_Index].Boss_Armor_Pool = null
 
 
+# BOSS 机器人被引擎卡掉/回收时不会触发 playerDied, 清理残留的 Boss_Player 与增伤修改器, 让波次按无 BOSS 正常结束。
+rule "Boss - Reconcile missing boss":
+    @Condition isGameInProgress()
+    @Condition Boss_Player != null
+    @Condition Boss_Player not in getLivingPlayers(Team.1)
+
+    if Boss_Damage_Modification_Id != null:
+        stopDamageModification(Boss_Damage_Modification_Id)
+        Boss_Damage_Modification_Id = null
+    Boss_Player = null
+
+
 rule "Boss - Refill ultimate":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
