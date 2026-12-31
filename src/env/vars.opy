@@ -267,8 +267,8 @@ enum Stat_Upgrade_Id:
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
 # BOSS 停步距离只控制走位靠近到哪停下, 按不按主辅武器由各英雄的循环单独控制。
 #!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.REINHARDT] else 2 if hero in [Hero.JUNKER_QUEEN, Hero.BRIGITTE] else 3 if hero in [Hero.DOOMFIST, Hero.GENJI] else 4 if hero in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN] else 5 if hero in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY] else 6 if hero in [Hero.ZARYA, Hero.HUDSON] else 7 if hero == Hero.MEI else 8 if hero in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA] else 13 if hero == Hero.KIRIKO else 12 if hero == Hero.ANA else 11 if hero in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH] else 10)
-# 不自动按大招的 BOSS: 秩序之光按要求不开大; 回声人格复制不开放; 堡垒/76/索杰恩/路霸大招依赖主辅射击或等于远程扫射, 与禁主辅冲突; D.VA 自毁会下机甲且高爆伤, 改走矩阵流。
-#!define BOSS_NO_ULT_HEROES [Hero.ECHO, Hero.SYMMETRA, Hero.DVA, Hero.ROADHOG, Hero.SOLDIER, Hero.SOJOURN, Hero.BASTION, Hero.PHARAH]
+# 不自动按大招的 BOSS: 回声人格复制不开放; 堡垒/76/索杰恩/路霸大招依赖主辅射击或等于远程扫射, 与禁主辅冲突; D.VA 自毁会下机甲且高爆伤, 改走矩阵流。
+#!define BOSS_NO_ULT_HEROES [Hero.ECHO, Hero.DVA, Hero.ROADHOG, Hero.SOLDIER, Hero.SOJOURN, Hero.BASTION, Hero.PHARAH]
 #!define bossUltRange(hero) (20 if hero == Hero.WIDOWMAKER else 18 if hero == Hero.MEI else 15 if hero == Hero.KIRIKO else 14 if hero in [Hero.JUNKER_QUEEN, Hero.JUNO, Hero.ILLARI, Hero.MERCY, Hero.CASSIDY, Hero.ASHE, Hero.HANZO, Hero.FREJA, Hero.DOOMFIST] else 13 if hero == Hero.ZARYA else 12 if hero in [Hero.ANA, Hero.BAPTISTE, Hero.SOMBRA, Hero.SIGMA, Hero.GENJI] else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.ORISA] else 10)
 #!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.8)))
 

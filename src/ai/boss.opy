@@ -285,7 +285,7 @@ rule "Boss - Hudson pattern":
         wait(0.25, Wait.ABORT_WHEN_FALSE)
 
 
-# 秩序之光(输出): 只保留贴近后的左键近战光束; 不放哨戒炮(不按技能1)也不在统一大招规则里开大(已列入 BOSS_NO_ULT_HEROES)。
+# 秩序之光(输出): 贴近后左键近战光束, 有充能时按技能1放哨戒炮; 大招光子屏障走统一大招规则。
 rule "Boss - Symmetra pattern":
     @Event eachPlayer
     @Team 1
@@ -298,6 +298,9 @@ rule "Boss - Symmetra pattern":
         eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
         eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+        if bossHasTarget() and bossDistance() <= 20 and eventPlayer.getAbilityCharge(Button.ABILITY_1) > 0:
+            eventPlayer.forceButtonPress(Button.ABILITY_1)
+            wait(2, Wait.ABORT_WHEN_FALSE)
         if bossHasTarget() and bossDistance() <= 8:
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
         else:
@@ -833,7 +836,7 @@ rule "Boss - Ranged dps pattern":
 
 
 # 支援型(安娜/巴蒂斯特/伊拉瑞/禅雅塔/莫伊拉/天使): 技能放开使用, 避免主武器直接打玩家 ——
-# 左键只在莫伊拉/天使奶队友时朝向受伤队友按; 莫伊拉不按右键伤害光束也不丢伤害球, 禅雅塔不按左右键佛珠。
+# 左键只在莫伊拉/天使奶队友时朝向受伤队友按; 莫伊拉按 E+右键丢伤害球但不按右键伤害光束, 禅雅塔不按左右键佛珠。
 rule "Boss - Support kit pattern":
     @Event eachPlayer
     @Team 1
@@ -882,6 +885,13 @@ rule "Boss - Support kit pattern":
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
             wait(0.4, Wait.ABORT_WHEN_FALSE)
         elif eventPlayer.getHero() == Hero.MOIRA:
+            if bossHasTarget() and bossDistance() <= 20 and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+                eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
+                eventPlayer.forceButtonPress(Button.ABILITY_2)
+                # 按 E 进入选球状态后技能2冷却/使用中条件会变假, 等待必须用 IGNORE_CONDITION 才能补按右键选伤害球。
+                wait(0.2, Wait.IGNORE_CONDITION)
+                eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
+                wait(0.6, Wait.ABORT_WHEN_FALSE)
             Player_List = sorted(bossSupportInjuredAllies(15, 95), lambda player: player.getHealth() / player.getMaxHealth())
             if len(Player_List) > 0:
                 # 莫伊拉左键是治疗喷雾只奶队友, 先转向血量比例最低的队友再喷。
