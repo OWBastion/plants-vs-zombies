@@ -95,10 +95,11 @@ def feskaApplyHeartsteelPool():
 def feskaApplyShieldToPlayer():
     @Name "Feska - apply photon shield"
 
-    if len(shieldTechHolders()) > 0 and Target_Player.isAlive():
+    # 护盾只作用于持有者本人, 金额按持有者自己的最大生命计算。
+    if Tech_Id.SHIELD in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.SHIELD
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = ceil(feskaGrowthAt(feskaGrowthProgressRatio(), 40, 160) + feskaMaxHealth(shieldTechHolders()[0]) * 0.10)
+        Temp_Pool_Amount = ceil(feskaGrowthAt(feskaGrowthProgressRatio(), 40, 160) + feskaMaxHealth(Target_Player) * 0.10)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 

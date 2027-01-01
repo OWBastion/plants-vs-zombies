@@ -195,8 +195,8 @@ def feskaAcquireTech():
         Target_Player.Transmuted_Tech_Ids.append(Granted_Tech_Id)
     feskaCreateTechEffect()
     if Granted_Tech_Id == Tech_Id.SHIELD:
-        # 护盾按持有者属性给全队, 必须整队重发; 这个子程序会改写 Target_Player, 所以放最后。
-        feskaRefreshShields()
+        # 护盾只给持有者本人, 直接对当前玩家建池。
+        feskaApplyShieldToPlayer()
     elif Granted_Tech_Id == Tech_Id.HEARTSTEEL:
         Target_Player.Elimination_Baseline = Target_Player.getNumberOfElims()
     # 限量/唯一科技被选走后, 其他未被锁定的玩家手里(上屏或刷新预留)若还留着这张牌, 只替换那一张。
@@ -350,13 +350,6 @@ rule "Feska - Release player modifier":
             destroyEffect(eventPlayer.Invincible_Effect_Ids[Loop_Index])
         eventPlayer.Invincible_Effect_Ids = null
     eventPlayer.Invincible_Effect_Until = 0
-    if Tech_Id.SHIELD in eventPlayer.Owned_Tech_Ids:
-        # 这里的外层循环用 Loop_Index, 池表子程序内部用 Pool_Index, 两者不会互相覆盖。
-        Player_List = getPlayers(Team.2)
-        for Loop_Index in range(len(Player_List)):
-            Target_Player = Player_List[Loop_Index]
-            Temp_Pool_Tag = Temp_Pool_Id.SHIELD
-            feskaClearTempPoolsByTag()
     if Tech_Id.DHARMA in eventPlayer.Owned_Tech_Ids:
         Dharma_Mod_Owner = null
 
