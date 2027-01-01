@@ -264,7 +264,7 @@ enum Stat_Upgrade_Id:
 #!define BOSS_HEALTH_MULTIPLIER 16
 # 小 BOSS 受到伤害随已损失生命变化: 满血受伤 100%, 按已损失比例线性减伤, 上限 80%。
 #!define BOSS_MITIGATION_MAX_PERCENT 80
-#!define BOSS_REGEN_PERCENT 1.5
+#!define BOSS_REGEN_PERCENT 4
 # 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
 #!define BOSS_SCALE 1.5
 #!define BOSS_TANK_ARMOR_PERCENT 20

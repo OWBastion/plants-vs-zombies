@@ -75,7 +75,7 @@ rule "Boss - Initialize":
         wait(0.016, Wait.IGNORE_CONDITION)
         if eventPlayer.isAlive():
             eventPlayer.setHealth(eventPlayer.getMaxHealth())
-            # 每秒回复自身最大生命 1.5%, 阵亡时由 Boss - Defeated 停止, 无需循环。
+            # 每秒回复自身最大生命 4%, 阵亡时由 Boss - Defeated 停止, 无需循环。
             eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * BOSS_REGEN_PERCENT / 100)
             eventPlayer.Boss_Regen_HoT_Id = getLastHealingOverTimeId()
         eventPlayer.setUltCharge(0)
@@ -90,7 +90,7 @@ rule "Boss - Initialize":
             logToInspector("[BOSS] 第 {0} 波 首只僵尸晋升 BOSS: 英雄 {1} 职责 {2}".format(zombieCurrentWave(), eventPlayer.getHero(), bossRole(Boss_Hero)))
 
 
-# 已损失生命越多减伤越高: 受伤百分比 = 100 - 80 * (1 - 当前生命/最大生命); 自疗会抬高生命, 所以定时刷新。
+# 已损失生命越多减伤越高: 受伤百分比 = 100 - 80 * (1 - 当前生命/最大生命); 自疗会抬高生命, 所以每秒刷新。
 rule "Boss - Dynamic mitigation":
     @Event eachPlayer
     @Team 1
@@ -98,7 +98,7 @@ rule "Boss - Dynamic mitigation":
     @Condition eventPlayer.isAlive()
     @Condition isGameInProgress()
 
-    wait(0.2, Wait.ABORT_WHEN_FALSE)
+    wait(1, Wait.ABORT_WHEN_FALSE)
     eventPlayer.setDamageReceived(100 - BOSS_MITIGATION_MAX_PERCENT * (1 - eventPlayer.getHealth() / eventPlayer.getMaxHealth()))
     if ruleCondition:
         loop()
