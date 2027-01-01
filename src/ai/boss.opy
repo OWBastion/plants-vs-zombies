@@ -67,8 +67,9 @@ rule "Boss - Initialize":
         wait(0.016, Wait.IGNORE_CONDITION)
         if eventPlayer.isAlive():
             eventPlayer.setHealth(eventPlayer.getMaxHealth())
-            # 每秒回复自身最大生命 4%, 持续到死亡自动停止, 无需循环。
+            # 每秒回复自身最大生命 4%, 阵亡时由 Boss - Defeated 停止, 无需循环。
             eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * 0.04)
+            eventPlayer.Boss_Regen_HoT_Id = getLastHealingOverTimeId()
         eventPlayer.setUltCharge(0)
         Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INITIAL_DELAY
         Boss_Support_Regen_At = getTotalTimeElapsed()
@@ -87,6 +88,9 @@ rule "Boss - Defeated":
     @Condition eventPlayer.Is_Boss
 
     Boss_Player = null
+    if eventPlayer.Boss_Regen_HoT_Id != null:
+        stopHealingOverTime(eventPlayer.Boss_Regen_HoT_Id)
+        eventPlayer.Boss_Regen_HoT_Id = null
     if Boss_Damage_Modification_Id != null:
         stopDamageModification(Boss_Damage_Modification_Id)
         Boss_Damage_Modification_Id = null

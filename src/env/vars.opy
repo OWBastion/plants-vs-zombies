@@ -378,3 +378,4 @@ playervar Boss_Armor_Pool
 playervar Boss_Anchored
 playervar Boss_Target_Player
 playervar Boss_Target_Distance
+playervar Boss_Regen_HoT_Id
