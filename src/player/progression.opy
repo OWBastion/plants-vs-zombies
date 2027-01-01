@@ -206,6 +206,7 @@ def feskaAcquireTech():
             if not Player_List[Loop_Index].isDummy() and Player_List[Loop_Index].Current_Choice_Kind == Choice_Kind.TECH and not Player_List[Loop_Index].Is_Choice_Locked and len(Player_List[Loop_Index].Card_Upgrade_Ids) == 3:
                 Target_Player = Player_List[Loop_Index]
                 feskaRefreshInvalidCards()
+    refreshFeskaTechSummary()
 
 
 # def 必须先定义后使用, 而这两张卡的选择分支就在下面的确认规则里, 所以它们的子程序要在规则之前展开。
@@ -284,6 +285,7 @@ rule "Feska - Initialize player":
     Target_Player = eventPlayer
     feskaBuildBasePool()
     eventPlayer.Is_Initialized = true
+    refreshFeskaTechSummary()
 
 
 rule "Feska - Initialize invincible effect":
@@ -352,6 +354,7 @@ rule "Feska - Release player modifier":
     eventPlayer.Invincible_Effect_Until = 0
     if Tech_Id.DHARMA in eventPlayer.Owned_Tech_Ids:
         Dharma_Mod_Owner = null
+    refreshFeskaTechSummary()
 
 
 rule "Feska - Offer upgrade":
