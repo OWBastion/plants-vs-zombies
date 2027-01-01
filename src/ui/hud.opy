@@ -11,23 +11,6 @@
 #!define hudTechEntry(slot) ("【{0}】\n{1}\n".format(hudTechName(slot), "{0}".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_DESCRIPTION]).replace("\n", "")) if len(localPlayer.Owned_Tech_Ids) > slot else "")
 
 
-# 观战席看不到 personal HUD, 也无法只筛出正在观战的对象; 右侧用单条全员可见的汇总给观战席看, 避免多条 ALWAYS HUD 级联刷屏。
-def refreshFeskaTechSummary():
-    @Name "Feska - refresh tech summary"
-
-    Feska_Tech_Summary = ""
-    Player_List = getPlayers(Team.2)
-    for Loop_Index in range(len(Player_List)):
-        if len(Player_List[Loop_Index].Owned_Tech_Ids) == 0:
-            continue
-        # Workshop 单条字符串运行上限 511 字节, 限制总长 150 字符防止极端汉字长度下溢出截断。
-        if strLen(Feska_Tech_Summary) > 140:
-            break
-        Feska_Tech_Summary = "{0}{1}{2}: ".format(Feska_Tech_Summary, "\n" if Feska_Tech_Summary != "" else "", Player_List[Loop_Index])
-        for Tech_Summary_Slot in range(len(Player_List[Loop_Index].Owned_Tech_Ids)):
-            Feska_Tech_Summary = "{0}{1}{2}".format(Feska_Tech_Summary, " " if Tech_Summary_Slot > 0 else "", Upgrade_Catalog[Player_List[Loop_Index].Owned_Tech_Ids[Tech_Summary_Slot]][UPGRADE_COLUMN_NAME])
-
-
 #!define HUD_SYMBOL_HEALTH "♥"
 #!define hudBonus(stat) localPlayer.Bonus_By_Stat[stat]
 #!define hudStat(shown, text) ("{0}    ".format(text) if shown else "")
@@ -53,10 +36,6 @@ rule "Players - HUD - Show round":
 
 rule "Players - HUD - Show own tech":
     hudSubtext(getPlayers(Team.2), "费斯卡科技 {0}/{1}{2}\n{3}{4}{5}{6}".format(len(localPlayer.Owned_Tech_Ids), MAX_TECH_COUNT, HUD_LEFT_PAD, hudTechEntry(0), hudTechEntry(1), hudTechEntry(2), hudTechEntry(3)), HudPosition.LEFT, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
-
-
-rule "Players - HUD - Show tech summary":
-    hudSubtext(getAllPlayers(), "{0}".format(Feska_Tech_Summary), HudPosition.RIGHT, 1, Color.WHITE, HudReeval.STRING)
 
 
 rule "Players - HUD - Show own stats":

@@ -82,8 +82,6 @@ globalvar Boss_Support_Regen_At
 globalvar Boss_Lucio_Crossfade_At
 # 普通僵尸下次允许放大招的时间点(按 getTotalTimeElapsed 计时, 跨波无需重置); 追加在全局变量末尾以免改变已有变量槽位。
 globalvar Zombie_Ult_Next_At
-globalvar Feska_Tech_Summary
-globalvar Tech_Summary_Slot
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
