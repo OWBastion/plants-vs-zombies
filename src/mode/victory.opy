@@ -7,7 +7,8 @@ rule "Barrier - Eat Brain":
     @Condition isGameInProgress()
     @Condition eventPlayer.isAlive()
     @Condition eventPlayer.isOnGround()
-    @Condition distance(eventPlayer, Brain_Positions[0]) <= 1 or getNumberOfLivingPlayers(Team.2) == 0
+    # 无敌(备战阶段)或消散(PHASED_OUT)的僵尸不算进点; 全灭判负仍独立生效。
+    @Condition (not eventPlayer.hasStatus(Status.INVINCIBLE) and not eventPlayer.hasStatus(Status.PHASED_OUT) and distance(eventPlayer, Brain_Positions[0]) <= 1) or getNumberOfLivingPlayers(Team.2) == 0
 
     wait(0.3, Wait.ABORT_WHEN_FALSE)
     if endlessGoalReached():
