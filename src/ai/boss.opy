@@ -67,6 +67,8 @@ rule "Boss - Initialize":
         wait(0.016, Wait.IGNORE_CONDITION)
         if eventPlayer.isAlive():
             eventPlayer.setHealth(eventPlayer.getMaxHealth())
+            # 每秒回复自身最大生命 4%, 持续到死亡自动停止, 无需循环。
+            eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * 0.04)
         eventPlayer.setUltCharge(0)
         Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INITIAL_DELAY
         Boss_Support_Regen_At = getTotalTimeElapsed()
