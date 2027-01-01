@@ -82,6 +82,10 @@ rule "[ai]: Set Bot Name":
         eventPlayer.startForcingName("瞬移僵尸")
     elif eventPlayer.getHero() == Hero.MERCY:
         eventPlayer.startForcingName("气球摩西")
+    elif eventPlayer.getHero() == Hero.HUDSON:
+        eventPlayer.startForcingName("雨伞僵尸")
+    elif eventPlayer.getHero() == Hero.MEI:
+        eventPlayer.startForcingName("冰冰冰僵尸")
 
 
 #!define AI_BRAIN_RUSH_HEROES [Hero.PHARAH, Hero.MERCY]
