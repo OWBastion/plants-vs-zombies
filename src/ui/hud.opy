@@ -1,6 +1,6 @@
 #!mainFile "../main.opy"
 
-#!define MODE_VERSION "v27.0101.10"
+#!define MODE_VERSION "v27.0101.11"
 
 #!define hudWaveRemaining() 100 * (Wave_Attack_Time_Left / Wave_Attack_Duration if Is_Attack_Phase else Wave_Prep_Time_Left / Wave_Prep_Duration)
 #!define hudWaveTimerText() ("击杀BOSS" if Is_Attack_Phase and Wave_Attack_Time_Left <= 0 and hasLivingBoss() else "{0}s".format(ceil(Wave_Attack_Time_Left if Is_Attack_Phase else Wave_Prep_Time_Left)))
