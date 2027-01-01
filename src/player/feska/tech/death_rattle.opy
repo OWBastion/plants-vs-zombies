@@ -1,9 +1,9 @@
 #!mainFile "../../../main.opy"
 
 # getPlayersInRadius 会带上死亡玩家, 这里按存活过滤。
-#!define FESKA_DEATH_RATTLE_RADIUS 25
+#!define FESKA_DEATH_RATTLE_RADIUS 15
 #!define FESKA_DEATH_RATTLE_SHARE 1.5
-#!define UPGRADE_ROW_DEATH_RATTLE ["亡语", "阵亡后爆炸，对 25 米范围内的敌人造成你 150% 最大生命值的伤害，并复活", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
+#!define UPGRADE_ROW_DEATH_RATTLE ["亡语", "阵亡后爆炸，对 15 米范围内的敌人造成你 150% 最大生命值的伤害，并复活", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
 rule "Feska - Death rattle":
     @Event playerDied
