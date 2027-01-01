@@ -7,8 +7,8 @@
 #!define hudWaveNumber() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
 #!define hudWaveLabel() ("第 {0}/∞ 波".format(hudWaveNumber()) if Endless_Enabled and hudWaveNumber() > Total_Wave_Count else "第 {0}/{1} 波".format(hudWaveNumber(), Total_Wave_Count))
 #!define HUD_LEFT_PAD "　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　"
-#!define hudTechName(slot) ("已质变：{0}".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME]) if localPlayer.Owned_Tech_Ids[slot] in localPlayer.Transmuted_Tech_Ids else Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME])
-#!define hudTechEntry(slot) ("【{0}】\n{1}\n".format(hudTechName(slot), "{0}".format(Upgrade_Catalog[localPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_DESCRIPTION]).replace("\n", "")) if len(localPlayer.Owned_Tech_Ids) > slot else "")
+#!define hudTechName(slot) ("已质变：{0}".format(Upgrade_Catalog[eventPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME]) if eventPlayer.Owned_Tech_Ids[slot] in eventPlayer.Transmuted_Tech_Ids else Upgrade_Catalog[eventPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_NAME])
+#!define hudTechEntry(slot) ("【{0}】\n{1}\n".format(hudTechName(slot), "{0}".format(Upgrade_Catalog[eventPlayer.Owned_Tech_Ids[slot]][UPGRADE_COLUMN_DESCRIPTION]).replace("\n", "")) if len(eventPlayer.Owned_Tech_Ids) > slot else "")
 
 
 #!define HUD_SYMBOL_HEALTH "♥"
@@ -35,7 +35,10 @@ rule "Players - HUD - Show round":
 
 
 rule "Players - HUD - Show own tech":
-    hudSubtext(getPlayers(Team.2), "费斯卡科技 {0}/{1}{2}\n{3}{4}{5}{6}".format(len(localPlayer.Owned_Tech_Ids), MAX_TECH_COUNT, HUD_LEFT_PAD, hudTechEntry(0), hudTechEntry(1), hudTechEntry(2), hudTechEntry(3)), HudPosition.LEFT, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
+    @Event eachPlayer
+    @Team 2
+
+    hudSubtext(eventPlayer, "费斯卡科技 {0}/{1}{2}\n{3}{4}{5}{6}".format(len(eventPlayer.Owned_Tech_Ids), MAX_TECH_COUNT, HUD_LEFT_PAD, hudTechEntry(0), hudTechEntry(1), hudTechEntry(2), hudTechEntry(3)), HudPosition.LEFT, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING, SpecVisibility.ALWAYS)
 
 
 rule "Players - HUD - Show own stats":
