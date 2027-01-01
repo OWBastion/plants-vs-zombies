@@ -17,6 +17,8 @@ globalvar Conduit_Tick_Index
 globalvar Conduit_Col
 globalvar Conduit_Total_Stacks
 globalvar Conduit_Reduction
+globalvar Conduit_Tick_Target
+globalvar Conduit_Tick_Stacks
 
 #!define UPGRADE_ROW_INFERNAL_CONDUIT ["炼狱熔硫", "技能施加一层无限叠加的灼烧，在3秒内每秒造成10 + 2%最大生命值伤害，并缩短技能冷却时间", UPGRADE_KIND_TECH, 0, 1, 0, 0, 0, []]
 
@@ -63,8 +65,10 @@ rule "Feska - Infernal conduit tick":
         Conduit_Total_Stacks = 0
         eventPlayer.Is_Spawning_Derived_Damage = true
         for Conduit_Tick_Index in range(len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS])):
-            Conduit_Total_Stacks += eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index]
-            damage(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index], eventPlayer, eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index] * FESKA_CONDUIT_BASE_DAMAGE + ceil(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index].getMaxHealth() * FESKA_CONDUIT_MAX_HEALTH_PERCENT / 100))
+            Conduit_Tick_Target = eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index]
+            Conduit_Tick_Stacks = eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index]
+            Conduit_Total_Stacks += Conduit_Tick_Stacks
+            damage(Conduit_Tick_Target, eventPlayer, Conduit_Tick_Stacks * FESKA_CONDUIT_BASE_DAMAGE + ceil(Conduit_Tick_Target.getMaxHealth() * FESKA_CONDUIT_MAX_HEALTH_PERCENT / 100))
         Conduit_Reduction = Conduit_Total_Stacks * FESKA_CONDUIT_COOLDOWN_REDUCTION
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0:
             eventPlayer.setAbilityCooldown(Button.ABILITY_1, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_1) - Conduit_Reduction))
