@@ -6,6 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "compile": "wright compile src/main.opy --to zh-CN -o main.compiled.ow --force && node scripts/post-compile.js main.compiled.ow",
+    "compile:debug": "wright compile src/debug.opy --to zh-CN -o debug.compiled.ow --force && node scripts/post-compile.js debug.compiled.ow",
     "bump:version": "node scripts/bump-version.js"
   }
 }

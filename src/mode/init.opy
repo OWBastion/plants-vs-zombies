@@ -15,7 +15,6 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
 
 
 rule "Initialize global variables":
-    Debug_Enabled = createWorkshopSettingBool("Debug", "Debug开关", false, 100)
     Total_Wave_Count = createWorkshopSettingInt("模式", "最大攻击波次", 12, 4, 36, 12)
     Difficulty_Level = createWorkshopSettingEnum("模式", "难度", 0, ["简单", "困难", "专家", "地狱"])
     Zombie_Alive_Limit = DIFFICULTY_AI_LIMIT[Difficulty_Level]

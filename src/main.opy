@@ -841,7 +841,6 @@ subroutine stuckCheck 7
 #!include "ui/hud.opy"
 #!include "mode/rounds.opy"
 #!include "utilities/camera.opy"
-#!include "ui/debug.opy"
 #!include "ai/core.opy"
 #!include "ai/boss.opy"
 #!include "ai/abilities.opy"

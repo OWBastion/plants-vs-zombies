@@ -1,0 +1,858 @@
+# Debug 入口：与 main.opy 结构一致，额外挂载 ui/debug.opy（固定 Debug_Enabled = true）。
+# 编译：pnpm run compile:debug -> debug.compiled.ow
+settings {
+    "main": {
+        "description": "植物大战僵尸 PvE 代码: BMAMW \n和你的队友一起守护庭院！\n通过费斯卡强化抵挡AI僵尸的进攻！\nKook频道：kook.vip/EEC9UH\n\n企鹅坐牢群：445152554\n\n最后更新| v27.0101.10",
+        "modeName": "植物大战僵尸 PvE Debug"
+    },
+    "lobby": {
+        "mapRotation": "afterGame",
+        "swapTeamsAfterMatch": false,
+        "enableMatchVoiceChat": true,
+        "team1Slots": 0,
+        "team2Slots": 6,
+        "spectatorSlots": 10,
+        "returnToLobby": "never"
+    },
+    "gamemodes": {
+        "tdm": {
+            "enabledMaps": [
+                "iliosRuins",
+                "iliosLighthouse",
+                "nepalShrine",
+                "nepalSanctum",
+                "nepalVillage",
+                "lijiangNightMarket",
+                "lijiangControlCenter",
+                "lijiangGarden",
+                "hollywood",
+                "hollywoodHalloween",
+                "blackForestWinter",
+                "oasisCityCenter",
+                "eichenwalde",
+                "templeOfAnubis",
+                "horizonLunarColony",
+                "kingsRow",
+                "dorado",
+                "paris",
+                "volskaya"
+            ]
+        },
+        "general": {
+            "enablePerks": true,
+            "perkGeneration%": 500,
+            "spawnHealthPacks": "disabled",
+            "drawTime": 300,
+            "enableWallhack": true,
+            "wallhackEnabledTime": 25,
+            "gamemodeStartTrigger": "allSlotsFilled",
+            "enableTiebreaker": false,
+            "tiebreakerTime": 300,
+            "heroLimit": "2PerTeam",
+            "追赶等级时造成消灭威能加值": "100%",
+            "enableKillCam": false
+        }
+    },
+    "heroes": {
+        "team1": {
+            "dva": {
+                "enablePrimaryFire": false,
+                "enableAbility2": false,
+                "ability1Cooldown%": 500,
+                "ability1Kb%": 0,
+                "health%": 200,
+                "movementGravity%": 90,
+                "ultGen%": 25,
+                "secondaryFireRechargeRate%": 500,
+                "secondaryFireMaximumTime%": 500
+            },
+            "illari": {
+                "enablePrimaryFire": false,
+                "enableInfiniteAmmo": true,
+                "health%": 110,
+                "enableUlt": false
+            },
+            "hanzo": {
+                "ability3Cooldown%": 275,
+                "ability3Distance%": 85,
+                "enablePrimaryFire": false,
+                "damageReceived%": 105,
+                "enableAbility2": false,
+                "health%": 110,
+                "enableUlt": false,
+                "enableAbility1": false
+            },
+            "cassidy": {
+                "enablePrimaryFire": false,
+                "ability1Cooldown%": 200,
+                "health%": 120,
+                "enableUlt": false,
+                "enableSecondaryFire": false,
+                "ability2Cooldown%": 125
+            },
+            "lucio": {
+                "enablePrimaryFire": false,
+                "jumpVerticalSpeed%": 90,
+                "health%": 100,
+                "enableSecondaryFire": false,
+                "ultGen%": 500
+            },
+            "bastion": {
+                "enablePrimaryFire": false,
+                "jumpVerticalSpeed%": 150,
+                "health%": 200,
+                "ultDuration%": 25
+            },
+            "soldier": {
+                "enablePrimaryFire": false,
+                "healingDealt%": 150,
+                "health%": 120,
+                "ability2Cooldown%": 67,
+                "enableUlt": false,
+                "enableSecondaryFire": false
+            },
+            "mercy": {
+                "weaponsEnabled": "blaster",
+                "health%": 100,
+                "movementSpeed%": 55,
+                "ultGen%": 500,
+                "passiveUltGen%": 500,
+                "ability2Cooldown%": 120,
+                "enableSpawningWithUlt": true
+            },
+            "orisa": {
+                "enablePrimaryFire": false,
+                "ability1Cooldown%": 100,
+                "enableAbility2": true,
+                "health%": 150,
+                "enableSecondaryFire": false
+            },
+            "ana": {
+                "enablePrimaryFire": false,
+                "combatUltGen%": 130,
+                "healingDealt%": 175,
+                "health%": 110,
+                "ability2Cooldown%": 180,
+                "ultGen%": 130,
+                "passiveUltGen%": 140,
+                "ability1Cooldown%": 190
+            },
+            "baptiste": {
+                "enablePrimaryFire": false,
+                "ability1Cooldown%": 300,
+                "healingDealt%": 175,
+                "health%": 120,
+                "ultGen%": 140,
+                "ability2Cooldown%": 240
+            },
+            "brigitte": {
+                "secondaryFireRechargeRate%": 75,
+                "combatUltGen%": 110,
+                "enableAbility1": false,
+                "health%": 200,
+                "ultGen%": 110,
+                "passiveUltGen%": 110,
+                "shieldBashCooldown%": 400,
+                "shieldBashKb%": 25,
+                "enableSpawningWithUlt": true
+            },
+            "torbjorn": {
+                "weaponsEnabled": "hammer",
+                "jumpVerticalSpeed%": 150,
+                "ammoClipSize%": 50,
+                "combatUltGen%": 0,
+                "projectileGravity%": 400,
+                "ability2Cooldown%": 35,
+                "ability2Duration%": 25,
+                "health%": 100,
+                "ultGen%": 10,
+                "ultDuration%": 25,
+                "passiveUltGen%": 0,
+                "enableSecondaryFire": false,
+                "enableAbility1": false
+            },
+            "ramattra": {
+                "health%": 110,
+                "enablePrimaryFire": true,
+                "enableAbility2": true,
+                "ability1Cooldown%": 0,
+                "enableUlt": true
+            },
+            "venture": {
+                "health%": 100,
+                "enablePrimaryFire": false,
+                "enableUlt": false,
+                "ability1Cooldown%": 50,
+                "ability1Duration%": 300
+            },
+            "doomfist": {
+                "enablePrimaryFire": false,
+                "jumpVerticalSpeed%": 25,
+                "secondaryFireCooldown%": 50,
+                "secondaryFireKb%": 0,
+                "health%": 200,
+                "movementGravity%": 60,
+                "enableUlt": false,
+                "enableAbility2": false
+            },
+            "juno": {
+                "health%": 100,
+                "enablePrimaryFire": false,
+                "jumpVerticalSpeed%": 150,
+                "enableSecondaryFire": false,
+                "ability2Cooldown%": 20
+            },
+            "zarya": {
+                "enablePrimaryFire": false,
+                "jumpVerticalSpeed%": 125,
+                "projectileSpeed%": 125,
+                "ability2Cooldown%": 78,
+                "health%": 150,
+                "ability1Cooldown%": 59,
+                "enableUlt": false,
+                "enableSecondaryFire": false
+            },
+            "reaper": {
+                "enablePrimaryFire": false,
+                "ability2Cooldown%": 140,
+                "healingDealt%": 35,
+                "health%": 200,
+                "enableUlt": false
+            },
+            "mauga": {
+                "health%": 100,
+                "enablePrimaryFire": false,
+                "enableSecondaryFire": false,
+                "enableUlt": false,
+                "ability1Kb%": 0
+            },
+            "pharah": {
+                "enablePrimaryFire": false,
+                "damageReceived%": 105,
+                "jumpVerticalSpeed%": 80,
+                "enablePassiveUnlimitedFuel": true,
+                "primaryFireKb%": 75,
+                "health%": 100,
+                "enableUlt": false,
+                "enableAbility2": false,
+                "ability2Kb%": 25
+            },
+            "junkerQueen": {
+                "enablePrimaryFire": true,
+                "ability1Cooldown%": 67,
+                "health%": 200,
+                "secondaryFireKb%": 0
+            },
+            "winston": {
+                "health%": 120,
+                "ultKb%": 50,
+                "ability1Cooldown%": 225,
+                "ability1Kb%": 20,
+                "ability1Acceleration%": 35,
+                "ability2Cooldown%": 175,
+                "combatUltGen%": 130,
+                "movementGravity%": 110,
+                "ultGen%": 130,
+                "ultDuration%": 75,
+                "passiveUltGen%": 130,
+                "enableSecondaryFire": false
+            },
+            "genji": {
+                "enablePrimaryFire": false,
+                "damageReceived%": 95,
+                "combatUltGen%": 180,
+                "health%": 120,
+                "ultGen%": 180,
+                "ultDuration%": 175,
+                "passiveUltGen%": 180,
+                "enableSecondaryFire": false,
+                "ability2Cooldown%": 100
+            },
+            "junkrat": {
+                "enablePrimaryFire": false,
+                "combatUltGen%": 0,
+                "projectileGravity%": 400,
+                "enableAbility2": false,
+                "primaryFireKb%": 75,
+                "health%": 120,
+                "ultGen%": 10,
+                "ultDuration%": 25,
+                "passiveUltGen%": 20,
+                "enableSpawningWithUlt": true,
+                "enableAbility1": false
+            },
+            "tracer": {
+                "enablePrimaryFire": false,
+                "combatUltGen%": 300,
+                "projectileGravity%": 200,
+                "health%": 200,
+                "ultGen%": 300,
+                "passiveUltGen%": 300,
+                "enableSpawningWithUlt": true,
+                "ability1Cooldown%": 200,
+                "ability2Cooldown%": 125
+            },
+            "lifeweaver": {
+                "health%": 100,
+                "weaponsEnabled": "healingBlossom",
+                "enableAbility2": false
+            },
+            "wreckingBall": {
+                "enablePrimaryFire": false,
+                "enableRollOnly": true,
+                "secondaryFireCooldown%": 200,
+                "ammoClipSize%": 25,
+                "enableAbility2": false,
+                "combatUltGen%": 0,
+                "health%": 115,
+                "ultGen%": 10,
+                "ultDuration%": 500,
+                "passiveUltGen%": 50,
+                "ability3Cooldown%": 75
+            },
+            "zenyatta": {
+                "enablePrimaryFire": false,
+                "enableAbility2": false,
+                "health%": 110,
+                "enableSecondaryFire": false,
+                "enableSpawningWithUlt": true,
+                "ultGen%": 500
+            },
+            "symmetra": {
+                "enablePrimaryFire": true,
+                "enableAbility2": false,
+                "ability1Cooldown%": 300,
+                "projectileSpeed%": 100,
+                "combatUltGen%": 80,
+                "health%": 200,
+                "ultGen%": 80,
+                "passiveUltGen%": 95,
+                "enableSecondaryFire": true
+            },
+            "sojourn": {
+                "enablePrimaryFire": false,
+                "damageReceived%": 100,
+                "health%": 120,
+                "充能射击": "关闭"
+            },
+            "mei": {
+                "enablePrimaryFire": true,
+                "ability2Cooldown%": 125,
+                "primaryFireFreezeDuration%": 130,
+                "primaryFireFreezeRate%": 120,
+                "ability1Cooldown%": 125,
+                "ultFreezeRate%": 120,
+                "health%": 140,
+                "enableUlt": true,
+                "enableSecondaryFire": true
+            },
+            "ashe": {
+                "“毒蛇”无法进行普通攻击": "开启",
+                "enablePrimaryFire": false,
+                "ability1EnemyKb%": 75,
+                "ability1SelfKb%": 60,
+                "ability2Cooldown%": 300,
+                "ability2FuseTime%": 1,
+                "combatUltGen%": 15,
+                "projectileGravity%": 400,
+                "health%": 110,
+                "enableAbility1": false,
+                "ultGen%": 15,
+                "passiveUltGen%": 15
+            },
+            "moira": {
+                "ability1Cooldown%": 300,
+                "ability2Cooldown%": 225,
+                "ability2MaxHealing%": 150,
+                "primaryFireRechargeRate%": 125,
+                "health%": 200,
+                "ultDuration%": 25,
+                "enableUlt": false
+            },
+            "reinhardt": {
+                "ability1Cooldown%": 175,
+                "ability1Kb%": 15,
+                "secondaryFireRechargeRate%": 75,
+                "enableAbility2": false,
+                "health%": 75,
+                "enableUlt": false
+            },
+            "sigma": {
+                "enablePrimaryFire": false,
+                "ability1Cooldown%": 200,
+                "secondaryFireCooldown%": 300,
+                "projectileSpeed%": 50,
+                "health%": 150,
+                "enableUlt": false,
+                "ability2Cooldown%": 200
+            },
+            "roadhog": {
+                "enablePrimaryFire": false,
+                "healingReceived%": 85,
+                "health%": 200,
+                "enableUlt": false,
+                "enableAbility1": false
+            },
+            "kiriko": {
+                "enablePrimaryFire": true,
+                "health%": 110
+            },
+            "hudson": {
+                "health%": 100,
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50,
+                "挡雨伞持续时间倍率": "300%"
+            },
+            "hazard": {
+                "enablePrimaryFire": false,
+                "enableAbility2": false,
+                "尖刺护体移动速度惩罚": "150%",
+                "尖刺护体资源消耗": "0%",
+                "health%": 150,
+                "enableUlt": false
+            },
+            "sombra": {
+                "enablePrimaryFire": false,
+                "ability2Cooldown%": 400,
+                "projectileGravity%": 500,
+                "health%": 100,
+                "enableUlt": false,
+                "secondaryFireCooldown%": 250
+            },
+            "widowmaker": {
+                "enablePrimaryFire": false,
+                "ability2Cooldown%": 140,
+                "ability1Cooldown%": 200,
+                "projectileGravity%": 80,
+                "health%": 120,
+                "ultDuration%": 300,
+                "enableSpawningWithUlt": true
+            },
+            "echo": {
+                "health%": 100
+            },
+            "freja": {
+                "health%": 100
+            },
+            "general": {
+                "damageDealt%": 100,
+                "jumpVerticalSpeed%": 190,
+                "movementSpeed%": 50,
+                "movementGravity%": 90,
+                "ultGen%": 180,
+                "passiveUltGen%": 180
+            }
+        },
+        "team2": {
+            "dva": {
+                "damageDealt%": 105,
+                "callMechKb%": 125,
+                "ability2Cooldown%": 28,
+                "ability1Cooldown%": 100,
+                "ability1Kb%": 125,
+                "movementGravity%": 60,
+                "selfDestructKb%": 125
+            },
+            "illari": {
+                "damageDealt%": 120,
+                "solarEnergyMax%": 500,
+                "solarEnergyRecharge%": 500,
+                "projectileSpeed%": 100,
+                "enableInfiniteAmmo": false,
+                "ability2Cooldown%": 50
+            },
+            "hanzo": {
+                "ability3Cooldown%": 100,
+                "ability3Distance%": 85,
+                "damageDealt%": 90,
+                "ability1Cooldown%": 0
+            },
+            "cassidy": {
+                "damageDealt%": 100,
+                "ability1Cooldown%": 200,
+            },
+            "lucio": {
+                "damageDealt%": 125,
+                "projectileSpeed%": 200,
+                "enableInfiniteAmmo": false,
+                "enableSpawningWithUlt": true,
+                "secondaryFireKb%": 150
+            },
+            "echo": {
+                "ability2Cooldown%": 75,
+                "secondaryFireCooldown%": 67
+            },
+            "bastion": {
+                "damageDealt%": 90,
+                "jumpVerticalSpeed%": 230,
+                "enableInfiniteAmmo": false,
+                "ultDuration%": 75
+            },
+            "soldier": {
+                "damageDealt%": 100,
+                "ability2Cooldown%": 67,
+                "ultDuration%": 200,
+                "enableSpawningWithUlt": true
+            },
+            "mercy": {
+                "damageDealt%": 100,
+                "enableInfiniteAmmo": false,
+                "ability2Cooldown%": 8,
+                "ammoClipSize%": 134
+            },
+            "orisa": {
+                "projectileSpeed%": 130,
+                "ability1Cooldown%": 150,
+                "enableInfiniteAmmo": false,
+                "secondaryFireCooldown%": 50
+            },
+            "ana": {
+                "damageDealt%": 110,
+                "ability2Cooldown%": 100,
+                "ability1Cooldown%": 50
+            },
+            "baptiste": {
+                "damageDealt%": 110,
+                "enableInfiniteAmmo": false,
+                "healingDealt%": 50,
+            },
+            "brigitte": {
+                "damageDealt%": 170,
+                "damageReceived%": 85,
+                "secondaryFireRechargeRate%": 200,
+                "secondaryFireCooldown%": 100,
+                "ability1Kb%": 125,
+                "shieldBashKb%": 300,
+                "enableSpawningWithUlt": true,
+                "movementSpeed%": 60
+            },
+            "freja": {
+                "ability2Cooldown%": 80,
+                "secondaryFireCooldown%": 75
+            },
+            "torbjorn": {
+                "damageDealt%": 100,
+                "weaponsEnabled": "hammer",
+                "ammoClipSize%": 50,
+                "projectileGravity%": 200,
+                "ability2Cooldown%": 40,
+                "ability2Duration%": 200,
+                "movementSpeed%": 75,
+                "ability1Cooldown%": 150
+            },
+            "ramattra": {
+                "damageReceived%": 85,
+                "ability2Cooldown%": 36,
+                "ability1Cooldown%": 50,
+                "ultDuration%": 500,
+                "enableSpawningWithUlt": true
+            },
+            "doomfist": {
+                "damageDealt%": 110,
+                "damageReceived%": 85,
+                "ability1Cooldown%": 50,
+                "enableInfiniteAmmo": false,
+                "secondaryFireCooldown%": 100,
+                "secondaryFireKb%": 120,
+                "ultDuration%": 50,
+                "ability2Cooldown%": 100,
+                "movementSpeed%": 60
+            },
+            "juno": {
+                "damageDealt%": 130,
+                "enableInfiniteAmmo": false,
+                "secondaryFireCooldown%": 120,
+                "ability2Cooldown%": 20
+            },
+            "zarya": {
+                "damageDealt%": 120,
+                "damageReceived%": 85,
+                "jumpVerticalSpeed%": 125,
+                "projectileSpeed%": 130,
+                "ability2Cooldown%": 89,
+                "enableInfiniteAmmo": false,
+                "ability1Cooldown%": 73,
+            },
+            "reaper": {
+                "damageDealt%": 120,
+                "damageReceived%": 85,
+                "ability1Cooldown%": 95,
+                "enableInfiniteAmmo": false,
+                "ability2Cooldown%": 150,
+                "healingDealt%": 105,
+                "movementSpeed%": 75,
+            },
+            "mauga": {
+                "ability2Cooldown%": 50,
+                "primaryFireIgniteDamage": 166,
+                "primaryFireIgniteDuration": 150
+            },
+            "pharah": {
+                "damageDealt%": 100,
+                "passiveRechargeRate%": 15,
+                "passiveMaxTime%": 60,
+                "enableAbility1": false,
+                "enableInfiniteAmmo": false,
+                "primaryFireKb%": 75,
+                "ability2Cooldown%": 200
+            },
+            "junkerQueen": {
+                "damageDealt%": 125,
+                "damageReceived%": 85,
+                "ability1Cooldown%": 67,
+                "secondaryFireKb%": 0
+            },
+            "winston": {
+                "damageDealt%": 130,
+                "ultKb%": 125,
+                "ability1Cooldown%": 110,
+                "ability1Kb%": 125,
+                "jumpVerticalSpeed%": 110,
+                "ability2Cooldown%": 75,
+                "enableInfiniteAmmo": false,
+            },
+            "genji": {
+                "damageReceived%": 100,
+                "projectileSpeed%": 225,
+                "ability1Cooldown%": 100,
+                "enableInfiniteAmmo": false,
+                "ultDuration%": 134,
+                "ability2Cooldown%": 50,
+                "movementSpeed%": 75
+            },
+            "anran": {
+                "movementSpeed%": 75
+            },
+            "junkrat": {
+                "damageDealt%": 100,
+                "projectileSpeed%": 125,
+                "ability2Cooldown%": 100,
+                "enableInfiniteAmmo": false,
+                "primaryFireKb%": 75,
+                "movementGravity%": 110,
+                "ultDuration%": 50,
+                "ability1Cooldown%": 100,
+                "ability1Kb%": 55
+            },
+            "tracer": {
+                "damageDealt%": 100,
+                "enableInfiniteAmmo": false,
+                "ability2Cooldown%": 100,
+                "ability1Cooldown%": 100
+            },
+            "lifeweaver": {
+                "ability1Cooldown%": 100,
+                "enableInfiniteAmmo": false,
+                "ability2Cooldown%": 50,
+                "primaryFireRange%": 200,
+                "secondaryFireCooldown%": 20
+            },
+            "wreckingBall": {
+                "damageDealt%": 135,
+                "secondaryFireCooldown%": 50,
+                "ability1Kb%": 150,
+                "enableInfiniteAmmo": false,
+                "ability3Cooldown%": 30,
+                "enableSpawningWithUlt": true
+            },
+            "zenyatta": {
+                "damageReceived%": 85,
+                "projectileSpeed%": 200,
+                "enableInfiniteAmmo": false,
+            },
+            "symmetra": {
+                "ability2Cooldown%": 100,
+                "damageDealt%": 100,
+                "ability1Cooldown%": 100,
+                "jumpVerticalSpeed%": 100,
+                "enableInfiniteAmmo": false,
+                "movementGravity%": 75,
+                "enableSpawningWithUlt": true
+            },
+            "sojourn": {
+                "充能速度 充能射击": "125%",
+                "终极技能持续时间": "150%",
+                "ability2Cooldown%": 54
+            },
+            "mei": {
+                "damageDealt%": 110,
+                "enablePrimaryFireFreezeStack": true,
+                "ability2Cooldown%": 67,
+                "primaryFireFreezeDuration%": 200,
+                "primaryFireFreezeRate%": 200,
+                "primaryFireFreezeMinimum%": 20,
+                "damageReceived%": 85,
+                "jumpVerticalSpeed%": 110,
+                "projectileSpeed%": 120,
+                "ability1Cooldown%": 50,
+                "projectileGravity%": 110,
+                "enableInfiniteAmmo": false,
+                "ultFreezeRate%": 120,
+                "ultFreezeMinimum%": 40,
+            },
+            "ashe": {
+                "damageDealt%": 100,
+                "ability1EnemyKb%": 150,
+                "ability2Cooldown%": 50,
+                "ability2FuseTime%": 1,
+                "enableInfiniteAmmo": false,
+                "ability1Cooldown%": 80,
+            },
+            "moira": {
+                "damageDealt%": 120,
+                "damageReceived%": 85,
+                "jumpVerticalSpeed%": 110,
+                "ability1Cooldown%": 100,
+                "ability2Cooldown%": 75,
+                "ability2MaxHealing%": 200,
+                "primaryFireRechargeRate%": 500,
+            },
+            "reinhardt": {
+                "damageDealt%": 115,
+                "ability1Cooldown%": 144,
+                "ability1Kb%": 250,
+                "damageReceived%": 85,
+                "secondaryFireRechargeRate%": 150,
+                "secondaryFireCooldown%": 0,
+                "projectileSpeed%": 150,
+                "primaryFireKb%": 250,
+                "ability2Cooldown%": 72,
+                "movementSpeed%": 60
+            },
+            "sigma": {
+                "damageDealt%": 130,
+                "ability1Cooldown%": 0,
+                "enableUlt": false,
+                "ability2Cooldown%": 100
+            },
+            "roadhog": {
+                "damageDealt%": 100,
+                "damageReceived%": 85,
+                "healingReceived%": 25,
+                "secondaryFireRechargeRate%": 500,
+                "secondaryFireMaximumTime%": 200,
+                "projectileSpeed%": 150,
+                "enableInfiniteAmmo": false,
+                "healingDealt%": 50,
+                "ability1Cooldown%": 55,
+                "ultKb%": 125
+            },
+            "kiriko": {
+                "ability1Distance%": 300,
+                "damageDealt%": 115,
+                "projectileSpeed%": 115,
+                "healingDealt%": 160,
+                "ability2Cooldown%": 53
+            },
+            "hazard": {
+                "damageReceived%": 85,
+                "尖刺墙生命值": "400%",
+                "尖刺护体资源恢复": "200%",
+                "尖刺护体资源消耗": "50%",
+                "ability1Cooldown%": 134
+            },
+            "sombra": {
+                "damageDealt%": 100,
+                "ability2Cooldown%": 200,
+                "projectileGravity%": 120,
+                "enableInfiniteAmmo": false,
+                "secondaryFireCooldown%": 100
+            },
+            "widowmaker": {
+                "damageDealt%": 100,
+                "ability2Cooldown%": 100,
+                "ammoClipSize%": 100,
+                "ability1Cooldown%": 100,
+                "projectileGravity%": 80,
+                "ultDuration%": 300,
+                "enableSpawningWithUlt": true
+            },
+            "shion": {
+                "movementSpeed%": 75,
+                "ability2Duration%": 500
+            },
+            "vendetta": {
+                "movementSpeed%": 75,
+                "damageReceived%": 85
+            },
+            "doctrine": {
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50
+            },
+            "hudson": {
+                "ability1Cooldown%": 50,
+                "ability2Cooldown%": 50,
+                "secondaryFireCooldown%": 50
+            },
+            "enabledHeroes": [
+                "reaper"
+            ],
+            "general": {
+                "damageDealt%": 100,
+                "damageReceived%": 100,
+                "healingReceived%": 120,
+                "jumpVerticalSpeed%": 100,
+                "projectileSpeed%": 115,
+                "healingDealt%": 125,
+                "movementSpeed%": 100,
+                "ammoClipSize%": 150,
+            }
+        }
+    },
+    "workshop": {
+        "最大攻击波次": 12,
+        "难度": [2],
+        "随机英雄池：重装": 5,
+        "随机英雄池：输出": 8,
+        "随机英雄池：支援": 5
+    }
+}
+
+#!include "env/vars.opy"
+
+subroutine AITarget 1
+subroutine AIMove 2
+subroutine setThirdPerson 3
+subroutine applyAllowedHeroes 4
+subroutine knockBack 5
+subroutine refreshTarget 6
+subroutine stuckCheck 7
+
+# 扩展点数按"禁用的玩家栏位"计算(每格 4 点), 数量有限, 所以把对玩法影响最大的
+# 生成更多机器人(2 点)放第一位, 避免点数不够时被其它视觉扩展挤掉。
+#!extension spawnMoreDummyBots
+#!extension buffStatusEffects
+#!extension debuffStatusEffects
+#!extension buffAndDebuffSounds
+#!extension energyExplosionEffects
+#!extension kineticExplosionEffects
+#!extension explosionSounds
+#!extension playMoreEffects
+
+
+#Only remove the following directive if the gamemode does not use tricks such as A+0, A*0, A or "", "am" == "**", etc which would otherwise be optimized out.
+#!optimizeStrict
+
+#!postCompileHook "../postCompileHook.js"
+
+#!include "mode/init.opy"
+#!include "mode/difficulty.opy"
+#!include "mode/map.opy"
+#!include "ui/hud.opy"
+#!include "mode/rounds.opy"
+#!include "utilities/camera.opy"
+#!include "ui/debug.opy"
+#!include "ai/core.opy"
+#!include "ai/boss.opy"
+#!include "ai/abilities.opy"
+#!include "ai/lifecycle.opy"
+#!include "ai/health.opy"
+#!include "mode/victory.opy"
+#!include "player/movement.opy"
+#!include "heroes/abilities.opy"
+#!include "player/feska/tech/shield.opy"
+#!include "player/feska/unique.opy"
+#!include "player/feska/pools.opy"
+#!include "player/progression.opy"

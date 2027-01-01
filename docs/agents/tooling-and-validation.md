@@ -8,6 +8,7 @@ Read when compiling or finishing a change.
 
 ```sh
 pnpm run compile                       # wright: src/main.opy -> main.compiled.ow (zh-CN, postCompileHook.js, then scripts/post-compile.js)
+pnpm run compile:debug                 # wright: src/debug.opy -> debug.compiled.ow (Debug 入口, 与 main 同构并挂载 ui/debug.opy)
 ```
 
 There is no test, lint, or format script; do not claim those ran.
