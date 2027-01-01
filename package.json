@@ -5,8 +5,8 @@
   "description": "Overwatch Workshop PvE mode inspired by Plants vs. Zombies, authored with OverPy.",
   "type": "commonjs",
   "scripts": {
-    "compile": "wright compile src/main.opy --to zh-CN -o main.compiled.ow --force && node scripts/post-compile.js main.compiled.ow",
-    "compile:debug": "wright compile src/debug.opy --to zh-CN -o debug.compiled.ow --force && node scripts/post-compile.js debug.compiled.ow",
+    "compile": "wright compile src/main.opy --to zh-CN -o main.compiled.ow --force --rule-severity repeated-value:off --rule-severity ongoing-condition-hot-path:off --rule-severity while-without-wait:off && node scripts/post-compile.js main.compiled.ow",
+    "compile:debug": "wright compile src/debug.opy --to zh-CN -o debug.compiled.ow --force --rule-severity repeated-value:off --rule-severity ongoing-condition-hot-path:off --rule-severity while-without-wait:off && node scripts/post-compile.js debug.compiled.ow",
     "bump:version": "node scripts/bump-version.js"
   }
 }

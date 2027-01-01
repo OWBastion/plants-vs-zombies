@@ -331,7 +331,7 @@ settings {
                 "enablePrimaryFire": false,
                 "damageReceived%": 100,
                 "health%": 120,
-                "充能射击": "关闭"
+                "enableSecondaryFire": false
             },
             "mei": {
                 "enablePrimaryFire": true,
