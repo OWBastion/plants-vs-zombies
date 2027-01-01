@@ -5,7 +5,8 @@
 # - 与普通僵尸共用配额: BOSS 在场时普通僵尸补到配额减 1, 总压力不变, BOSS 阵亡后不重复晋升并补回普通僵尸;
 # - 晋升时仅对该 BOSS 玩家放开武器/技能/大招开关, 按真实职责给普通僵尸提供坦克护甲/增伤/回血光环;
 # - 只找最近玩家交战和拖延, 不向脑子推进; 主辅武器/技能/大招按英雄逐个放行或关闭;
-# - 技能与大招走各英雄的条件触发规则, 生命为本波普通僵尸缩放后的 10 倍, 受到伤害固定为 50%。
+# - 技能与大招走各英雄的条件触发规则, 生命为本波普通僵尸缩放后的 16 倍; 受伤随已损失生命获得最高 80% 减伤。
+# - 备战阶段禁止击退并以出生点为锚点防消散; 进攻开始恢复击退接收。
 
 # Boss_Target_Player / Boss_Target_Distance 由 Boss - Refresh target 统一刷新, 分支里直接读缓存不重复算距离。
 #!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())
@@ -48,7 +49,11 @@ rule "Boss - Promote first zombie":
     eventPlayer.setUltEnabled(true)
     eventPlayer.disableRespawn()
     if not Is_Attack_Phase:
+        eventPlayer.Boss_Prep_Anchor = eventPlayer.getPosition()
+        eventPlayer.setKnockbackReceived(0)
         eventPlayer.setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
+    else:
+        eventPlayer.Boss_Prep_Anchor = null
     eventPlayer.startScalingSize(BOSS_SCALE, false)
 
 
@@ -63,12 +68,15 @@ rule "Boss - Initialize":
     waitUntil(Wave_Prep_Time_Left <= Wave_Prep_Duration - 1 or Is_Attack_Phase, 5)
     if eventPlayer.isAlive():
         eventPlayer.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
-        eventPlayer.setDamageReceived(BOSS_DAMAGE_RECEIVED_PERCENT)
+        # 满血基准 100%, 由 Boss - Dynamic mitigation 按已损失生命下调。
+        eventPlayer.setDamageReceived(100)
+        if bossRole(Boss_Hero) != BOSS_ROLE_DAMAGE:
+            eventPlayer.setDamageDealt(100 + BOSS_DAMAGE_BONUS_PERCENT)
         wait(0.016, Wait.IGNORE_CONDITION)
         if eventPlayer.isAlive():
             eventPlayer.setHealth(eventPlayer.getMaxHealth())
-            # 每秒回复自身最大生命 4%, 阵亡时由 Boss - Defeated 停止, 无需循环。
-            eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * 0.04)
+            # 每秒回复自身最大生命 1.5%, 阵亡时由 Boss - Defeated 停止, 无需循环。
+            eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * BOSS_REGEN_PERCENT / 100)
             eventPlayer.Boss_Regen_HoT_Id = getLastHealingOverTimeId()
         eventPlayer.setUltCharge(0)
         Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INITIAL_DELAY
@@ -80,6 +88,32 @@ rule "Boss - Initialize":
         if Debug_Enabled:
             enableInspector()
             logToInspector("[BOSS] 第 {0} 波 首只僵尸晋升 BOSS: 英雄 {1} 职责 {2}".format(zombieCurrentWave(), eventPlayer.getHero(), bossRole(Boss_Hero)))
+
+
+# 已损失生命越多减伤越高: 受伤百分比 = 100 - 80 * (1 - 当前生命/最大生命); 自疗会抬高生命, 所以定时刷新。
+rule "Boss - Dynamic mitigation":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.isAlive()
+    @Condition isGameInProgress()
+
+    wait(0.2, Wait.ABORT_WHEN_FALSE)
+    eventPlayer.setDamageReceived(100 - BOSS_MITIGATION_MAX_PERCENT * (1 - eventPlayer.getHealth() / eventPlayer.getMaxHealth()))
+    if ruleCondition:
+        loop()
+
+
+# 备战阶段被推离出生点或出界消散时拉回锚点; 进攻阶段不生效, 正常吃击退。
+rule "Boss - Prep anchor guard":
+    @Condition isGameInProgress()
+    @Condition not Is_Attack_Phase
+    @Condition Boss_Player != null
+    @Condition Boss_Player.isAlive()
+    @Condition Boss_Player.Boss_Prep_Anchor != null
+    @Condition distance(Boss_Player.getPosition(), Boss_Player.Boss_Prep_Anchor) > 1.5 or Boss_Player.hasStatus(Status.PHASED_OUT)
+
+    Boss_Player.teleport(Boss_Player.Boss_Prep_Anchor)
 
 
 rule "Boss - Defeated":

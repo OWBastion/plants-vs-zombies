@@ -41,6 +41,8 @@ rule "Players - Round Attack Start":
     @Condition Is_Attack_Phase
 
     getPlayers(Team.1).clearStatusEffect(Status.INVINCIBLE)
+    if Boss_Player != null and Boss_Player.isAlive():
+        Boss_Player.setKnockbackReceived(100)
     bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == waveProgressionLimit() else "第 {0} 波进攻".format(Current_Wave)))
     chaseOverTime(Wave_Attack_Time_Left, 0, Wave_Attack_Duration, ChaseTimeReeval.NONE)
 

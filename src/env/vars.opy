@@ -261,9 +261,10 @@ enum Stat_Upgrade_Id:
 #!define BOSS_SUPPORT_HEROES [Hero.BRIGITTE, Hero.ILLARI, Hero.ANA, Hero.BAPTISTE, Hero.JUNO, Hero.ZENYATTA, Hero.MOIRA, Hero.MERCY, Hero.KIRIKO, Hero.LUCIO]
 #!define BOSS_DAMAGE_HEROES [Hero.HUDSON, Hero.SYMMETRA, Hero.MEI, Hero.HANZO, Hero.CASSIDY, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.TORBJORN, Hero.VENTURE, Hero.REAPER, Hero.PHARAH, Hero.GENJI, Hero.TRACER, Hero.SOJOURN, Hero.ASHE, Hero.SOMBRA, Hero.WIDOWMAKER]
 #!define bossRole(hero) (BOSS_ROLE_TANK if hero in BOSS_TANK_HEROES else BOSS_ROLE_SUPPORT if hero in BOSS_SUPPORT_HEROES else BOSS_ROLE_DAMAGE)
-#!define BOSS_HEALTH_MULTIPLIER 10
-# 小 BOSS 直接设置受到伤害百分比, 不走伤害调整。
-#!define BOSS_DAMAGE_RECEIVED_PERCENT 50
+#!define BOSS_HEALTH_MULTIPLIER 16
+# 小 BOSS 受到伤害随已损失生命变化: 满血受伤 100%, 按已损失比例线性减伤, 上限 80%。
+#!define BOSS_MITIGATION_MAX_PERCENT 80
+#!define BOSS_REGEN_PERCENT 1.5
 # 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
 #!define BOSS_SCALE 1.5
 #!define BOSS_TANK_ARMOR_PERCENT 20
@@ -372,10 +373,11 @@ playervar Giant_Slayer_Modification_Id
 playervar Is_Third_Person
 # 炼狱熔硫: [目标列表, 层数列表, 到期时间列表, 下次可叠层时间列表] 四列子数组, 只占 1 个玩家变量槽。
 playervar Conduit_Data
-# 小 BOSS 标记与状态: 走 BOSS 专属移动/技能循环; 坦克护甲池句柄; 卢西奥是否已固定站位。
+# 小 BOSS 标记与状态: 走 BOSS 专属移动/技能循环; 坦克护甲池句柄; 卢西奥是否已固定站位; 备战阶段防位移锚点。
 playervar Is_Boss
 playervar Boss_Armor_Pool
 playervar Boss_Anchored
 playervar Boss_Target_Player
 playervar Boss_Target_Distance
 playervar Boss_Regen_HoT_Id
+playervar Boss_Prep_Anchor
