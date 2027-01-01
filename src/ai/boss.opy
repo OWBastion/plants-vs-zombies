@@ -42,6 +42,9 @@ rule "Boss - Promote first zombie":
     eventPlayer.setSecondaryFireEnabled(true)
     eventPlayer.setAbility1Enabled(true)
     eventPlayer.setAbility2Enabled(true)
+    # 托比昂的炮台会被引擎内置 AI 反复拖去抡锤修理, BOSS 会丢下玩家跑去敲炮台, 直接禁用。
+    if eventPlayer.getHero() == Hero.TORBJORN:
+        eventPlayer.setAbility2Enabled(false)
     eventPlayer.setUltEnabled(true)
     eventPlayer.disableRespawn()
     if not Is_Attack_Phase:
@@ -385,7 +388,8 @@ rule "Boss - Lucio crossfade":
 
 # ========== 分英雄/分组 BOSS 攻击模式: 每个分支显式决定是否按主辅攻击键, 不用统一武器距离宏 ==========
 
-# 近战重装(莱因哈特/布丽吉塔/温斯顿/托比昂): 贴近用近战武器; 布丽吉塔流星飞锤在 Shift(ABILITY_1)、恢复包在 E(ABILITY_2)。
+# 近战重装(莱因哈特/布丽吉塔/温斯顿/托比昂): 贴近用武器攻击; 布丽吉塔流星飞锤在 Shift(ABILITY_1)、恢复包在 E(ABILITY_2)。
+# 托比昂不放炮台(晋升时已禁用 E): 引擎内置 AI 会拖着 BOSS 去修炮台, 只保留铆钉枪主武器打玩家。
 rule "Boss - Melee bruiser pattern":
     @Event eachPlayer
     @Team 1
@@ -409,8 +413,6 @@ rule "Boss - Melee bruiser pattern":
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
             elif eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
-        elif eventPlayer.getHero() == Hero.TORBJORN and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
-            eventPlayer.forceButtonPress(Button.ABILITY_2)
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
