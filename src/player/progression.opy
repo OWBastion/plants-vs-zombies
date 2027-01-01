@@ -10,7 +10,7 @@ def feskaRefreshMods():
         startDamageModification(getPlayers(Team.1), eventPlayer, feskaDamagePercent(eventPlayer), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
         eventPlayer.Damage_Modification_Id = getLastDamageModification()
         eventPlayer.Damage_Modification_Percent = feskaDamagePercent(eventPlayer)
-    if feskaReceivedPercent(eventPlayer) >= 100:
+    if feskaReceivedPercent(eventPlayer) >= 100 and not eventPlayer.Is_Modified_Version:
         if eventPlayer.Received_Modification_Id != null:
             stopDamageModification(eventPlayer.Received_Modification_Id)
             eventPlayer.Received_Modification_Id = null
@@ -109,6 +109,16 @@ def feskaBuildPool():
 
 def feskaDealCards():
     @Name "Feska - deal cards"
+
+    # 仅在选牌节点判定: 合法上限 = 全局基础上限(含生命/护甲强化) + 由消灭数反推的心之钢满成长复利上界。
+    # 实际层数 <= floor(消灭数/20)、每层成长 <= 25、真实基础血量 <= MAX_HERO_BASE_HEALTH, 故合法玩家不会越界。
+    if not Target_Player.Is_Modified_Version:
+        Legal_Max_Health = MAX_HERO_BASE_HEALTH * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        for Loop_Index in range(floor(Target_Player.getNumberOfElims() / 20)):
+            Legal_Max_Health += round(25 + 0.03 * Legal_Max_Health)
+        if feskaMaxHealth(Target_Player) > Legal_Max_Health + 50:
+            Target_Player.Is_Modified_Version = true
+            feskaRefreshMods()
 
     Target_Player.Selected_Card_Index = 0
     Target_Player.Card_Rerolled_Flags = [false, false, false]

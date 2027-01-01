@@ -82,6 +82,8 @@ globalvar Boss_Support_Regen_At
 globalvar Boss_Lucio_Crossfade_At
 # 普通僵尸下次允许放大招的时间点(按 getTotalTimeElapsed 计时, 跨波无需重置); 追加在全局变量末尾以免改变已有变量槽位。
 globalvar Zombie_Ult_Next_At
+# 修改版基础血量检测的合法上限临时值; 追加在末尾以免改变已有变量槽位。
+globalvar Legal_Max_Health
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -218,14 +220,16 @@ enum Stat_Upgrade_Id:
 
 # setMaxHealth 只接受百分比(相对英雄原始最大生命)。可计入最大生命值是绝对点数:
 # Base_Max_Health 是 Base_Health_Parts 的合计槽, 在初始化与换英雄时读取工坊实际属性, 不维护英雄基础属性表。
+# 当前开放队列最高基础血量 575(毛加), 留 50 余量覆盖威能/被动误差。
+#!define MAX_HERO_BASE_HEALTH 625
 #!define feskaHealthPercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH])
 #!define feskaMaxHealth(p) (p.Base_Max_Health * (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR])
 #!define feskaReactiveArmor(p) ceil(100 + feskaMaxHealth(p) * 0.1)
 # 狂战士之魂: 1000% 额外不可恢复生命池; 自损按 11 倍最大生命值(基础 + 额外池)的 10% 计。
 #!define feskaBerserkPool(p) (10 * feskaMaxHealth(p))
 #!define feskaBerserkMaxHealth(p) (11 * feskaMaxHealth(p))
-#!define feskaDamagePercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent)
-#!define feskaReceivedPercent(p) (100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
+#!define feskaDamagePercent(p) ((100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent) * (0.1 if p.Is_Modified_Version else 1))
+#!define feskaReceivedPercent(p) (500 if p.Is_Modified_Version else 100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
 #!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
 #!define ENDLESS_WAVE_LIMIT 45
@@ -381,3 +385,5 @@ playervar Boss_Target_Player
 playervar Boss_Target_Distance
 playervar Boss_Regen_HoT_Id
 playervar Boss_Prep_Anchor
+# 修改版英雄基础血量标记; 一旦置位不随死亡/换英雄/波次清除。
+playervar Is_Modified_Version
