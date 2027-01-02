@@ -4,23 +4,25 @@ def feskaRefreshMods():
     @Name "Feska - refresh damage modifiers"
 
     # 复仇增伤直接写在 feskaDamagePercent 里, 修改器开启 DMGPERCENT 重算, 人数变化自动生效。
-    if eventPlayer.Damage_Modification_Id == null or eventPlayer.Damage_Modification_Percent != feskaDamagePercent(eventPlayer):
+    Feska_Percent_Cache = feskaDamagePercent(eventPlayer)
+    if eventPlayer.Damage_Modification_Id == null or eventPlayer.Damage_Modification_Percent != Feska_Percent_Cache:
         if eventPlayer.Damage_Modification_Id != null:
             stopDamageModification(eventPlayer.Damage_Modification_Id)
-        startDamageModification(getPlayers(Team.1), eventPlayer, feskaDamagePercent(eventPlayer), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
+        startDamageModification(getPlayers(Team.1), eventPlayer, Feska_Percent_Cache, DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
         eventPlayer.Damage_Modification_Id = getLastDamageModification()
-        eventPlayer.Damage_Modification_Percent = feskaDamagePercent(eventPlayer)
-    if feskaReceivedPercent(eventPlayer) >= 100 and not eventPlayer.Is_Modified_Version:
+        eventPlayer.Damage_Modification_Percent = Feska_Percent_Cache
+    Feska_Percent_Cache = feskaReceivedPercent(eventPlayer)
+    if Feska_Percent_Cache >= 100 and not eventPlayer.Is_Modified_Version:
         if eventPlayer.Received_Modification_Id != null:
             stopDamageModification(eventPlayer.Received_Modification_Id)
             eventPlayer.Received_Modification_Id = null
         eventPlayer.Received_Modification_Percent = 100
-    elif eventPlayer.Received_Modification_Id == null or eventPlayer.Received_Modification_Percent != feskaReceivedPercent(eventPlayer):
+    elif eventPlayer.Received_Modification_Id == null or eventPlayer.Received_Modification_Percent != Feska_Percent_Cache:
         if eventPlayer.Received_Modification_Id != null:
             stopDamageModification(eventPlayer.Received_Modification_Id)
-        startDamageModification(eventPlayer, getPlayers(Team.1), feskaReceivedPercent(eventPlayer), DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
+        startDamageModification(eventPlayer, getPlayers(Team.1), Feska_Percent_Cache, DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
         eventPlayer.Received_Modification_Id = getLastDamageModification()
-        eventPlayer.Received_Modification_Percent = feskaReceivedPercent(eventPlayer)
+        eventPlayer.Received_Modification_Percent = Feska_Percent_Cache
 
 
 def feskaApplyUpgradeStats():

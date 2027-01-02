@@ -90,6 +90,8 @@ globalvar Limited_Tech
 globalvar Cooldown_Reduce_Buttons
 globalvar Cooldown_Reduce_Amount
 globalvar Cooldown_Current
+# 伤害修正刷新子程序缓存一次百分比宏求值, 避免同一轮里反复扫描人数; 追加在末尾以免改变已有变量槽位。
+globalvar Feska_Percent_Cache
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
