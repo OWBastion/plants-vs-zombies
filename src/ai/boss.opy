@@ -363,8 +363,7 @@ rule "Boss - Mei pattern":
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
 
 
-#!define bossKirikoInjuredAllies(radius, hpPercent) getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= radius and player.getHealth() <= player.getMaxHealth() * hpPercent)
-#!define bossKirikoLowestHpAlly() sorted(bossKirikoInjuredAllies(25, 92), lambda player: player.getHealth() / player.getMaxHealth())[0]
+#!define bossKirikoLowestHpAlly() sorted(bossSupportInjuredAllies(25, 92), lambda player: player.getHealth() / player.getMaxHealth())[0]
 
 
 # 雾子(辅助): 铃铛保护周围僵尸, 治疗御札奶队友; 主武器(PRIMARY_FIRE)是御札、副武器(SECONDARY_FIRE)是苦无, 不按苦无键所以不会攻击玩家。
@@ -377,15 +376,15 @@ rule "Boss - Kiriko pattern":
     @Condition eventPlayer.getHero() == Hero.KIRIKO
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossKirikoInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or bossHasTarget()):
+    if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossSupportInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or bossHasTarget()):
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        if len(bossKirikoInjuredAllies(25, 92)) > 0:
+        if len(bossSupportInjuredAllies(25, 92)) > 0:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
         elif bossHasTarget():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
         wait(0.3, Wait.ABORT_WHEN_FALSE)
         eventPlayer.forceButtonPress(Button.ABILITY_2)
-    elif len(bossKirikoInjuredAllies(25, 92)) > 0:
+    elif len(bossSupportInjuredAllies(25, 92)) > 0:
         # 治疗御札按面朝方向窄锥锁定队友, 先转向血量比例最低的队友再引导。
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
         wait(0.35, Wait.ABORT_WHEN_FALSE)
