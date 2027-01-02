@@ -387,8 +387,8 @@ rule "[ai]: venture Use Ability 1":
     @Condition isGameInProgress()
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
     @Condition Is_Attack_Phase
-    @Condition not zombieInMeleeRange()
     @Condition not eventPlayer.Is_Boss
+    @Condition not zombieInMeleeRange()
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -468,10 +468,10 @@ rule "[ai]: Pharah Use Ability 1":
     @Hero pharah
     @Condition eventPlayer.isAlive()
     @Condition isGameInProgress()
-    @Condition not eventPlayer.isInAir()
     @Condition Is_Attack_Phase
-    @Condition distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS
     @Condition not eventPlayer.Is_Boss
+    @Condition not eventPlayer.isInAir()
+    @Condition distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -603,9 +603,9 @@ rule "[ai]: Mercy Valkyrie Flight":
     @Condition eventPlayer.isDummy()
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isUsingUltimate()
     @Condition (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() > AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS)
-    @Condition not eventPlayer.Is_Boss
 
     eventPlayer.startForcingButton(Button.JUMP)
     waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) <= AI_BRAIN_LAND_RADIUS), 20)
