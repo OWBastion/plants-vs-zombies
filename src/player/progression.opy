@@ -433,6 +433,15 @@ rule "Feska - Reroll card":
         eventPlayer.Card_Rerolled_Flags[eventPlayer.Selected_Card_Index] = true
 
 
+# 放弃本轮选牌: 隐藏面板状态复位为可再次发牌。只在 Confirm card 规则里调用, 操作对象是该规则的 eventPlayer。
+def feskaCancelChoice():
+    @Name "Feska - cancel choice"
+
+    eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
+    eventPlayer.Is_Card_Panel_Visible = true
+    eventPlayer.Is_Choice_Locked = false
+
+
 rule "Feska - Confirm card":
     @Event eachPlayer
     @Team 2
@@ -459,9 +468,7 @@ rule "Feska - Confirm card":
             feskaChaosPickReplacement()
             if Granted_Tech_Id == null:
                 smallMessage(eventPlayer, "质变：混沌：已没有可获得的科技")
-                eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
-                eventPlayer.Is_Card_Panel_Visible = true
-                eventPlayer.Is_Choice_Locked = false
+                feskaCancelChoice()
                 return
             eventPlayer.Chosen_Upgrade_Id = Granted_Tech_Id
             Granted_Tech_Is_Transmuted = true
@@ -476,9 +483,7 @@ rule "Feska - Confirm card":
             return
         if feskaTechConflict(eventPlayer, eventPlayer.Chosen_Upgrade_Id):
             smallMessage(eventPlayer, "与已持有的科技冲突")
-            eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
-            eventPlayer.Is_Card_Panel_Visible = true
-            eventPlayer.Is_Choice_Locked = false
+            feskaCancelChoice()
             return
         if eventPlayer.Chosen_Upgrade_Id == Tech_Id.PANDORA_BOX:
             Target_Player = eventPlayer
