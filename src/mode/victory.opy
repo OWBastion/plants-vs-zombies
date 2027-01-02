@@ -24,6 +24,7 @@ rule "Barrier - Win":
     @Condition Current_Wave == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition Wave_Attack_Time_Left == 0
     @Condition Boss_Player == null or not Boss_Player.hasSpawned()
+    @Condition getTotalTimeElapsed() >= Boss_Revive_Until
     @Condition getNumberOfLivingPlayers(Team.2) > 0
 
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)

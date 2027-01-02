@@ -126,20 +126,33 @@ rule "Boss - Defeated":
     if eventPlayer.Boss_Regen_HoT_Id != null:
         stopHealingOverTime(eventPlayer.Boss_Regen_HoT_Id)
         eventPlayer.Boss_Regen_HoT_Id = null
-    bossClearActive()
-    if Boss_Hero in BOSS_TANK_HEROES:
-        Player_List = getPlayers(Team.1).filter(lambda player: not player.Is_Boss and player.Boss_Armor_Pool != null)
-        for Loop_Index in range(len(Player_List)):
-            if Player_List[Loop_Index].isAlive():
-                removeHealthPool(Player_List[Loop_Index].Boss_Armor_Pool)
-            Player_List[Loop_Index].Boss_Armor_Pool = null
+    # 地形致死(含击退坠崖)一律复活, 玩家伤害击杀才不复活: 保留 Is_Boss 与 Boss_Player, 不调用 bossClearActive()。
+    if eventWasEnvironment:
+        Boss_Revive_Until = getTotalTimeElapsed() + BOSS_TERRAIN_REVIVE_DELAY + 1
+        if Debug_Enabled:
+            logToInspector("[BOSS] 地形杀阵亡, {0} 秒后复活".format(BOSS_TERRAIN_REVIVE_DELAY))
+        wait(BOSS_TERRAIN_REVIVE_DELAY, Wait.IGNORE_CONDITION)
+        # respawn 出生由 [Mode]: Spawn Teleport 传到僵尸出生点, Boss - Initialize 在 isAlive 恢复后自动重设属性与回血 HoT;
+        # 若波次清场已把 Boss_Player 置空则不复活。
+        if isGameInProgress() and Is_Attack_Phase and Boss_Player == eventPlayer and not eventPlayer.isAlive():
+            eventPlayer.respawn()
+    else:
+        bossClearActive()
+        if Boss_Hero in BOSS_TANK_HEROES:
+            Player_List = getPlayers(Team.1).filter(lambda player: not player.Is_Boss and player.Boss_Armor_Pool != null)
+            for Loop_Index in range(len(Player_List)):
+                if Player_List[Loop_Index].isAlive():
+                    removeHealthPool(Player_List[Loop_Index].Boss_Armor_Pool)
+                Player_List[Loop_Index].Boss_Armor_Pool = null
 
 
 # BOSS 机器人被引擎卡掉/回收时不会触发 playerDied, 清理残留的 Boss_Player 与增伤修改器, 让波次按无 BOSS 正常结束。
+# 地形杀等待 respawn 期间假人 hasSpawned() 也是 false, 由 Boss_Revive_Until 保护避免误清。
 rule "Boss - Reconcile missing boss":
     @Condition isGameInProgress()
     @Condition Boss_Player != null
     @Condition not Boss_Player.hasSpawned()
+    @Condition getTotalTimeElapsed() >= Boss_Revive_Until
 
     bossClearActive()
 

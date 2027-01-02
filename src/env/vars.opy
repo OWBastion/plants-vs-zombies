@@ -100,6 +100,8 @@ globalvar Conduit_Keep_Next
 globalvar Conduit_Tick_Expires
 # 单卡替换/刷新时当前处理的科技 id, 避免把候选数组下标表达式重复展开进英雄资格宏; 追加在末尾以免改变已有变量槽位。
 globalvar Refresh_Tech_Id
+# BOSS 地形杀复活保护截止时间: 等待 respawn 期间假人 hasSpawned() 为 false, 用时间戳挡住 Boss 清理与波次结束判定; 追加在末尾以免改变已有变量槽位。
+globalvar Boss_Revive_Until
 
 #!define STR_LICENSE_PERMIT "在原作者许可的前提下，可基于本模式及其代码进行非商用二次创作与发布"
 
@@ -256,6 +258,8 @@ enum Stat_Upgrade_Id:
 # 小 BOSS 受到伤害随已损失生命变化: 满血受伤 100%, 按已损失比例线性减伤, 上限 80%。
 #!define BOSS_MITIGATION_MAX_PERCENT 80
 #!define BOSS_REGEN_PERCENT 4
+# 地形杀阵亡后原地复活等待秒数: 经 respawn 出生再由 Spawn Teleport 传到僵尸出生点。
+#!define BOSS_TERRAIN_REVIVE_DELAY 2
 # 小 BOSS 体型放大倍率: 用体型区分 BOSS, 不占 HUD。
 #!define BOSS_SCALE 1.5
 #!define BOSS_TANK_ARMOR_PERCENT 20
