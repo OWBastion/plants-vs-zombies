@@ -1,6 +1,6 @@
 settings {
     "main": {
-        "description": "植物大战僵尸 PvE 代码: BMAMW \n和你的队友一起守护庭院！\n通过费斯卡强化抵挡AI僵尸的进攻！\n企鹅坐牢群：445152554\n\nKook频道：kook.vip/EEC9UH\n\n最后更新| v27.0102.9",
+        "description": "植物大战僵尸 PvE 代码: BMAMW \n和你的队友一起守护庭院！\n通过费斯卡强化抵挡AI僵尸的进攻！\n企鹅坐牢群：445152554\n\nKook频道：kook.vip/EEC9UH\n\n最后更新| v27.0102.10",
         "modeName": "植物大战僵尸 PvE"
     },
     "lobby": {
