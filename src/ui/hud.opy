@@ -21,6 +21,9 @@ rule "Players - HUD - Hide built-in HUD":
 
     eventPlayer.disableGamemodeHud()
 
+rule "Players - HUD - Hide built-in HUD":
+
+    getAllPlayers().disableGamemodeHud()
 
 rule "Hud text":
     hudSubheader(getAllPlayers(), "选择植物并保护你的脑子（白色光柱）", HudPosition.RIGHT, 0, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
