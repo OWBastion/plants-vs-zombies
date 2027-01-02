@@ -385,7 +385,7 @@ rule "Boss - Mei pattern":
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
-# 雾子(辅助): 铃铛保护周围僵尸, 治疗御札奶队友; 主武器(PRIMARY_FIRE)是御札、副武器(SECONDARY_FIRE)是苦无, 不按苦无键所以不会攻击玩家。
+# 雾子(辅助): 瞬步(技能1)飞到较远的受伤队友身边支援, 铃铛保护周围僵尸, 治疗御札奶队友; 主武器是御札、副武器是苦无, 不按苦无键所以不用武器攻击玩家。
 rule "Boss - Kiriko pattern":
     @Event eachPlayer
     @Team 1
@@ -400,7 +400,13 @@ rule "Boss - Kiriko pattern":
         lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 25 and player.getHealth() <= player.getMaxHealth() * 92
     )
     Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
-    if (
+    if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and len(Player_List) > 0 and distance(eventPlayer, Player_List[0]) >= 8:
+        eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+        eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
+        wait(0.25, Wait.ABORT_WHEN_FALSE)
+        eventPlayer.forceButtonPress(Button.ABILITY_1)
+        wait(0.6, Wait.ABORT_WHEN_FALSE)
+    elif (
         eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
         and (
             len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 12 and player.getHealth() <= player.getMaxHealth() * 80)) > 0
@@ -758,14 +764,14 @@ rule "Boss - Flanker pattern":
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
-# 远程输出: 一律不按主辅攻击(PRIMARY_FIRE/SECONDARY_FIRE), 只放行不依赖主辅按键的独立技能; 大招按英雄逐个决定(见 BOSS_NO_ULT_HEROES 与统一大招规则的距离阈值)。
+# 远程输出: 一律不按主辅攻击(PRIMARY_FIRE/SECONDARY_FIRE), 只放行不依赖主辅按键的独立技能; 大招按英雄逐个决定(见 BOSS_NO_ULT_HEROES 与统一大招规则的距离阈值); 半藏走独立规则。
 rule "Boss - Ranged dps pattern":
     @Event eachPlayer
     @Team 1
     @Condition eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
-    @Condition eventPlayer.getHero() in [Hero.SOLDIER, Hero.SOJOURN, Hero.CASSIDY, Hero.ASHE, Hero.BASTION, Hero.HANZO, Hero.WIDOWMAKER, Hero.ECHO, Hero.FREJA, Hero.PHARAH]
+    @Condition eventPlayer.getHero() in [Hero.SOLDIER, Hero.SOJOURN, Hero.CASSIDY, Hero.ASHE, Hero.BASTION, Hero.WIDOWMAKER, Hero.ECHO, Hero.FREJA, Hero.PHARAH]
     @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -949,3 +955,60 @@ rule "Boss - Juno pattern":
     elif eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
         eventPlayer.forceButtonPress(Button.ABILITY_2)
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.4
+
+
+# 半藏: 岚(技能2风暴箭)开启后补 5 次左键把 5 支箭射出, 不按住左键以免继续射普通蓄力箭; 大招竜由统一大招规则开启, 这里补左键放出龙箭。
+rule "Boss - Hanzo pattern":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.getHero() == Hero.HANZO
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
+
+    if eventPlayer.isUsingUltimate():
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
+        wait(0.4, Wait.ABORT_WHEN_FALSE)
+        eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+        eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 2.5
+    else:
+        eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+            eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
+            eventPlayer.forceButtonPress(Button.ABILITY_2)
+            wait(0.2, Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+            wait(0.25, Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+            wait(0.25, Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+            wait(0.25, Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+            wait(0.25, Wait.IGNORE_CONDITION)
+            eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
+            eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.5
+
+
+# BOSS 近身补 V 键近战(Base Melee 排除了 Is_Boss): 只在目标贴近且未按住主辅键时挥击, 不打断已有武器/光束/蓄力输出, 也不改各英雄主辅开关。
+# 近战伤害吃 BOSS 自身的伤害修正; 不叠普通僵尸的近战附伤(Zombie Melee Bonus Damage 仍只对非 BOSS 生效)。
+rule "Boss - Quick Melee":
+    @Event eachPlayer
+    @Team 1
+    @Condition eventPlayer.Is_Boss
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.Boss_Target_Player != null
+    @Condition eventPlayer.Boss_Target_Player.isAlive()
+    @Condition eventPlayer.Boss_Target_Distance <= 4
+    @Condition not eventPlayer.isHoldingButton(Button.PRIMARY_FIRE)
+    @Condition not eventPlayer.isHoldingButton(Button.SECONDARY_FIRE)
+    @Condition not eventPlayer.isUsingUltimate()
+
+    wait(random.uniform(0.1, 0.3), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.MELEE)
+    wait(0.5, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
