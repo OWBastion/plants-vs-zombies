@@ -55,12 +55,21 @@ rule "Feska - Infernal conduit tick":
     @Condition len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS]) > 0 or Tech_Id.INFERNAL_CONDUIT in eventPlayer.Owned_Tech_Ids
 
     wait(1, Wait.ABORT_WHEN_FALSE)
-    Conduit_Tick_Index = len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS]) - 1
-    while Conduit_Tick_Index >= 0:
-        if not eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index].isAlive() or eventPlayer.Conduit_Data[CONDUIT_COL_EXPIRES][Conduit_Tick_Index] <= getTotalTimeElapsed():
-            for Conduit_Col in range(4):
-                eventPlayer.Conduit_Data[Conduit_Col] = eventPlayer.Conduit_Data[Conduit_Col].slice(0, Conduit_Tick_Index).concat(eventPlayer.Conduit_Data[Conduit_Col].slice(Conduit_Tick_Index + 1, len(eventPlayer.Conduit_Data[Conduit_Col])))
-        Conduit_Tick_Index -= 1
+    # 单趟过滤掉死亡或已过期的目标并重建四列, 避免每删一个目标就切片重建全部四列。
+    Conduit_Keep_Targets = []
+    Conduit_Keep_Stacks = []
+    Conduit_Keep_Expires = []
+    Conduit_Keep_Next = []
+    for Conduit_Tick_Index in range(len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS])):
+        Conduit_Tick_Target = eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS][Conduit_Tick_Index]
+        Conduit_Tick_Stacks = eventPlayer.Conduit_Data[CONDUIT_COL_STACKS][Conduit_Tick_Index]
+        Conduit_Tick_Expires = eventPlayer.Conduit_Data[CONDUIT_COL_EXPIRES][Conduit_Tick_Index]
+        if Conduit_Tick_Target.isAlive() and Conduit_Tick_Expires > getTotalTimeElapsed():
+            Conduit_Keep_Targets.append(Conduit_Tick_Target)
+            Conduit_Keep_Stacks.append(Conduit_Tick_Stacks)
+            Conduit_Keep_Expires.append(Conduit_Tick_Expires)
+            Conduit_Keep_Next.append(eventPlayer.Conduit_Data[CONDUIT_COL_NEXT_STACK][Conduit_Tick_Index])
+    eventPlayer.Conduit_Data = [Conduit_Keep_Targets, Conduit_Keep_Stacks, Conduit_Keep_Expires, Conduit_Keep_Next]
     if Is_Attack_Phase and eventPlayer.isAlive() and len(eventPlayer.Conduit_Data[CONDUIT_COL_TARGETS]) > 0 and Tech_Id.INFERNAL_CONDUIT in eventPlayer.Owned_Tech_Ids:
         Conduit_Total_Stacks = 0
         eventPlayer.Is_Spawning_Derived_Damage = true

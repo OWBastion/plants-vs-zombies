@@ -92,6 +92,12 @@ globalvar Cooldown_Reduce_Amount
 globalvar Cooldown_Current
 # 伤害修正刷新子程序缓存一次百分比宏求值, 避免同一轮里反复扫描人数; 追加在末尾以免改变已有变量槽位。
 globalvar Feska_Percent_Cache
+# 炼狱熔流灼烧表单趟重建时的暂存列; 追加在末尾以免改变已有变量槽位。
+globalvar Conduit_Keep_Targets
+globalvar Conduit_Keep_Stacks
+globalvar Conduit_Keep_Expires
+globalvar Conduit_Keep_Next
+globalvar Conduit_Tick_Expires
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
