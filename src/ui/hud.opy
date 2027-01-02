@@ -1,6 +1,6 @@
 #!mainFile "../main.opy"
 
-#!define MODE_VERSION "v27.0102.12"
+#!define MODE_VERSION "v27.0102.13"
 
 #!define HUD_LEFT_PAD "　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　"
 
