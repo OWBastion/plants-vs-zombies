@@ -398,11 +398,9 @@ rule "[ai]: venture Use Ability 1":
         loop()
 
 
-# 大招: 名单内普通僵尸充能满且全场正在放大招的僵尸少于上限时才释放; 按下后充能归零, 条件自然失效。
-# 随机延迟结束后再原子复查并错开放行间隔, 避免同帧攒满的一批僵尸(如十余只卢西奥)同时按 Q 炸房。
+# 大招: 名单内普通僵尸充能满且全场正在放大招的僵尸少于上限时才释放; 随机等 4~5 秒错开释放, 避免同帧攒满的一批僵尸同时按 Q 炸房。
 #!define AI_ULT_HEROES [Hero.LUCIO, Hero.ZENYATTA, Hero.BRIGITTE, Hero.MERCY]
 #!define AI_NORMAL_ULT_MAX_ACTIVE 5
-#!define AI_NORMAL_ULT_MIN_INTERVAL 0.5
 #!define zombieUsingUltCount() len(getLivingPlayers(Team.1).filter(lambda player: player.isUsingUltimate()))
 
 rule "[ai]: Use Ultimate":
@@ -417,12 +415,14 @@ rule "[ai]: Use Ultimate":
     @Condition not eventPlayer.isUsingUltimate()
     @Condition zombieUsingUltCount() < AI_NORMAL_ULT_MAX_ACTIVE
 
-    wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
-    # 工坊规则在两次 wait 之间不会被其他规则抢占, 复查计数与写入下次放行时间不会并发竞争。
-    if zombieUsingUltCount() < AI_NORMAL_ULT_MAX_ACTIVE and getTotalTimeElapsed() >= Zombie_Ult_Next_At:
-        Zombie_Ult_Next_At = getTotalTimeElapsed() + AI_NORMAL_ULT_MIN_INTERVAL
-        eventPlayer.forceButtonPress(Button.ULTIMATE)
+    wait(random.uniform(4, 5), Wait.ABORT_WHEN_FALSE)
+    if zombieUsingUltCount() < AI_NORMAL_ULT_MAX_ACTIVE:
+        eventPlayer.startForcingButton(Button.ULTIMATE)
+        wait(0.2, Wait.IGNORE_CONDITION)
+        eventPlayer.stopForcingButton(Button.ULTIMATE)
     wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
 
 
 # 内建复活会清空充能, 仅靠 ultGen 攒不满; 这里在进攻阶段直接补满, 由 Use Ultimate 正常释放。

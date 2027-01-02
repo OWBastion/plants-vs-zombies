@@ -72,7 +72,7 @@ globalvar Refresh_Index
 globalvar Reserve_Cards_Cache
 globalvar New_Reserve_Cards
 globalvar Refill_Tech_Id
-# 小 BOSS: 本波英雄、当前 BOSS 玩家句柄、已生成波次(防重复生成)、角色光环修改器与下次大招充能时间。
+# 小 BOSS: 本波英雄、当前 BOSS 玩家句柄、已生成波次(防重复生成)、角色光环修改器。
 globalvar Boss_Hero
 globalvar Boss_Player
 globalvar Boss_Spawned_Wave
@@ -80,7 +80,7 @@ globalvar Boss_Damage_Modification_Id
 globalvar Boss_Ult_Ready_At
 globalvar Boss_Support_Regen_At
 globalvar Boss_Lucio_Crossfade_At
-# 普通僵尸下次允许放大招的时间点(按 getTotalTimeElapsed 计时, 跨波无需重置); 追加在全局变量末尾以免改变已有变量槽位。
+# 已废弃的大招节流时间变量: 保留声明以免改变后续全局变量槽位。
 globalvar Zombie_Ult_Next_At
 # 修改版基础血量检测的合法上限临时值; 追加在末尾以免改变已有变量槽位。
 globalvar Legal_Max_Health
@@ -300,8 +300,6 @@ enum Stat_Upgrade_Id:
 #!define BOSS_TANK_ARMOR_PERCENT 20
 #!define BOSS_DAMAGE_BONUS_PERCENT 25
 #!define BOSS_SUPPORT_REGEN_PERCENT 2
-#!define BOSS_ULT_INITIAL_DELAY 6
-#!define BOSS_ULT_INTERVAL 10
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
 # BOSS 停步距离只控制走位靠近到哪停下, 按不按主辅武器由各英雄的条件规则单独控制。
 #!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.REINHARDT] else 2 if hero in [Hero.JUNKER_QUEEN, Hero.BRIGITTE] else 3 if hero in [Hero.DOOMFIST, Hero.GENJI] else 4 if hero in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN] else 5 if hero in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY] else 6 if hero in [Hero.ZARYA, Hero.HUDSON] else 7 if hero == Hero.MEI else 8 if hero in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA] else 13 if hero == Hero.KIRIKO else 12 if hero == Hero.ANA else 11 if hero in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH] else 10)

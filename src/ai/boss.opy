@@ -14,7 +14,6 @@
 #!define bossPatternReady() (getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At)
 #!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())
 #!define bossDistance() eventPlayer.Boss_Target_Distance
-#!define bossUltReady() (eventPlayer.getUltCharge() == 100)
 #!define bossSupportInjuredAllies(radius, hpPercent) (getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= radius and player.getHealth() <= player.getMaxHealth() * hpPercent))
 
 
@@ -82,7 +81,6 @@ rule "Boss - Initialize":
             eventPlayer.startHealingOverTime(eventPlayer, 999999986991104, eventPlayer.getMaxHealth() * BOSS_REGEN_PERCENT / 100)
             eventPlayer.Boss_Regen_HoT_Id = getLastHealingOverTimeId()
         eventPlayer.setUltCharge(0)
-        Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INITIAL_DELAY
         Boss_Support_Regen_At = getTotalTimeElapsed()
         Boss_Lucio_Crossfade_At = getTotalTimeElapsed() + 3
         if bossRole(Boss_Hero) == BOSS_ROLE_DAMAGE and Boss_Damage_Modification_Id == null:
@@ -145,38 +143,29 @@ rule "Boss - Reconcile missing boss":
     bossClearActive()
 
 
-rule "Boss - Refill ultimate":
-    @Condition isGameInProgress()
-    @Condition Is_Attack_Phase
-    @Condition Boss_Player != null
-    @Condition Boss_Player.isAlive()
-    @Condition getTotalTimeElapsed() >= Boss_Ult_Ready_At
-    @Condition not Boss_Player.isUsingUltimate()
-    @Condition Boss_Player.getUltCharge() < 100
-
-    Boss_Player.setUltCharge(100)
-
-
-# 所有 BOSS 统一的大招规则: 独立按大招, 不打断也不与普攻/技能条件触发互斥; 按住跨多帧防后摇吞键, 确认能量消耗后再排下次补能量。
+# 所有 BOSS 统一的大招规则: 随机等 4~5 秒错开并节流, 充能与释放在同一条规则里避免补能竞态; 按住跨多帧防后摇吞键。
 rule "Boss - Use Ultimate":
     @Event eachPlayer
     @Team 1
     @Condition eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
-    @Condition bossUltReady()
     @Condition eventPlayer.getHero() not in BOSS_NO_ULT_HEROES
     @Condition not eventPlayer.isUsingUltimate()
     @Condition bossHasTarget()
     @Condition bossDistance() <= bossUltRange(eventPlayer.getHero())
 
-    eventPlayer.startForcingButton(Button.ULTIMATE)
-    wait(0.3, Wait.IGNORE_CONDITION)
-    eventPlayer.stopForcingButton(Button.ULTIMATE)
-    waitUntil(eventPlayer.getUltCharge() < 100, 1.5)
-    if eventPlayer.getUltCharge() < 100:
-        Boss_Ult_Ready_At = getTotalTimeElapsed() + BOSS_ULT_INTERVAL
-    wait(0.8, Wait.ABORT_WHEN_FALSE)
+    wait(random.uniform(4, 5), Wait.IGNORE_CONDITION)
+    if eventPlayer.isAlive() and Is_Attack_Phase and not eventPlayer.isUsingUltimate() and bossHasTarget() and bossDistance() <= bossUltRange(eventPlayer.getHero()):
+        eventPlayer.setUltCharge(100)
+        wait(0.1, Wait.IGNORE_CONDITION)
+        eventPlayer.startForcingButton(Button.ULTIMATE)
+        wait(0.3, Wait.IGNORE_CONDITION)
+        eventPlayer.stopForcingButton(Button.ULTIMATE)
+        waitUntil(eventPlayer.getUltCharge() < 100, 1.5)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
 
 
 # 坦克职责: 普通僵尸获得最大生命 20% 的临时护甲池; BOSS 阵亡时立即移除。
