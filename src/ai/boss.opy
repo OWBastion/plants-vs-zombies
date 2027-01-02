@@ -385,7 +385,7 @@ rule "Boss - Mei pattern":
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
-# 雾子(辅助): 瞬步(技能1)飞到较远的受伤队友身边支援, 铃铛保护周围僵尸, 治疗御札奶队友; 主武器是御札、副武器是苦无, 不按苦无键所以不用武器攻击玩家。
+# 雾子(辅助): 瞬步(技能1)冷却好了有队友就飞过去, 铃铛保护周围僵尸, 治疗御札奶队友; 主武器是御札、副武器是苦无, 不按苦无键所以不用武器攻击玩家。
 rule "Boss - Kiriko pattern":
     @Event eachPlayer
     @Team 1
@@ -400,8 +400,9 @@ rule "Boss - Kiriko pattern":
         lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 25 and player.getHealth() <= player.getMaxHealth() * 92
     )
     Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
-    if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and len(Player_List) > 0 and distance(eventPlayer, Player_List[0]) >= 8:
+    if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 30)) > 0:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+        Player_List = sorted(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 30), lambda player: player.getHealth() / player.getMaxHealth())
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
         wait(0.25, Wait.ABORT_WHEN_FALSE)
         eventPlayer.forceButtonPress(Button.ABILITY_1)
