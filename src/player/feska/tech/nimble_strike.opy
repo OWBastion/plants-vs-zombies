@@ -10,13 +10,6 @@ rule "Feska - Nimble strike":
     @Condition Tech_Id.NIMBLE_STRIKE in eventPlayer.Owned_Tech_Ids
     @Condition eventWasCriticalHit
 
-    if eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0:
-        eventPlayer.setAbilityCooldown(Button.ABILITY_1, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_1) - FESKA_NIMBLE_STRIKE_REDUCTION))
-    if eventPlayer.getAbilityCooldown(Button.ABILITY_2) > 0:
-        eventPlayer.setAbilityCooldown(Button.ABILITY_2, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_2) - FESKA_NIMBLE_STRIKE_REDUCTION))
-    if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) > 0:
-        eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, max(0, eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) - FESKA_NIMBLE_STRIKE_REDUCTION))
-    if eventPlayer.getAbilityCooldown(Button.RELOAD) > 0:
-        eventPlayer.setAbilityCooldown(Button.RELOAD, max(0, eventPlayer.getAbilityCooldown(Button.RELOAD) - FESKA_NIMBLE_STRIKE_REDUCTION))
-    if eventPlayer.getAbilityCooldown(Button.JUMP) > 0:
-        eventPlayer.setAbilityCooldown(Button.JUMP, max(0, eventPlayer.getAbilityCooldown(Button.JUMP) - FESKA_NIMBLE_STRIKE_REDUCTION))
+    Cooldown_Reduce_Buttons = FESKA_ALL_COOLDOWN_BUTTONS
+    Cooldown_Reduce_Amount = FESKA_NIMBLE_STRIKE_REDUCTION
+    feskaReduceCooldowns()

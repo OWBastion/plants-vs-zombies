@@ -70,12 +70,9 @@ rule "Feska - Infernal conduit tick":
             Conduit_Total_Stacks += Conduit_Tick_Stacks
             damage(Conduit_Tick_Target, eventPlayer, Conduit_Tick_Stacks * FESKA_CONDUIT_BASE_DAMAGE + ceil(Conduit_Tick_Target.getMaxHealth() * FESKA_CONDUIT_MAX_HEALTH_PERCENT / 100))
         Conduit_Reduction = Conduit_Total_Stacks * FESKA_CONDUIT_COOLDOWN_REDUCTION
-        if eventPlayer.getAbilityCooldown(Button.ABILITY_1) > 0:
-            eventPlayer.setAbilityCooldown(Button.ABILITY_1, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_1) - Conduit_Reduction))
-        if eventPlayer.getAbilityCooldown(Button.ABILITY_2) > 0:
-            eventPlayer.setAbilityCooldown(Button.ABILITY_2, max(0, eventPlayer.getAbilityCooldown(Button.ABILITY_2) - Conduit_Reduction))
-        if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) > 0:
-            eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, max(0, eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) - Conduit_Reduction))
+        Cooldown_Reduce_Buttons = FESKA_ABILITY_COOLDOWN_BUTTONS
+        Cooldown_Reduce_Amount = Conduit_Reduction
+        feskaReduceCooldowns()
         wait(0.032)
         eventPlayer.Is_Spawning_Derived_Damage = false
     if ruleCondition:

@@ -8,11 +8,8 @@ rule "Feska - Judgment":
     @Condition victim.getTeam() == Team.1
     @Condition Tech_Id.JUDGMENT in eventPlayer.Owned_Tech_Ids
 
-    eventPlayer.setAbilityCooldown(Button.ABILITY_1, 0)
-    eventPlayer.setAbilityCooldown(Button.ABILITY_2, 0)
-    eventPlayer.setAbilityCooldown(Button.SECONDARY_FIRE, 0)
-    eventPlayer.setAbilityCooldown(Button.RELOAD, 0)
-    eventPlayer.setAbilityCooldown(Button.JUMP, 0)
+    for Loop_Index in range(len(FESKA_ALL_COOLDOWN_BUTTONS)):
+        eventPlayer.setAbilityCooldown(FESKA_ALL_COOLDOWN_BUTTONS[Loop_Index], 0)
 
 
 rule "Feska - Judgment low health bonus":

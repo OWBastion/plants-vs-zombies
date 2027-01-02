@@ -86,6 +86,10 @@ globalvar Zombie_Ult_Next_At
 globalvar Legal_Max_Health
 # 限量科技名额过滤循环的当前科技; 追加在末尾以免改变已有变量槽位。
 globalvar Limited_Tech
+# 共享冷却扣减子程序的入参: 要处理的按键表、每个按键减少的秒数、当前读到的冷却值; 追加在末尾以免改变已有变量槽位。
+globalvar Cooldown_Reduce_Buttons
+globalvar Cooldown_Reduce_Amount
+globalvar Cooldown_Current
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
@@ -107,6 +111,9 @@ globalvar Limited_Tech
 #!define FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES [Hero.BRIGITTE, Hero.REINHARDT, Hero.TORBJORN, Hero.VENDETTA]
 #!define FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES [Hero.JUNKER_QUEEN]
 #!define feskaOnePunchIsMelee(hero, ability) (ability == Button.MELEE or (ability == Button.PRIMARY_FIRE and hero in FESKA_ONE_PUNCH_PRIMARY_MELEE_HEROES) or (ability == Button.SECONDARY_FIRE and hero in FESKA_ONE_PUNCH_SECONDARY_MELEE_HEROES))
+# 技能冷却按键表: 顺序与 cooldown_loop.opy 的 FESKA_SLOT_* 一致(技能1、技能2、副武器、换弹、跳跃), 顺序变动时两处一起改。
+#!define FESKA_ABILITY_COOLDOWN_BUTTONS [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE]
+#!define FESKA_ALL_COOLDOWN_BUTTONS [Button.ABILITY_1, Button.ABILITY_2, Button.SECONDARY_FIRE, Button.RELOAD, Button.JUMP]
 
 enum Stat_Bonus:
     DAMAGE = 0

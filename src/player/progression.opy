@@ -68,6 +68,18 @@ def feskaRefreshShields():
             feskaApplyShieldToPlayer()
 
 
+# 科技共用的技能冷却扣减: 调用方先设置 Cooldown_Reduce_Buttons 与 Cooldown_Reduce_Amount。
+# 只压缩正在冷却中的槽位, 写入值夹到 0; Cooldown_Slot / Cooldown_Button 与 cooldown_loop.opy 共用同一套按键下标。
+def feskaReduceCooldowns():
+    @Name "Feska - reduce cooldowns"
+
+    for Cooldown_Slot in range(len(Cooldown_Reduce_Buttons)):
+        Cooldown_Button = Cooldown_Reduce_Buttons[Cooldown_Slot]
+        Cooldown_Current = eventPlayer.getAbilityCooldown(Cooldown_Button)
+        if Cooldown_Current > 0:
+            eventPlayer.setAbilityCooldown(Cooldown_Button, max(0, Cooldown_Current - Cooldown_Reduce_Amount))
+
+
 def feskaBuildBasePool():
     @Name "Feska - build base tech pool"
 
