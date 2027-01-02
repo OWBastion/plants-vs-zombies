@@ -389,7 +389,7 @@ settings {
                 "healingReceived%": 85,
                 "health%": 200,
                 "enableUlt": false,
-                "enableAbility1": false
+                "enableAbility1": true
             },
             "kiriko": {
                 "enablePrimaryFire": true,

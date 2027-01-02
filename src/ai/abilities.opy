@@ -327,6 +327,28 @@ rule "[ai]: Roadhog Use Breather":
         loop()
 
 
+rule "[ai]: Roadhog Use Chain Hook":
+    @Event eachPlayer
+    @Team 1
+    @Hero roadhog
+    @Condition eventPlayer.isDummy()
+    @Condition eventPlayer.isAlive()
+    @Condition Is_Attack_Phase
+    @Condition eventPlayer.Chase_Target_Player != null
+    @Condition eventPlayer.Chase_Target_Player.isAlive()
+    @Condition distance(eventPlayer, eventPlayer.Chase_Target_Player) <= 20
+    @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+    @Condition not eventPlayer.isUsingAbility1()
+    @Condition not eventPlayer.isUsingAbility2()
+    @Condition not eventPlayer.Is_Boss
+
+    wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
+    eventPlayer.forceButtonPress(Button.ABILITY_1)
+    wait(1, Wait.ABORT_WHEN_FALSE)
+    if ruleCondition:
+        loop()
+
+
 rule "[ai]: Junker Queen Use Shout":
     @Event eachPlayer
     @Team 1
