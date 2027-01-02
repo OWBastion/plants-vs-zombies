@@ -146,6 +146,17 @@ def feskaDealCards():
             Target_Player.Choice_Sound_Until = getTotalTimeElapsed() + 8
 
 
+# 从 Target_Player 当前候选池随机取一张并从池中移除; 池空时把 Refill_Tech_Id 置空, 由调用方决定保留原牌还是放弃本轮选择。
+def feskaTakeRefillCard():
+    @Name "Feska - take refill card"
+
+    if len(Target_Player.Candidate_Upgrade_Ids) == 0:
+        Refill_Tech_Id = null
+        return
+    Refill_Tech_Id = random.choice(Target_Player.Candidate_Upgrade_Ids)
+    Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Refill_Tech_Id)
+
+
 def feskaRefreshInvalidCards():
     @Name "Feska - refresh invalid cards"
 
@@ -158,22 +169,20 @@ def feskaRefreshInvalidCards():
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in Reserve_Cards_Cache)
         for Refresh_Index in range(3):
             if feskaTechCardInvalid(Target_Player.getHero(), Target_Player.Card_Upgrade_Ids[Refresh_Index]):
-                if len(Target_Player.Candidate_Upgrade_Ids) == 0:
+                feskaTakeRefillCard()
+                if Refill_Tech_Id == null:
                     # 没有可补的牌: 放弃本轮选择, 下一帧由 Offer upgrade 按当前状态重新发牌。
                     Target_Player.Current_Choice_Kind = Choice_Kind.NONE
                     Target_Player.Card_Upgrade_Ids = []
                     Target_Player.Candidate_Upgrade_Ids = []
                     return
-                Refill_Tech_Id = random.choice(Target_Player.Candidate_Upgrade_Ids)
-                Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Refill_Tech_Id)
                 Target_Player.Card_Upgrade_Ids[Refresh_Index] = Refill_Tech_Id
                 Target_Player.Seen_Tech_Ids.append(Refill_Tech_Id)
         New_Reserve_Cards = []
         for Refresh_Index in range(len(Reserve_Cards_Cache)):
             if feskaTechCardInvalid(Target_Player.getHero(), Reserve_Cards_Cache[Refresh_Index]):
-                if len(Target_Player.Candidate_Upgrade_Ids) > 0:
-                    Refill_Tech_Id = random.choice(Target_Player.Candidate_Upgrade_Ids)
-                    Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Refill_Tech_Id)
+                feskaTakeRefillCard()
+                if Refill_Tech_Id != null:
                     New_Reserve_Cards.append(Refill_Tech_Id)
                     # 预留牌未上屏, 不进 Seen_Tech_Ids; 被刷新换出时再记。
             else:
