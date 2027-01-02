@@ -24,15 +24,12 @@ rule "[ai]: Create AI Bot":
         if Debug_Enabled:
             logToInspector("[生成] 本波 第 {0} 波 普通配额 {1} 请求英雄 {2}".format(Current_Wave + 1, Zombie_Wave_Quota, Zombie_Wave_Heroes.slice(0, Zombie_Wave_Quota)))
         if zombieNormalCount() == 0:
-            # 逐个预生成本波僵尸并等待模型加载; 槽位 0..17 对应「生成更多机器人」扩展后的上限。
-            # 用独立下标而不是共享的 Loop_Index: 循环里的 wait 会让其他规则的 for 覆盖 Loop_Index。
-            Zombie_Preload_Index = 0
-            while Zombie_Preload_Index < Zombie_Wave_Quota and Zombie_Preload_Index < 18:
-                createDummy(Zombie_Wave_Heroes[Zombie_Preload_Index], Team.1, Zombie_Preload_Index, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
+            # 逐个预生成本波僵尸并等待模型加载; 队伍人数随创建递增, 直接用它判断终止和取下一只英雄, 槽位自动分配。
+            while getNumberOfPlayers(Team.1) < Zombie_Wave_Quota and getNumberOfPlayers(Team.1) < 18:
+                createDummy(Zombie_Wave_Heroes[getNumberOfPlayers(Team.1)], Team.1, -1, random.choice(Zombie_Spawn_Positions), Brain_Positions[0])
                 wait(AI_PRELOAD_INTERVAL)
                 if not Is_Attack_Phase:
                     getPlayers(Team.1).setStatusEffect(null, Status.INVINCIBLE, 999999986991104)
-                Zombie_Preload_Index += 1
         if Debug_Enabled:
             logToInspector("[生成] 展开创建完成 队伍1 {0} 存活 {1} 配额 {2} 在场英雄 {3}".format(getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), Zombie_Wave_Quota, getPlayers(Team.1).map(lambda player: player.getHero())))
         Zombie_Refill_Hero_Index = Zombie_Wave_Quota

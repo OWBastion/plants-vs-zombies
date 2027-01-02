@@ -100,8 +100,6 @@ globalvar Conduit_Keep_Next
 globalvar Conduit_Tick_Expires
 # 单卡替换/刷新时当前处理的科技 id, 避免把候选数组下标表达式重复展开进英雄资格宏; 追加在末尾以免改变已有变量槽位。
 globalvar Refresh_Tech_Id
-# 僵尸预生成循环的下标; 不能复用共享的 Loop_Index: 循环中的 wait 会让其他规则的 for 覆盖它。追加在末尾以免改变已有变量槽位。
-globalvar Zombie_Preload_Index
 
 #!define STR_LICENSE_PERMIT "在原作者许可的前提下，可基于本模式及其代码进行非商用二次创作与发布"
 
