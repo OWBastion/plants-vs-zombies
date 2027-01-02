@@ -405,3 +405,6 @@ playervar Boss_Regen_HoT_Id
 playervar Boss_Prep_Anchor
 # 修改版英雄基础血量标记; 一旦置位不随死亡/换英雄/波次清除。
 playervar Is_Modified_Version
+# 条件触发的 BOSS 周期规则下次允许执行的时间: 目标缓存每 0.2 秒刷新, 英雄模式沿用各模式原轮询间隔。
+playervar Boss_Target_Next_At
+playervar Boss_Pattern_Next_At

@@ -8,7 +8,10 @@
 # - 技能与大招走各英雄的条件触发规则, 生命为本波普通僵尸缩放后的 16 倍; 受伤随已损失生命获得最高 80% 减伤。
 # - 备战阶段禁止击退并以出生点为锚点防消散; 进攻开始恢复击退接收。
 
-# Boss_Target_Player / Boss_Target_Distance 由 Boss - Refresh target 统一刷新, 分支里直接读缓存不重复算距离。
+# Boss_Target_Player / Boss_Target_Distance 由 Boss - Refresh target 每 0.2 秒刷新, 分支里直接读缓存不重复算距离。
+# 条件触发规则在条件持续为真时只执行一次: 周期性规则用时间戳门控, 执行后写回下次时间主动切假再切真。
+#!define bossTargetRefreshReady() (getTotalTimeElapsed() >= eventPlayer.Boss_Target_Next_At)
+#!define bossPatternReady() (getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At)
 #!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())
 #!define bossDistance() eventPlayer.Boss_Target_Distance
 #!define bossUltReady() (eventPlayer.getUltCharge() == 100)
@@ -164,9 +167,8 @@ rule "Boss - Use Ultimate":
     @Condition bossUltReady()
     @Condition eventPlayer.getHero() not in BOSS_NO_ULT_HEROES
     @Condition not eventPlayer.isUsingUltimate()
-    @Condition getClosestPlayer(eventPlayer, Team.2) != null
-    @Condition getClosestPlayer(eventPlayer, Team.2).isAlive()
-    @Condition distance(eventPlayer, getClosestPlayer(eventPlayer, Team.2)) <= bossUltRange(eventPlayer.getHero())
+    @Condition bossHasTarget()
+    @Condition bossDistance() <= bossUltRange(eventPlayer.getHero())
 
     eventPlayer.startForcingButton(Button.ULTIMATE)
     wait(0.3, Wait.IGNORE_CONDITION)
@@ -227,7 +229,9 @@ rule "Boss - Refresh target":
     @Condition eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
+    @Condition bossTargetRefreshReady()
 
+    eventPlayer.Boss_Target_Next_At = getTotalTimeElapsed() + 0.2
     eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
     eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
     if bossHasTarget() and eventPlayer.getHero() not in [Hero.KIRIKO, Hero.MOIRA, Hero.MERCY, Hero.ZENYATTA]:
@@ -242,6 +246,7 @@ rule "Boss - Ramattra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.RAMATTRA
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if bossHasTarget():
@@ -259,6 +264,7 @@ rule "Boss - Ramattra pattern":
             eventPlayer.forceButtonPress(Button.ABILITY_1)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 渣客女王(坦克): 主武器常按、战吼按冷却; E 斧击保留 5m 最大距离限制。
@@ -269,6 +275,7 @@ rule "Boss - Junker Queen pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.JUNKER_QUEEN
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if bossDistance() <= 5 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
@@ -279,6 +286,7 @@ rule "Boss - Junker Queen pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 哈德逊(输出): 挡雨伞持续时间由统一持续时间设置延长, 右键撑伞随机等待一段时间再收伞, E 大摆拳按冷却击退。
@@ -289,6 +297,7 @@ rule "Boss - Hudson pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.HUDSON
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
@@ -302,6 +311,7 @@ rule "Boss - Hudson pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.25
 
 
 # 秩序之光(输出): 贴近后左键近战光束常按, 有充能时按技能1放哨戒炮; 大招光子屏障走统一大招规则。
@@ -312,6 +322,7 @@ rule "Boss - Symmetra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SYMMETRA
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if bossHasTarget():
@@ -321,6 +332,7 @@ rule "Boss - Symmetra pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 美(输出): 全部攻击方式开放 —— 冰霜喷雾(≤10m 主武器)、冰锥点射(>10m 副武器)、急冻(ABILITY_1)与冰墙(ABILITY_2)。
@@ -331,6 +343,7 @@ rule "Boss - Mei pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.MEI
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
@@ -355,6 +368,7 @@ rule "Boss - Mei pattern":
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 #!define bossKirikoLowestHpAlly() sorted(bossSupportInjuredAllies(25, 92), lambda player: player.getHealth() / player.getMaxHealth())[0]
@@ -368,6 +382,7 @@ rule "Boss - Kiriko pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.KIRIKO
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossSupportInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or bossHasTarget()):
@@ -389,6 +404,7 @@ rule "Boss - Kiriko pattern":
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
         if bossHasTarget():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 卢西奥(辅助): 强音按冷却释放; 切歌由独立规则按随机间隔来回切换。
@@ -399,9 +415,11 @@ rule "Boss - Lucio pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.LUCIO
+    @Condition bossPatternReady()
 
     if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
         eventPlayer.forceButtonPress(Button.ABILITY_2)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.5
 
 
 # 卢西奥切歌(技能1 Crossfade): 每隔随机几秒按一次, 在治疗歌与加速歌之间来回切换(时间戳节流)。
@@ -430,6 +448,7 @@ rule "Boss - Melee bruiser pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.TORBJORN]
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -449,6 +468,7 @@ rule "Boss - Melee bruiser pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 重装火力(毛加/查莉娅): 保留近中距主武器压制与自身减伤技能。
@@ -459,6 +479,7 @@ rule "Boss - Heavy gunner pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.MAUGA, Hero.ZARYA]
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if eventPlayer.getHero() == Hero.MAUGA:
@@ -471,6 +492,7 @@ rule "Boss - Heavy gunner pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 奥丽莎: 不按主辅攻击(不左键射击也不右键投能量标枪); 强固与标枪旋击按冷却持续触发, 大招撼地猛刺走统一大招规则。
@@ -506,6 +528,7 @@ rule "Boss - Sigma pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SIGMA
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -513,6 +536,7 @@ rule "Boss - Sigma pattern":
         eventPlayer.forceButtonPress(Button.ABILITY_2)
     if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85:
         eventPlayer.forceButtonPress(Button.ABILITY_1)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.4
 
 
 # D.VA: 不开左键机炮也不自毁(自毁已列入不自动开大); 矩阵资源与持续时间完全由游戏设置(500% 充能/时长)管理, 有目标持续按住右键。
@@ -523,6 +547,7 @@ rule "Boss - Dva pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.DVA
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     if bossHasTarget():
@@ -531,6 +556,7 @@ rule "Boss - Dva pattern":
         eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.4
 
 
 # 路霸: 关掉主辅(不按左键爆裂枪也不按右键废品压缩器高伤弹), 只用技能1链钩和技能2呼吸器; 大招鸡飞狗跳是持续远程扫射不自动开。
@@ -541,6 +567,7 @@ rule "Boss - Roadhog pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.ROADHOG
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -549,6 +576,7 @@ rule "Boss - Roadhog pattern":
             eventPlayer.forceButtonPress(Button.ABILITY_2)
         elif eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.35
 
 
 # 末日铁拳: 全部放开 —— 左手炮、右键火箭重拳蓄力、技能1裂地重拳、技能2悍猛格挡; 大招毁天灭地跳起后补按左键确认落地位置。
@@ -559,6 +587,7 @@ rule "Boss - Doomfist pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.DOOMFIST
+    @Condition bossPatternReady()
 
     if eventPlayer.isUsingUltimate():
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -585,6 +614,7 @@ rule "Boss - Doomfist pattern":
         else:
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.25
 
 
 # 突进近战(骇灾/探奇): 骇灾技能1狂跃扑向后补按劈砍+尖刺墙; 探奇钻地突进, 近身用主武器。
@@ -595,6 +625,7 @@ rule "Boss - Diver pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.HAZARD, Hero.VENTURE]
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if eventPlayer.getHero() == Hero.HAZARD:
@@ -615,6 +646,7 @@ rule "Boss - Diver pattern":
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 源氏: 平时不按主辅(不射飞镖); 用技能1影突进和技能2闪格挡; 拔刀大招期间按住左键挥刀, 并用影贴近目标。
@@ -625,6 +657,7 @@ rule "Boss - Genji pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.GENJI
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if eventPlayer.isUsingUltimate():
@@ -641,6 +674,7 @@ rule "Boss - Genji pattern":
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.65 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 黑影: 不开主辅(不左键手枪也不右键在线修复); 用技能1赛博空间(区域削弱敌人伤害/治疗)和技能2位移传动, 大招电磁脉冲开放。
@@ -651,6 +685,7 @@ rule "Boss - Sombra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SOMBRA
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -659,6 +694,7 @@ rule "Boss - Sombra pattern":
             eventPlayer.forceButtonPress(Button.ABILITY_1)
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.4
 
 
 # 突袭输出(死神/猎空): 近距离武器+闪现/回溯或幽灵形态自保。
@@ -669,6 +705,7 @@ rule "Boss - Flanker pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.REAPER, Hero.TRACER]
+    @Condition bossPatternReady()
 
     if bossHasTarget():
         if eventPlayer.getHero() == Hero.REAPER:
@@ -689,6 +726,7 @@ rule "Boss - Flanker pattern":
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 远程输出: 一律不按主辅攻击(PRIMARY_FIRE/SECONDARY_FIRE), 只放行不依赖主辅按键的独立技能; 大招按英雄逐个决定(见 BOSS_NO_ULT_HEROES 与 bossUltRange)。
@@ -699,6 +737,7 @@ rule "Boss - Ranged dps pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.SOLDIER, Hero.SOJOURN, Hero.CASSIDY, Hero.ASHE, Hero.BASTION, Hero.HANZO, Hero.WIDOWMAKER, Hero.ECHO, Hero.FREJA, Hero.PHARAH]
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -744,6 +783,7 @@ rule "Boss - Ranged dps pattern":
             # 法老之鹰: 只放震荡冲击(E)近中距击退, 火箭弹幕扫射大招不自动开。
             if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.35
 
 
 # 支援型(安娜/巴蒂斯特/伊拉瑞/禅雅塔/莫伊拉/天使): 技能放开使用, 避免主武器直接打玩家 ——
@@ -755,6 +795,7 @@ rule "Boss - Support kit pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.ANA, Hero.BAPTISTE, Hero.ILLARI, Hero.ZENYATTA, Hero.MOIRA, Hero.MERCY]
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -823,6 +864,7 @@ rule "Boss - Support kit pattern":
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
             wait(0.2, Wait.ABORT_WHEN_FALSE)
             eventPlayer.forceButtonPress(Button.ABILITY_1)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
 # 朱诺(辅助): 不按左键医疗冲击枪打玩家; 允许右键脉冲星飞雷(按一次锁定, 到上限自动发射)和技能2超能环域, 大招轨道射线开放。
@@ -833,6 +875,7 @@ rule "Boss - Juno pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.JUNO
+    @Condition bossPatternReady()
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     # 锁定期间不能按右键(会手动取消), 也不能用其他技能打断, 所以按下一次后等满 1.4 秒让它自动发射。
@@ -842,3 +885,4 @@ rule "Boss - Juno pattern":
         wait(1.4, Wait.IGNORE_CONDITION)
     elif eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
         eventPlayer.forceButtonPress(Button.ABILITY_2)
+    eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.4
