@@ -13,15 +13,40 @@ rule "Feska - Berserk guard":
 
     eventPlayer.Is_Berserk_Guard_Armed = true
     eventPlayer.setStatusEffect(null, Status.UNKILLABLE, 999999986991104)
-    waitUntil(eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25 or eventPlayer.Is_Berserk == true or not eventPlayer.isAlive() or not Is_Attack_Phase or Tech_Id.BERSERK not in eventPlayer.Owned_Tech_Ids, 999999986991104)
+    waitUntil(
+        eventPlayer.getHealth() <= (
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ) * 0.25
+        or eventPlayer.Is_Berserk == true
+        or not eventPlayer.isAlive()
+        or not Is_Attack_Phase
+        or Tech_Id.BERSERK not in eventPlayer.Owned_Tech_Ids,
+        999999986991104
+    )
     eventPlayer.Is_Berserk_Guard_Armed = false
     eventPlayer.clearStatusEffect(Status.UNKILLABLE)
-    if eventPlayer.isAlive() and eventPlayer.Is_Berserk == false and Is_Attack_Phase and Tech_Id.BERSERK in eventPlayer.Owned_Tech_Ids and eventPlayer.getHealth() <= feskaMaxHealth(eventPlayer) * 0.25:
+    if (
+        eventPlayer.isAlive()
+        and eventPlayer.Is_Berserk == false
+        and Is_Attack_Phase
+        and Tech_Id.BERSERK in eventPlayer.Owned_Tech_Ids
+        and eventPlayer.getHealth() <= (
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ) * 0.25
+    ):
         eventPlayer.Is_Berserk = true
         # 不可恢复生命池: 池随伤害耗尽后消失, 不改最大生命值, 亡语按死亡瞬间的 getMaxHealth() 结算不会被放大。
         Target_Player = eventPlayer
         Temp_Pool_Tag = Temp_Pool_Id.BERSERK
-        Temp_Pool_Amount = ceil(feskaBerserkPool(eventPlayer))
+        Temp_Pool_Amount = ceil(10 * (
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ))
         Temp_Pool_Expire = 0
         feskaAddTempPool()
         # 禁疗: 挡掉英雄治疗与模式治疗动作; 生命池创建不受影响。
@@ -38,6 +63,14 @@ rule "Feska - Berserk drain":
     @Condition eventPlayer.isAlive()
 
     wait(1, Wait.ABORT_WHEN_FALSE)
-    damage(eventPlayer, eventPlayer, ceil(feskaBerserkMaxHealth(eventPlayer) * 0.1))
+    damage(
+        eventPlayer,
+        eventPlayer,
+        ceil(11 * (
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ) * 0.1)
+    )
     if ruleCondition:
         loop()

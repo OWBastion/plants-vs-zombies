@@ -64,7 +64,17 @@ def feskaApplySteadfastPool():
     if Tech_Id.STEADFAST in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.STEADFAST
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = 250 + ceil((Target_Player.Base_Armor + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR] + (feskaReactiveArmor(Target_Player) if Tech_Id.REACTIVE in Target_Player.Owned_Tech_Ids else 0)) * 0.75)
+        Temp_Pool_Amount = Target_Player.Base_Armor + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        if Tech_Id.REACTIVE in Target_Player.Owned_Tech_Ids:
+            Temp_Pool_Amount += ceil(
+                100
+                + (
+                    Target_Player.Base_Max_Health * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+                    + Target_Player.Heartsteel_Flat_Health
+                    + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+                ) * 0.1
+            )
+        Temp_Pool_Amount = 250 + ceil(Temp_Pool_Amount * 0.75)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 
@@ -96,7 +106,14 @@ def feskaApplyShieldToPlayer():
     if Tech_Id.SHIELD in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.SHIELD
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = ceil(feskaGrowthAt(feskaGrowthProgressRatio(), 40, 160) + feskaMaxHealth(Target_Player) * 0.10)
+        Temp_Pool_Amount = ceil(
+            round(40 + 160 * min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1))
+            + (
+                Target_Player.Base_Max_Health * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+                + Target_Player.Heartsteel_Flat_Health
+                + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+            ) * 0.10
+        )
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 
@@ -107,7 +124,14 @@ def feskaApplyReactivePool():
     if Tech_Id.REACTIVE in Target_Player.Owned_Tech_Ids and Target_Player.isAlive():
         Temp_Pool_Tag = Temp_Pool_Id.REACTIVE
         feskaClearTempPoolsByTag()
-        Temp_Pool_Amount = feskaReactiveArmor(Target_Player)
+        Temp_Pool_Amount = ceil(
+            100
+            + (
+                Target_Player.Base_Max_Health * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+                + Target_Player.Heartsteel_Flat_Health
+                + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+            ) * 0.1
+        )
         Temp_Pool_Expire = 0
         feskaAddTempPool()
 

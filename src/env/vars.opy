@@ -90,7 +90,7 @@ globalvar Limited_Tech
 globalvar Cooldown_Reduce_Buttons
 globalvar Cooldown_Reduce_Amount
 globalvar Cooldown_Current
-# 伤害修正刷新子程序缓存一次百分比宏求值, 避免同一轮里反复扫描人数; 追加在末尾以免改变已有变量槽位。
+# 伤害修正刷新子程序缓存一次百分比求值结果, 避免同一轮里反复扫描人数; 追加在末尾以免改变已有变量槽位。
 globalvar Feska_Percent_Cache
 # 炼狱熔流灼烧表单趟重建时的暂存列; 追加在末尾以免改变已有变量槽位。
 globalvar Conduit_Keep_Targets
@@ -229,18 +229,6 @@ enum Stat_Upgrade_Id:
 #!define FESKA_STAT_LIFESTEAL_PERCENT 10
 #!define FESKA_STAT_OMNIVAMP_PERCENT 5
 
-#!define feskaGrowthAt(progress, base, span) round(base + span * progress)
-#!define feskaGrowthProgressRatio() min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1)
-#!define feskaGrowthHeartsteel() feskaGrowthAt(feskaGrowthProgressRatio(), 10, 15)
-# 歌利亚体型倍率与心之钢每层体型增量。Start Scaling Player 的 Scale 无 2.0 上限(设 8 即 8 倍),
-# 但玩家越大服务器负载越高, 极端值需配合 Disable Movement Collision With Environment。
-#!define feskaGiantScale() 2
-#!define feskaHeartsteelScaleStep() 0.06
-# 当前体型倍率: 相机与 startScalingSize 共用同一口径。
-#!define feskaPlayerScale(p) ((feskaGiantScale() if Tech_Id.GIANT in p.Owned_Tech_Ids else 1) + feskaHeartsteelScaleStep() * p.Heartsteel_Stacks)
-#!define feskaPoolGrowthValue() feskaGrowthAt(feskaGrowthProgressRatio(), 50, 200)
-#!define feskaTechAllowance() (floor(Finished_Wave_Count / 2) + 1)
-
 #!define FESKA_HEALTH_TECH_IDS [Tech_Id.GIANT, Tech_Id.HEARTSTEEL, Tech_Id.DEATH_RATTLE, Tech_Id.ONE_PUNCH, Tech_Id.BERSERK, Tech_Id.PRESSURE_COOKER, Tech_Id.THORNS, Tech_Id.FLESH_REGENERATION, Tech_Id.REACTIVE, Tech_Id.DEATH_DANCE, Tech_Id.SELF_REPAIR]
 #!define FESKA_PANDORA_TECH_POOL [Tech_Id.BRUTAL, Tech_Id.GIANT, Tech_Id.LIFESTEAL, Tech_Id.THORNS, Tech_Id.PRESSURE_COOKER, Tech_Id.GLASS_CANNON, Tech_Id.SOUL_PURGE, Tech_Id.DRAW_SWORD, Tech_Id.SNIPER, Tech_Id.ABILITY_REFRESH, Tech_Id.HEARTSTEEL, Tech_Id.FLESH_REGENERATION, Tech_Id.HEALING_TOWER, Tech_Id.VICTORY_WILL, Tech_Id.FIRST_AID_KIT, Tech_Id.CRUSADER, Tech_Id.REACTIVE, Tech_Id.BERSERK, Tech_Id.CRIT, Tech_Id.ULTIMATE_LOOP, Tech_Id.EXECUTE, Tech_Id.INDOMITABLE, Tech_Id.KNOCKDOWN, Tech_Id.UNYIELDING, Tech_Id.DEATH_DANCE, Tech_Id.JUDGMENT, Tech_Id.REVENGE]
 
@@ -248,40 +236,14 @@ enum Stat_Upgrade_Id:
 # Base_Max_Health 是 Base_Health_Parts 的合计槽, 在初始化与换英雄时读取工坊实际属性, 不维护英雄基础属性表。
 # 当前开放队列最高基础血量 575(毛加), 留 50 余量覆盖威能/被动误差。
 #!define MAX_HERO_BASE_HEALTH 625
-#!define feskaHealthPercent(p) (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH])
-#!define feskaMaxHealth(p) (p.Base_Max_Health * (100 + p.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + p.Heartsteel_Flat_Health + 25 * p.Bonus_By_Stat[Stat_Bonus.ARMOR])
-#!define feskaReactiveArmor(p) ceil(100 + feskaMaxHealth(p) * 0.1)
-# 狂战士之魂: 1000% 额外不可恢复生命池; 自损按 11 倍最大生命值(基础 + 额外池)的 10% 计。
-#!define feskaBerserkPool(p) (10 * feskaMaxHealth(p))
-#!define feskaBerserkMaxHealth(p) (11 * feskaMaxHealth(p))
-#!define feskaDamagePercent(p) ((100 + p.Bonus_By_Stat[Stat_Bonus.DAMAGE] + (20 if p.Is_Alone else 0) + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in p.Owned_Tech_Ids else 0) + p.Missing_Health_Percent) * (0.1 if p.Is_Modified_Version else 1))
-#!define feskaReceivedPercent(p) (500 if p.Is_Modified_Version else 100 - min(p.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if p.Is_Alone else 0) + (40 if p.Is_Resolute else 0) + p.Missing_Health_Percent, 90))
-#!define feskaMissingHealthPercent(p) min(max(100 - 100 * p.getHealth() / max(feskaMaxHealth(p), 1), 0), 100)
 
 #!define ENDLESS_WAVE_LIMIT 45
-#!define waveProgressionLimit() (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
-#!define endlessGoalReached() (Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count)
 
 #!define DIFFICULTY_MITIGATION_PERCENT [0, 5, 10, 15]
 # 属性强化波次从第 8 波开始: 4 个科技位到第 7 波选满, 第 8 波备战开始出属性强化牌。
 #!define BOSS_START_WAVE (MAX_TECH_COUNT * 2)
 #!define DIFFICULTY_DAMAGE_PERCENT [110, 125, 140, 160]
 #!define DIFFICULTY_AI_LIMIT [13, 13, 13, 18]
-# 僵尸复活请求值(实测实际等待约比请求少 2 秒): 最后一波 2, 地狱其余波 1, 其余 4。
-#!define zombieRespawnTime() (2 if Current_Wave == waveProgressionLimit() else (1 if Difficulty_Level == 3 else 4))
-#!define DIFFICULTY_PLAYER_COUNT() max(getNumberOfPlayers(Team.2), 1)
-#!define zombieDamageReceivedPercent() (100 - DIFFICULTY_MITIGATION_PERCENT[Difficulty_Level] - 3 * (DIFFICULTY_PLAYER_COUNT() - 1))
-#!define zombieDamagePercent() (DIFFICULTY_DAMAGE_PERCENT[Difficulty_Level] + 10 * (DIFFICULTY_PLAYER_COUNT() - 1))
-#!define DIFFICULTY_RAMP_WAVE() [Total_Wave_Count, 6, 4, 1][Difficulty_Level]
-# 数量上限由工坊扩展「生成更多机器人」抬高(基础每队 6 只, 扩展 +12), 所以配额直接按设置发满。
-# BOSS 在场时共用同一配额(1 只 BOSS + 配额减 1 只普通僵尸); BOSS 未生成时不扣普通配额, 避免白少一只普通僵尸。
-#!define zombieBaseQuota(wave) min(Zombie_Alive_Limit, max(1, ceil(Zombie_Alive_Limit * min(wave, DIFFICULTY_RAMP_WAVE()) / DIFFICULTY_RAMP_WAVE())))
-#!define zombieNormalQuota(wave) (zombieBaseQuota(wave) - (1 if Boss_Player != null else 0))
-#!define zombieCurrentWave() (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
-#!define zombieNormalQuotaNow() zombieNormalQuota(zombieCurrentWave())
-#!define isBossWave() (zombieCurrentWave() >= BOSS_START_WAVE)
-# 场上有已重生(存活且在场)的 BOSS 时波次不因倒计时归零而结束; BOSS 阵亡或被卡掉未重生后恢复正常收尾。
-#!define hasLivingBoss() (Boss_Player != null and Boss_Player.hasSpawned())
 
 # 小 BOSS: 每波钦定第一只已刷出的普通僵尸为 BOSS, 按英雄职责给全队僵尸提供一种角色光环。
 #!define BOSS_ROLE_TANK 0
@@ -290,7 +252,6 @@ enum Stat_Upgrade_Id:
 #!define BOSS_TANK_HEROES [Hero.DVA, Hero.ORISA, Hero.RAMATTRA, Hero.DOOMFIST, Hero.ZARYA, Hero.MAUGA, Hero.JUNKER_QUEEN, Hero.WINSTON, Hero.REINHARDT, Hero.SIGMA, Hero.ROADHOG, Hero.HAZARD]
 #!define BOSS_SUPPORT_HEROES [Hero.BRIGITTE, Hero.ILLARI, Hero.ANA, Hero.BAPTISTE, Hero.JUNO, Hero.ZENYATTA, Hero.MOIRA, Hero.MERCY, Hero.KIRIKO, Hero.LUCIO]
 #!define BOSS_DAMAGE_HEROES [Hero.HUDSON, Hero.SYMMETRA, Hero.MEI, Hero.HANZO, Hero.CASSIDY, Hero.ECHO, Hero.BASTION, Hero.SOLDIER, Hero.FREJA, Hero.TORBJORN, Hero.VENTURE, Hero.REAPER, Hero.PHARAH, Hero.GENJI, Hero.TRACER, Hero.SOJOURN, Hero.ASHE, Hero.SOMBRA, Hero.WIDOWMAKER]
-#!define bossRole(hero) (BOSS_ROLE_TANK if hero in BOSS_TANK_HEROES else BOSS_ROLE_SUPPORT if hero in BOSS_SUPPORT_HEROES else BOSS_ROLE_DAMAGE)
 #!define BOSS_HEALTH_MULTIPLIER 16
 # 小 BOSS 受到伤害随已损失生命变化: 满血受伤 100%, 按已损失比例线性减伤, 上限 80%。
 #!define BOSS_MITIGATION_MAX_PERCENT 80
@@ -301,20 +262,10 @@ enum Stat_Upgrade_Id:
 #!define BOSS_DAMAGE_BONUS_PERCENT 25
 #!define BOSS_SUPPORT_REGEN_PERCENT 2
 #!define BOSS_LUCIO_ANCHOR_DISTANCE 10
-# BOSS 停步距离只控制走位靠近到哪停下, 按不按主辅武器由各英雄的条件规则单独控制。
-#!define bossHoldDistance(hero) (0 if hero in [Hero.RAMATTRA, Hero.REINHARDT] else 2 if hero in [Hero.JUNKER_QUEEN, Hero.BRIGITTE] else 3 if hero in [Hero.DOOMFIST, Hero.GENJI] else 4 if hero in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN] else 5 if hero in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY] else 6 if hero in [Hero.ZARYA, Hero.HUDSON] else 7 if hero == Hero.MEI else 8 if hero in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA] else 13 if hero == Hero.KIRIKO else 12 if hero == Hero.ANA else 11 if hero in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH] else 10)
 # 不自动按大招的 BOSS: 回声人格复制不开放; 堡垒/76/索杰恩/路霸大招依赖主辅射击或等于远程扫射, 与禁主辅冲突; D.VA 自毁会下机甲且高爆伤, 改走矩阵流。
 #!define BOSS_NO_ULT_HEROES [Hero.ECHO, Hero.DVA, Hero.ROADHOG, Hero.SOLDIER, Hero.SOJOURN, Hero.BASTION, Hero.PHARAH]
-#!define bossUltRange(hero) (20 if hero == Hero.WIDOWMAKER else 18 if hero == Hero.MEI else 15 if hero == Hero.KIRIKO else 14 if hero in [Hero.JUNKER_QUEEN, Hero.JUNO, Hero.ILLARI, Hero.MERCY, Hero.CASSIDY, Hero.ASHE, Hero.HANZO, Hero.FREJA, Hero.DOOMFIST] else 13 if hero == Hero.ZARYA else 12 if hero in [Hero.ANA, Hero.BAPTISTE, Hero.SOMBRA, Hero.SIGMA, Hero.GENJI] else 9 if hero in [Hero.RAMATTRA, Hero.REAPER, Hero.ORISA] else 10)
-#!define bossThrottle(hero) (1 if hero == Hero.JUNKER_QUEEN else (0.8 if hero == Hero.RAMATTRA else (0.6 if hero == Hero.MEI else 0.8)))
 
-#!define waveGrowthIndex() (zombieCurrentWave() - 1)
-#!define zombieWaveHealthBonusPercent() (8 * waveGrowthIndex() + 0.7 * waveGrowthIndex() * waveGrowthIndex())
-#!define zombieWaveDamageBonusPercent() (3.5 * waveGrowthIndex() + 0.35 * waveGrowthIndex() * waveGrowthIndex())
 #!define ZOMBIE_WAVE_MITIGATION_CAP 25
-#!define zombieWaveMitigationPercent() min(waveGrowthIndex(), ZOMBIE_WAVE_MITIGATION_CAP)
-
-#!define feskaCardPosition(x, y) (localPlayer.getEyePosition() + 30 * (x * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION) + y * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90) + 3 * localPlayer.getFacingDirection()))
 
 playervar Chase_Target_Player
 playervar Last_Teleported_Hero

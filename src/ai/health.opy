@@ -25,7 +25,8 @@ rule "Zombie - Compute health scale":
     # 用 if 而不是 max(自身, 100): 后者会被编译成"修改全局变量(较大)", 游戏无法导入该动作。
     if Zombie_Health_Percent < ZOMBIE_HEALTH_MIN_PERCENT:
         Zombie_Health_Percent = ZOMBIE_HEALTH_MIN_PERCENT
-    Zombie_Health_Percent += zombieWaveHealthBonusPercent()
+    # 本规则只在备战阶段触发, 波次成长下标就是 Current_Wave。
+    Zombie_Health_Percent += 8 * Current_Wave + 0.7 * Current_Wave * Current_Wave
     if Debug_Enabled:
         logToInspector("[生命] 第 {0} 波 僵尸生命 {1}%".format(Current_Wave + 1, Zombie_Health_Percent))
 

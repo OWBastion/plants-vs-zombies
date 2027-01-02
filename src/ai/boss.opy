@@ -10,11 +10,6 @@
 
 # Boss_Target_Player / Boss_Target_Distance 由 Boss - Refresh target 每 0.2 秒刷新, 分支里直接读缓存不重复算距离。
 # 条件触发规则在条件持续为真时只执行一次: 周期性规则用时间戳门控, 执行后写回下次时间主动切假再切真。
-#!define bossTargetRefreshReady() (getTotalTimeElapsed() >= eventPlayer.Boss_Target_Next_At)
-#!define bossPatternReady() (getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At)
-#!define bossHasTarget() (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive())
-#!define bossDistance() eventPlayer.Boss_Target_Distance
-#!define bossSupportInjuredAllies(radius, hpPercent) (getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= radius and player.getHealth() <= player.getMaxHealth() * hpPercent))
 
 
 # 每波第一只普通僵尸入场即被钦定为 BOSS: 先原子占位设置 Is_Boss/Boss_Player 再改开关, 其它实例不会再重复晋升。
@@ -25,18 +20,18 @@ rule "Boss - Promote first zombie":
     @Condition isGameInProgress()
     @Condition eventPlayer.isDummy()
     @Condition not eventPlayer.Is_Boss
-    @Condition isBossWave()
+    @Condition (Current_Wave if Is_Attack_Phase else Current_Wave + 1) >= BOSS_START_WAVE
     @Condition Boss_Player == null
-    @Condition Boss_Spawned_Wave != zombieCurrentWave()
+    @Condition Boss_Spawned_Wave != (Current_Wave if Is_Attack_Phase else Current_Wave + 1)
     @Condition not isAssemblingHeroes()
     @Condition not Is_Attack_Phase or Wave_Attack_Time_Left > 10
 
     Boss_Player = eventPlayer
-    Boss_Spawned_Wave = zombieCurrentWave()
+    Boss_Spawned_Wave = Current_Wave if Is_Attack_Phase else Current_Wave + 1
     Boss_Hero = eventPlayer.getHero()
     eventPlayer.Is_Boss = true
     eventPlayer.Boss_Anchored = false
-    eventPlayer.Boss_Target_Player = bossClosestLivingPlayer()
+    eventPlayer.Boss_Target_Player = sorted(getLivingPlayers(Team.2), lambda player: distance(eventPlayer, player))[0] if getNumberOfLivingPlayers(Team.2) > 0 else null
     eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -72,7 +67,7 @@ rule "Boss - Initialize":
         eventPlayer.setMaxHealth(Zombie_Health_Percent * BOSS_HEALTH_MULTIPLIER)
         # 满血基准 100%, 由 Boss - Dynamic mitigation 按已损失生命下调。
         eventPlayer.setDamageReceived(100)
-        if bossRole(Boss_Hero) != BOSS_ROLE_DAMAGE:
+        if Boss_Hero in BOSS_TANK_HEROES or Boss_Hero in BOSS_SUPPORT_HEROES:
             eventPlayer.setDamageDealt(100 + BOSS_DAMAGE_BONUS_PERCENT)
         wait(0.016, Wait.IGNORE_CONDITION)
         if eventPlayer.isAlive():
@@ -83,12 +78,18 @@ rule "Boss - Initialize":
         eventPlayer.setUltCharge(0)
         Boss_Support_Regen_At = getTotalTimeElapsed()
         Boss_Lucio_Crossfade_At = getTotalTimeElapsed() + 3
-        if bossRole(Boss_Hero) == BOSS_ROLE_DAMAGE and Boss_Damage_Modification_Id == null:
+        if Boss_Hero not in BOSS_TANK_HEROES and Boss_Hero not in BOSS_SUPPORT_HEROES and Boss_Damage_Modification_Id == null:
             startDamageModification(getPlayers(Team.2), getPlayers(Team.1), 100 + BOSS_DAMAGE_BONUS_PERCENT, DamageReeval.RECEIVERS_AND_DAMAGERS)
             Boss_Damage_Modification_Id = getLastDamageModification()
         if Debug_Enabled:
             enableInspector()
-            logToInspector("[BOSS] 第 {0} 波 首只僵尸晋升 BOSS: 英雄 {1} 职责 {2}".format(zombieCurrentWave(), eventPlayer.getHero(), bossRole(Boss_Hero)))
+            logToInspector(
+                "[BOSS] 第 {0} 波 首只僵尸晋升 BOSS: 英雄 {1} 职责 {2}".format(
+                    Current_Wave if Is_Attack_Phase else Current_Wave + 1,
+                    eventPlayer.getHero(),
+                    BOSS_ROLE_TANK if Boss_Hero in BOSS_TANK_HEROES else BOSS_ROLE_SUPPORT if Boss_Hero in BOSS_SUPPORT_HEROES else BOSS_ROLE_DAMAGE
+                )
+            )
 
 
 # 已损失生命越多减伤越高: 受伤百分比 = 100 - 80 * (1 - 当前生命/最大生命); 自疗会抬高生命, 所以每秒刷新。
@@ -126,7 +127,7 @@ rule "Boss - Defeated":
         stopHealingOverTime(eventPlayer.Boss_Regen_HoT_Id)
         eventPlayer.Boss_Regen_HoT_Id = null
     bossClearActive()
-    if bossRole(Boss_Hero) == BOSS_ROLE_TANK:
+    if Boss_Hero in BOSS_TANK_HEROES:
         Player_List = getPlayers(Team.1).filter(lambda player: not player.Is_Boss and player.Boss_Armor_Pool != null)
         for Loop_Index in range(len(Player_List)):
             if Player_List[Loop_Index].isAlive():
@@ -152,11 +153,35 @@ rule "Boss - Use Ultimate":
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() not in BOSS_NO_ULT_HEROES
     @Condition not eventPlayer.isUsingUltimate()
-    @Condition bossHasTarget()
-    @Condition bossDistance() <= bossUltRange(eventPlayer.getHero())
+    @Condition eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+    @Condition eventPlayer.Boss_Target_Distance <= (
+        20 if eventPlayer.getHero() == Hero.WIDOWMAKER
+        else 18 if eventPlayer.getHero() == Hero.MEI
+        else 15 if eventPlayer.getHero() == Hero.KIRIKO
+        else 14 if eventPlayer.getHero() in [Hero.JUNKER_QUEEN, Hero.JUNO, Hero.ILLARI, Hero.MERCY, Hero.CASSIDY, Hero.ASHE, Hero.HANZO, Hero.FREJA, Hero.DOOMFIST]
+        else 13 if eventPlayer.getHero() == Hero.ZARYA
+        else 12 if eventPlayer.getHero() in [Hero.ANA, Hero.BAPTISTE, Hero.SOMBRA, Hero.SIGMA, Hero.GENJI]
+        else 9 if eventPlayer.getHero() in [Hero.RAMATTRA, Hero.REAPER, Hero.ORISA]
+        else 10
+    )
 
     wait(random.uniform(4, 5), Wait.IGNORE_CONDITION)
-    if eventPlayer.isAlive() and Is_Attack_Phase and not eventPlayer.isUsingUltimate() and bossHasTarget() and bossDistance() <= bossUltRange(eventPlayer.getHero()):
+    if (
+        eventPlayer.isAlive()
+        and Is_Attack_Phase
+        and not eventPlayer.isUsingUltimate()
+        and eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+        and eventPlayer.Boss_Target_Distance <= (
+            20 if eventPlayer.getHero() == Hero.WIDOWMAKER
+            else 18 if eventPlayer.getHero() == Hero.MEI
+            else 15 if eventPlayer.getHero() == Hero.KIRIKO
+            else 14 if eventPlayer.getHero() in [Hero.JUNKER_QUEEN, Hero.JUNO, Hero.ILLARI, Hero.MERCY, Hero.CASSIDY, Hero.ASHE, Hero.HANZO, Hero.FREJA, Hero.DOOMFIST]
+            else 13 if eventPlayer.getHero() == Hero.ZARYA
+            else 12 if eventPlayer.getHero() in [Hero.ANA, Hero.BAPTISTE, Hero.SOMBRA, Hero.SIGMA, Hero.GENJI]
+            else 9 if eventPlayer.getHero() in [Hero.RAMATTRA, Hero.REAPER, Hero.ORISA]
+            else 10
+        )
+    ):
         eventPlayer.setUltCharge(100)
         wait(0.1, Wait.IGNORE_CONDITION)
         eventPlayer.startForcingButton(Button.ULTIMATE)
@@ -180,7 +205,7 @@ rule "Boss - Tank armor aura":
     @Condition eventPlayer.Zombie_Health_Applied_Percent == Zombie_Health_Percent
     @Condition Boss_Player != null
     @Condition Boss_Player.isAlive()
-    @Condition bossRole(Boss_Hero) == BOSS_ROLE_TANK
+    @Condition Boss_Hero in BOSS_TANK_HEROES
     @Condition eventPlayer.Boss_Armor_Pool == null
 
     eventPlayer.addHealthPool(Health.ARMOR, ceil(eventPlayer.getMaxHealth() * BOSS_TANK_ARMOR_PERCENT / 100), true, false)
@@ -202,7 +227,7 @@ rule "Boss - Support regeneration":
     @Condition Is_Attack_Phase
     @Condition Boss_Player != null
     @Condition Boss_Player.isAlive()
-    @Condition bossRole(Boss_Hero) == BOSS_ROLE_SUPPORT
+    @Condition Boss_Hero in BOSS_SUPPORT_HEROES
     @Condition getTotalTimeElapsed() - Boss_Support_Regen_At >= 1
 
     Boss_Support_Regen_At = getTotalTimeElapsed()
@@ -218,12 +243,12 @@ rule "Boss - Refresh target":
     @Condition eventPlayer.Is_Boss
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
-    @Condition bossTargetRefreshReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Target_Next_At
 
     eventPlayer.Boss_Target_Next_At = getTotalTimeElapsed() + 0.2
-    eventPlayer.Boss_Target_Player = bossClosestLivingPlayer()
+    eventPlayer.Boss_Target_Player = sorted(getLivingPlayers(Team.2), lambda player: distance(eventPlayer, player))[0] if getNumberOfLivingPlayers(Team.2) > 0 else null
     eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
-    if bossHasTarget() and eventPlayer.getHero() not in [Hero.KIRIKO, Hero.MOIRA, Hero.MERCY, Hero.ZENYATTA]:
+    if (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getHero() not in [Hero.KIRIKO, Hero.MOIRA, Hero.MERCY, Hero.ZENYATTA]:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 360)
 
 
@@ -235,10 +260,10 @@ rule "Boss - Ramattra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.RAMATTRA
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.isUsingAbility1() or not eventPlayer.isUsingAbility2():
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
         else:
@@ -264,10 +289,10 @@ rule "Boss - Junker Queen pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.JUNKER_QUEEN
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
-        if bossDistance() <= 5 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
+        if eventPlayer.Boss_Target_Distance <= 5 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.forceButtonPress(Button.ABILITY_2)
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
@@ -286,9 +311,9 @@ rule "Boss - Hudson pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.HUDSON
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
             eventPlayer.forceButtonPress(Button.ABILITY_2)
             wait(0.9, Wait.ABORT_WHEN_FALSE)
@@ -311,10 +336,10 @@ rule "Boss - Symmetra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SYMMETRA
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getAbilityCharge(Button.ABILITY_1) > 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
             wait(2, Wait.ABORT_WHEN_FALSE)
@@ -332,9 +357,9 @@ rule "Boss - Mei pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.MEI
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -347,7 +372,7 @@ rule "Boss - Mei pattern":
             wait(0.3, Wait.ABORT_WHEN_FALSE)
             eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
             wait(0.9, Wait.ABORT_WHEN_FALSE)
-        elif bossDistance() <= 10:
+        elif eventPlayer.Boss_Target_Distance <= 10:
             eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
         else:
@@ -360,9 +385,6 @@ rule "Boss - Mei pattern":
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
-#!define bossKirikoLowestHpAlly() sorted(bossSupportInjuredAllies(25, 92), lambda player: player.getHealth() / player.getMaxHealth())[0]
-
-
 # 雾子(辅助): 铃铛保护周围僵尸, 治疗御札奶队友; 主武器(PRIMARY_FIRE)是御札、副武器(SECONDARY_FIRE)是苦无, 不按苦无键所以不会攻击玩家。
 rule "Boss - Kiriko pattern":
     @Event eachPlayer
@@ -371,27 +393,38 @@ rule "Boss - Kiriko pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.KIRIKO
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossSupportInjuredAllies(12, 80)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8 or bossHasTarget()):
+    Player_List = getLivingPlayers(Team.1).filter(
+        lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 25 and player.getHealth() <= player.getMaxHealth() * 92
+    )
+    Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
+    if (
+        eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+        and (
+            len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 12 and player.getHealth() <= player.getMaxHealth() * 80)) > 0
+            or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.8
+            or eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+        )
+    ):
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        if len(bossSupportInjuredAllies(25, 92)) > 0:
-            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
-        elif bossHasTarget():
+        if len(Player_List) > 0:
+            eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
+        elif eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
         wait(0.3, Wait.ABORT_WHEN_FALSE)
         eventPlayer.forceButtonPress(Button.ABILITY_2)
-    elif len(bossSupportInjuredAllies(25, 92)) > 0:
+    elif len(Player_List) > 0:
         # 治疗御札按面朝方向窄锥锁定队友, 先转向血量比例最低的队友再引导。
-        eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), bossKirikoLowestHpAlly().getEyePosition()), 360)
+        eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
         wait(0.35, Wait.ABORT_WHEN_FALSE)
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
         wait(0.7, Wait.ABORT_WHEN_FALSE)
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        if bossHasTarget():
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
@@ -404,9 +437,9 @@ rule "Boss - Lucio pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.LUCIO
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+    if (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
         eventPlayer.forceButtonPress(Button.ABILITY_2)
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.5
 
@@ -437,16 +470,19 @@ rule "Boss - Melee bruiser pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON, Hero.TORBJORN]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
         if eventPlayer.getHero() == Hero.REINHARDT and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
         elif eventPlayer.getHero() == Hero.BRIGITTE:
             if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
-            elif len(bossSupportInjuredAllies(15, 85)) > 0 and eventPlayer.getAbilityCharge(Button.ABILITY_2) > 0:
+            elif (
+                len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 15 and player.getHealth() <= player.getMaxHealth() * 85)) > 0
+                and eventPlayer.getAbilityCharge(Button.ABILITY_2) > 0
+            ):
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
                 wait(0.5, Wait.ABORT_WHEN_FALSE)
         elif eventPlayer.getHero() == Hero.WINSTON:
@@ -468,9 +504,9 @@ rule "Boss - Heavy gunner pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.MAUGA, Hero.ZARYA]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHero() == Hero.MAUGA:
             if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_2)
@@ -517,11 +553,15 @@ rule "Boss - Sigma pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SIGMA
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and not eventPlayer.isUsingAbility2():
+    if (
+        eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+        and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+        and not eventPlayer.isUsingAbility2()
+    ):
         eventPlayer.forceButtonPress(Button.ABILITY_2)
     if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85:
         eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -536,10 +576,10 @@ rule "Boss - Dva pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.DVA
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
         eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
@@ -556,11 +596,11 @@ rule "Boss - Roadhog pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.ROADHOG
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.6 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
         elif eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
@@ -576,7 +616,7 @@ rule "Boss - Doomfist pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.DOOMFIST
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     if eventPlayer.isUsingUltimate():
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -585,7 +625,7 @@ rule "Boss - Doomfist pattern":
             eventPlayer.forceButtonPress(Button.PRIMARY_FIRE)
         wait(1.2, Wait.ABORT_WHEN_FALSE)
     else:
-        if bossHasTarget():
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             if eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0 and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
                 eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
@@ -614,9 +654,9 @@ rule "Boss - Diver pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.HAZARD, Hero.VENTURE]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHero() == Hero.HAZARD:
             if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -646,11 +686,11 @@ rule "Boss - Genji pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.GENJI
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if eventPlayer.isUsingUltimate():
-        if bossHasTarget():
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
             if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -658,7 +698,7 @@ rule "Boss - Genji pattern":
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        if bossHasTarget():
+        if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
                 eventPlayer.forceButtonPress(Button.ABILITY_1)
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.65 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
@@ -674,11 +714,11 @@ rule "Boss - Sombra pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.SOMBRA
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
@@ -694,9 +734,9 @@ rule "Boss - Flanker pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.REAPER, Hero.TRACER]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHero() == Hero.REAPER:
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and not eventPlayer.isUsingAbility1():
                 eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -718,7 +758,7 @@ rule "Boss - Flanker pattern":
     eventPlayer.Boss_Pattern_Next_At = getTotalTimeElapsed() + 0.3
 
 
-# 远程输出: 一律不按主辅攻击(PRIMARY_FIRE/SECONDARY_FIRE), 只放行不依赖主辅按键的独立技能; 大招按英雄逐个决定(见 BOSS_NO_ULT_HEROES 与 bossUltRange)。
+# 远程输出: 一律不按主辅攻击(PRIMARY_FIRE/SECONDARY_FIRE), 只放行不依赖主辅按键的独立技能; 大招按英雄逐个决定(见 BOSS_NO_ULT_HEROES 与统一大招规则的距离阈值)。
 rule "Boss - Ranged dps pattern":
     @Event eachPlayer
     @Team 1
@@ -726,11 +766,11 @@ rule "Boss - Ranged dps pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.SOLDIER, Hero.SOJOURN, Hero.CASSIDY, Hero.ASHE, Hero.BASTION, Hero.HANZO, Hero.WIDOWMAKER, Hero.ECHO, Hero.FREJA, Hero.PHARAH]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
-    if bossHasTarget():
+    if eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
         if eventPlayer.getHero() == Hero.SOLDIER:
             # 螺旋飞弹在右键已禁, 只用技能2生物力场自奶; 目镜大需左键射击故不自动开。
             if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.65 and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
@@ -784,44 +824,73 @@ rule "Boss - Support kit pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() in [Hero.ANA, Hero.BAPTISTE, Hero.ILLARI, Hero.ZENYATTA, Hero.MOIRA, Hero.MERCY]
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if eventPlayer.getHero() == Hero.ANA:
-        if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
+        if (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
-        elif bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+        elif (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
     elif eventPlayer.getHero() == Hero.BAPTISTE:
-        if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85 or len(bossSupportInjuredAllies(12, 85)) > 0):
+        Player_List = getLivingPlayers(Team.1).filter(
+            lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 12 and player.getHealth() <= player.getMaxHealth() * 85
+        )
+        if (
+            eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
+            and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.85 or len(Player_List) > 0)
+        ):
             eventPlayer.forceButtonPress(Button.ABILITY_1)
-        if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.7 or len(bossSupportInjuredAllies(12, 85)) >= 2 or bossHasTarget()):
+        if (
+            eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+            and (
+                eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.7
+                or len(Player_List) >= 2
+                or eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+            )
+        ):
             eventPlayer.forceButtonPress(Button.ABILITY_2)
     elif eventPlayer.getHero() == Hero.ILLARI:
         if eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
-        if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and (len(bossSupportInjuredAllies(14, 90)) > 0 or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.9):
+        if (
+            eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+            and (
+                len(getLivingPlayers(Team.1).filter(lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 14 and player.getHealth() <= player.getMaxHealth() * 90)) > 0
+                or eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.9
+            )
+        ):
             eventPlayer.forceButtonPress(Button.ABILITY_2)
     elif eventPlayer.getHero() == Hero.ZENYATTA:
-        Player_List = sorted(bossSupportInjuredAllies(20, 95), lambda player: player.getHealth() / player.getMaxHealth())
+        Player_List = getLivingPlayers(Team.1).filter(
+            lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 20 and player.getHealth() <= player.getMaxHealth() * 95
+        )
+        Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
         if len(Player_List) > 0 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
             wait(0.25, Wait.ABORT_WHEN_FALSE)
             eventPlayer.forceButtonPress(Button.ABILITY_1)
-        if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+        if (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
             wait(0.25, Wait.ABORT_WHEN_FALSE)
             eventPlayer.forceButtonPress(Button.ABILITY_2)
     elif eventPlayer.getHero() == Hero.MOIRA:
-        if bossHasTarget() and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2() and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0:
+        if (
+            eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()
+            and not eventPlayer.isUsingAbility1() and not eventPlayer.isUsingAbility2()
+            and eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0
+        ):
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
             eventPlayer.forceButtonPress(Button.ABILITY_2)
             # 按 E 进入选球状态后技能2冷却/使用中条件会变假, 等待必须用 IGNORE_CONDITION 才能补按右键选伤害球。
             wait(0.2, Wait.IGNORE_CONDITION)
             eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
             wait(0.6, Wait.ABORT_WHEN_FALSE)
-        Player_List = sorted(bossSupportInjuredAllies(15, 95), lambda player: player.getHealth() / player.getMaxHealth())
+        Player_List = getLivingPlayers(Team.1).filter(
+            lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 15 and player.getHealth() <= player.getMaxHealth() * 95
+        )
+        Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
         if len(Player_List) > 0:
             # 莫伊拉左键是治疗喷雾只奶队友, 先转向血量比例最低的队友再喷。
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
@@ -829,7 +898,7 @@ rule "Boss - Support kit pattern":
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
             wait(0.7, Wait.ABORT_WHEN_FALSE)
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        elif bossHasTarget():
+        elif eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
         if eventPlayer.getHealth() <= eventPlayer.getMaxHealth() * 0.45 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -838,16 +907,21 @@ rule "Boss - Support kit pattern":
         if eventPlayer.getAbilityCooldown(Button.ABILITY_2) == 0 and len(getPlayers(Team.1).filter(lambda player: not player.isAlive() and not player.Is_Boss and distance(player, eventPlayer) <= 5)) > 0:
             eventPlayer.forceButtonPress(Button.ABILITY_2)
             wait(2.1, Wait.ABORT_WHEN_FALSE)
-        Player_List = sorted(bossSupportInjuredAllies(15, 95), lambda player: player.getHealth() / player.getMaxHealth())
+        Player_List = getLivingPlayers(Team.1).filter(
+            lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 15 and player.getHealth() <= player.getMaxHealth() * 95
+        )
+        Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
         if len(Player_List) > 0:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
             wait(0.2, Wait.ABORT_WHEN_FALSE)
             eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
             wait(0.8, Wait.ABORT_WHEN_FALSE)
             eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
-        elif bossHasTarget():
+        elif eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive():
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
-        Player_List = bossSupportInjuredAllies(25, 90)
+        Player_List = getLivingPlayers(Team.1).filter(
+            lambda player: not player.Is_Boss and player != eventPlayer and distance(player, eventPlayer) <= 25 and player.getHealth() <= player.getMaxHealth() * 90
+        )
         if len(Player_List) > 0 and eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0:
             Player_List = sorted(Player_List, lambda player: player.getHealth() / player.getMaxHealth())
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Player_List[0].getEyePosition()), 360)
@@ -864,11 +938,11 @@ rule "Boss - Juno pattern":
     @Condition eventPlayer.isAlive()
     @Condition Is_Attack_Phase
     @Condition eventPlayer.getHero() == Hero.JUNO
-    @Condition bossPatternReady()
+    @Condition getTotalTimeElapsed() >= eventPlayer.Boss_Pattern_Next_At
 
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     # 锁定期间不能按右键(会手动取消), 也不能用其他技能打断, 所以按下一次后等满 1.4 秒让它自动发射。
-    if bossHasTarget() and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
+    if (eventPlayer.Boss_Target_Player != null and eventPlayer.Boss_Target_Player.isAlive()) and eventPlayer.getAbilityCooldown(Button.SECONDARY_FIRE) == 0:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition()), 360)
         eventPlayer.forceButtonPress(Button.SECONDARY_FIRE)
         wait(1.4, Wait.IGNORE_CONDITION)

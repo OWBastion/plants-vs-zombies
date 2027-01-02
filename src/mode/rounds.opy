@@ -13,7 +13,7 @@ def bossClearActive():
 
 rule "Players - Round Lead Time Start":
     @Condition isAssemblingHeroes() or isGameInProgress()
-    @Condition Current_Wave < waveProgressionLimit()
+    @Condition Current_Wave < (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition not Is_Attack_Phase
 
     waitUntil(not isAssemblingHeroes() and isGameInProgress(), 999999986991104)
@@ -25,17 +25,30 @@ rule "Players - Round Lead Time Start":
     if Debug_Enabled:
         logToInspector("[波次] 备战开始 第 {0} 波 英雄池 {1} 队列 {2} 队伍1 {3} 备战时长 {4}".format(Current_Wave + 1, len(Zombie_Hero_Pool), len(Zombie_Wave_Heroes), getNumberOfPlayers(Team.1), Wave_Prep_Duration))
     chaseOverTime(Wave_Prep_Time_Left, 0, Wave_Prep_Duration, ChaseTimeReeval.NONE)
-    bigMessage(getAllPlayers(), ("最后一波即将开始" if Current_Wave + 1 == waveProgressionLimit() else "第 {0} 波即将开始".format(Current_Wave + 1)))
+    bigMessage(getAllPlayers(), ("最后一波即将开始" if Current_Wave + 1 == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count) else "第 {0} 波即将开始".format(Current_Wave + 1)))
 
 
 rule "Players - Round Lead Time End":
     @Condition isGameInProgress()
-    @Condition Current_Wave < waveProgressionLimit()
+    @Condition Current_Wave < (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition not Is_Attack_Phase
     @Condition Wave_Prep_Time_Left <= 0
 
     if Debug_Enabled:
-        logToInspector("[波次] 开波 队伍1 {0} 存活 {1} 普通配额 {2} 队列 {3}".format(getNumberOfPlayers(Team.1), getNumberOfLivingPlayers(Team.1), zombieNormalQuotaNow(), len(Zombie_Wave_Heroes)))
+        logToInspector(
+            "[波次] 开波 队伍1 {0} 存活 {1} 普通配额 {2} 队列 {3}".format(
+                getNumberOfPlayers(Team.1),
+                getNumberOfLivingPlayers(Team.1),
+                (
+                    min(
+                        Zombie_Alive_Limit,
+                        max(1, ceil(Zombie_Alive_Limit * min(Current_Wave + 1, [Total_Wave_Count, 6, 4, 1][Difficulty_Level]) / [Total_Wave_Count, 6, 4, 1][Difficulty_Level]))
+                    )
+                    - (1 if Boss_Player != null else 0)
+                ),
+                len(Zombie_Wave_Heroes)
+            )
+        )
     Current_Wave++
     Wave_Attack_Time_Left = Wave_Attack_Duration
     Wave_Prep_Time_Left = 0
@@ -44,23 +57,23 @@ rule "Players - Round Lead Time End":
 
 rule "Players - Round Attack Start":
     @Condition isGameInProgress()
-    @Condition Current_Wave <= waveProgressionLimit()
+    @Condition Current_Wave <= (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition Is_Attack_Phase
 
     getPlayers(Team.1).clearStatusEffect(Status.INVINCIBLE)
     if Boss_Player != null and Boss_Player.isAlive():
         Boss_Player.setKnockbackReceived(100)
-    bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == waveProgressionLimit() else "第 {0} 波进攻".format(Current_Wave)))
+    bigMessage(getAllPlayers(), ("最后一波" if Current_Wave == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count) else "第 {0} 波进攻".format(Current_Wave)))
     chaseOverTime(Wave_Attack_Time_Left, 0, Wave_Attack_Duration, ChaseTimeReeval.NONE)
 
 
 rule "Players - Round Attack End":
     @Condition isGameInProgress()
-    @Condition Current_Wave < waveProgressionLimit()
+    @Condition Current_Wave < (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition Is_Attack_Phase
 
     # BOSS 存活时即使倒计时归零也不结束本波, 等 BOSS 阵亡后再停止复活并清场; 超时上限放到无限避免兜底提前结算。
-    waitUntil(Wave_Attack_Time_Left <= 0 and not hasLivingBoss(), 999999986991104)
+    waitUntil(Wave_Attack_Time_Left <= 0 and (Boss_Player == null or not Boss_Player.hasSpawned()), 999999986991104)
     Wave_Attack_Time_Left = 0
     getPlayers(Team.1).disableRespawn()
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
@@ -77,8 +90,8 @@ rule "Players - Round Attack End":
 rule "Players - Final Wave Stop Respawn":
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
-    @Condition Current_Wave == waveProgressionLimit()
+    @Condition Current_Wave == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition Wave_Attack_Time_Left == 0
-    @Condition not hasLivingBoss()
+    @Condition Boss_Player == null or not Boss_Player.hasSpawned()
 
     getPlayers(Team.1).disableRespawn()

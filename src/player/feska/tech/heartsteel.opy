@@ -14,9 +14,16 @@ rule "Feska - Heartsteel":
         eventPlayer.Elimination_Baseline = eventPlayer.getNumberOfElims()
     if eventPlayer.getNumberOfElims() - eventPlayer.Elimination_Baseline >= 20:
         eventPlayer.Elimination_Baseline += 20
-        eventPlayer.Heartsteel_Flat_Health += round(feskaGrowthHeartsteel() + feskaMaxHealth(eventPlayer) * 0.03)
+        eventPlayer.Heartsteel_Flat_Health += round(
+            round(10 + 15 * min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1))
+            + (
+                eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+                + eventPlayer.Heartsteel_Flat_Health
+                + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+            ) * 0.03
+        )
         eventPlayer.Heartsteel_Stacks += 1
-        eventPlayer.startScalingSize(feskaPlayerScale(eventPlayer), false)
+        eventPlayer.startScalingSize((2 if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids else 1) + 0.06 * eventPlayer.Heartsteel_Stacks, false)
         Target_Player = eventPlayer
         feskaApplyHeartsteelPool()
         playEffect(getPlayers(Team.2), DynamicEffect.WRECKING_BALL_PILEDRIVER_IMPACT, Color.ORANGE, eventPlayer, 2)

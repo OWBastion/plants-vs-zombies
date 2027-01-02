@@ -31,4 +31,8 @@ rule "Feska - Death dance elimination heal":
     @Condition eventPlayer.isAlive()
     @Condition not eventPlayer.Is_Berserk
 
-    heal(eventPlayer, eventPlayer, feskaGrowthAt(feskaGrowthProgressRatio(), 40, 60) + eventPlayer.getMaxHealth() * 0.10)
+    heal(
+        eventPlayer,
+        eventPlayer,
+        round(40 + 60 * min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1)) + eventPlayer.getMaxHealth() * 0.10
+    )

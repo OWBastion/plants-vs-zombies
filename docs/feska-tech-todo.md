@@ -7,8 +7,8 @@
 - 每项科技 = `src/player/feska/tech/<名字>.opy`，文件内自带目录行宏与该科技的规则。共享子程序、选牌流程、目录组装在 `src/player/progression.opy`；生命池在 `feska/pools.opy`；变量、宏与 `Tech_Id` / `Stat_Upgrade_Id` 在 `src/env/vars.opy`。
 - 目录行序必须与 `Tech_Id` / `Stat_Upgrade_Id` 对齐。新条目只追加末尾；移除项直接删行，不留占位，目录行序与两个枚举逐行对齐。
 - include 顺序即规则顺序：有规则的科技按原顺序，目录规则排在全部科技 include 之后。
-- 生命口径：`feskaHealthPercent(p)` 是 `setMaxHealth` 用的百分比；`feskaMaxHealth(p)` 是绝对点数（原始生命 × 加成% ＋ 心之钢 ＋ 护甲强化），不含光盾/血肉/反应装甲池。
-- 成长：`feskaGrowthAt(progress, base, span) = round(base + span * progress)`，`progress = clamp((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0, 1)`（`feskaGrowthProgressRatio()`）。所有成长型科技共用：成长只覆盖总波次的一半，后半程维持满值，不在最终波才到顶。心之钢 10+15p、光盾 40+160p、血肉 50+200p、十字军 15+65p、死亡之舞回复 40+60p。以 12 波为例，第 1/4/8/12 波为心之钢 10/18/25/25、护盾 40/127/200/200、血肉 50/159/250/250、十字军 15/50/80/80、死亡之舞回复 40/73/100/100。
+- 生命口径：`setMaxHealth` 用的是百分比（`100 + Bonus_By_Stat[Stat_Bonus.HEALTH]`）；最大生命绝对点数 = `Base_Max_Health * (100 + 生命加成%) / 100 + Heartsteel_Flat_Health + 25 * 护甲强化`，不含光盾/血肉/反应装甲池。
+- 成长：统一成长公式 `round(base + span * p)`，`p = clamp((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0, 1)`，在各成长型科技规则内直接内联。成长只覆盖总波次的一半，后半程维持满值，不在最终波才到顶。心之钢 10+15p、光盾 40+160p、血肉 50+200p、十字军 15+65p、死亡之舞回复 40+60p。以 12 波为例，第 1/4/8/12 波为心之钢 10/18/25/25、护盾 40/127/200/200、血肉 50/159/250/250、十字军 15/50/80/80、死亡之舞回复 40/73/100/100。
 
 ## 1. 已确认的玩法要求
 
@@ -104,7 +104,7 @@
 
 ## 4. 属性强化（10 项）
 
-允许重复选择，不占四个科技槽，持续到本局结束。A07、A08、A03、A09、A10 在 `progression.opy` 选牌处累加，无独立目录文件。A08 无单卡上限，与其他减伤加算后由 `feskaReceivedPercent` 统一封顶 90%。A09/A10 分别累加 `Bonus_By_Stat[5]` 与 `Bonus_By_Stat[7]`，由 `progression.opy` 末尾两条 `playerDealtDamage` 规则结算：A09 只认主武器/副武器/近战（同 T12），A10 认全部对僵尸伤害并排除派生伤害（同 T36/T44），两者均在狂战士禁疗期间不生效。
+允许重复选择，不占四个科技槽，持续到本局结束。A07、A08、A03、A09、A10 在 `progression.opy` 选牌处累加，无独立目录文件。A08 无单卡上限，与其他减伤加算后由 `feskaRefreshMods` 的受伤百分比公式统一封顶 90%。A09/A10 分别累加 `Bonus_By_Stat[5]` 与 `Bonus_By_Stat[7]`，由 `progression.opy` 末尾两条 `playerDealtDamage` 规则结算：A09 只认主武器/副武器/近战（同 T12），A10 认全部对僵尸伤害并排除派生伤害（同 T36/T44），两者均在狂战士禁疗期间不生效。
 
 | 编号 | 游戏内名称 | 每次效果 |
 | --- | --- | --- |
@@ -141,7 +141,7 @@
 - 装甲冲击：抽池沿用 `FESKA_BLOODBATH_HERO_POOL` 的近战/贴身英雄过滤，远程英雄不进候选池。工坊没有“使用技能”事件，分别用技能 1/技能 2 的“正在使用”状态或冷却读数、以及 `isUsingUltimate()` 的假→真边沿武装下一次攻击；同一次技能冷却期间不会重复武装。最大护甲值取 `getMaxHealthOfType(Health.ARMOR)`，含英雄基础护甲、反应装甲与护甲强化。攻击命中（主武器/近战）消耗武装并追加 `75 + 2 × 最大护甲值` 的派生伤害；`damage()` 派生事件 `eventAbility` 为空，不会再次触发。死亡、换英雄/重生与潘多拉重掷会清空武装状态。
 - 仁慈打击：抽池用 `FESKA_MERCY_STRIKE_HERO_POOL` 限定 14 名辅助英雄（安娜、巴蒂斯特、布丽吉塔、伊拉锐、飞天猫、朱诺、雾子、生命之梭、卢西奥、天使、瑞稀、莫伊拉、无漾、禅雅塔），非辅助英雄不进候选池。武装逻辑与装甲冲击相同（技能 1/2 使用中或冷却读数 > 0、终极技能使用中），下一次攻击/近战命中消耗武装并附加 `5 × (100 + 治疗强度加成)` 的派生伤害：基础 500 点，每 +1% 治疗强度加 5 点。主武器为治疗的雾子、生命之梭、莫伊拉与需要切武器再开火的天使额外接受副武器伤害事件，其余辅助仍只认主武器与近战。死亡、换英雄/重生与潘多拉重掷清空武装状态。
 - 巨人杀手：只创建一次伤害调整（持有条件为假再为真时才重新创建），接收者为按 `getMaxHealth()` 高于自身最大生命值的 Team 1 玩家，每 tick 持续重算，敌人跨过阈值自动增删；与统一增伤修改器按乘法叠乘。死亡与换英雄保留修改器，离场与潘多拉重掷停止并清空句柄。
-- 复仇的“失去队友”按当前阵亡队友数计算：本模式进攻期间阵亡不即时复活，到 `Player_Respawn_Wave_Interval` 波才批量复活；离场玩家不计入。人数 = 队伍 2 总人数 − 存活人数，两处直接内联现算，不抽宏、不存状态。增伤并入 `feskaDamagePercent`，吸血在 `playerDealtDamage` 用同一表达式。统一伤害修改器以 `DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT` 开启伤害百分比重算，人数变化自动生效，不需要阵亡事件、辅助子程序或轮询。
+- 复仇的“失去队友”按当前阵亡队友数计算：本模式进攻期间阵亡不即时复活，到 `Player_Respawn_Wave_Interval` 波才批量复活；离场玩家不计入。人数 = 队伍 2 总人数 − 存活人数，两处直接内联现算，不抽宏、不存状态。增伤并入 `feskaRefreshMods` 的伤害百分比公式，吸血在 `playerDealtDamage` 用同一表达式。统一伤害修改器以 `DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT` 开启伤害百分比重算，人数变化自动生效，不需要阵亡事件、辅助子程序或轮询。
 - 炼狱熔硫的英雄池 `FESKA_CONDUIT_HERO_POOL` 只收技能 1 或技能 2 能直接造成伤害的 40 名英雄（按灰机 wiki 当前技能键位与伤害数据核对）；排除的 15 名是 D.Va、查莉娅、多米娜、美、死神、弗蕾娅、堡垒、巴蒂斯特、卢西奥、雾子、生命之梭、天使、禅雅塔、飞天猫、血律，它们只能靠主武器或副武器造成伤害（副武器命中仍会按原规则叠灼烧）。
 - 共享无敌特效（T20 胜利意志、T24 神圣光辉及后续无敌科技共用）：视觉与音效句柄都存在 `Invincible_Effect_Ids`，可见性都只由玩家变量 `Invincible_Effect_Until` 控制，条件含 `Is_Attack_Phase`、存活与当前时间小于时间戳（科技只在开局后获得，不再额外判断 `isGameInProgress()`），没有单独的音效变量。每个玩家首次生成并存活后只创建一次 `Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED` 视觉（半径 200、`EffectReeval.VISIBILITY_POSITION_AND_RADIUS`）；拥有无敌类科技的玩家才补建一次 `Effect.BAPTISTE_IMMORTALITY_FIELD_PROTECTED_SOUND` 音效句柄（同一玩家的胜利意志/神圣光辉共用，新增无敌科技时要把它的 `Tech_Id` 加进 `Feska - Initialize invincible sound` 的拥有条件），因此音效只在科技拥有者身上播放，15 米内非持有者队友只有视觉。科技不创建/销毁特效，只抬高 `Invincible_Effect_Until`：胜利意志写自身 8 秒；神圣光辉对 15 米内每个实际获得无敌的队友各写 2.5 秒（群体无敌每个受益者各自显示视觉特效，而不是只在持有者身上显示）。写入前先比较，只有新截止时间更晚才赋值（等价 `max(原值, now + 时长)`），避免后触发的短无敌缩短正在生效的长特效；不要写成 `变量 = max(变量, 值)`——wright 会把它编译成 `修改玩家变量(..., 较大, ...)`，工坊导入不接受该操作。玩家离场销毁句柄并清空；死亡、潘多拉重掷只清零时间戳（共享句柄不在 `Tech_Effect_Ids` 中，重掷不会销毁它们）。
 

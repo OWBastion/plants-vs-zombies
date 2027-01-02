@@ -1,7 +1,5 @@
 #!mainFile "../main.opy"
 
-#!define PLAYER_SPAWN_POSITION() (Brain_Positions[0] + vect(0, 1.5, 0))
-
 rule "[Mode]: Pause built-in match timer":
     @Condition isGameInProgress()
 
@@ -106,12 +104,12 @@ rule "[Mode]: Spawn Teleport":
         eventPlayer.stopForcingThrottle()
         eventPlayer.clearStatusEffect(Status.ROOTED)
         # BOSS 不自动复活; BOSS 存活期间普通僵尸即使倒计时归零也保持复活。
-        if eventPlayer.getTeam() == Team.1 and not eventPlayer.Is_Boss and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0 or hasLivingBoss()):
+        if eventPlayer.getTeam() == Team.1 and not eventPlayer.Is_Boss and (not Is_Attack_Phase or Wave_Attack_Time_Left > 0 or (Boss_Player != null and Boss_Player.hasSpawned())):
             eventPlayer.enableRespawn()
         # 实测请求值比实际复活等待多约 2 秒: 5 -> 约 3 秒, 3 -> 约 1 秒
-        eventPlayer.setRespawnTime(zombieRespawnTime())
+        eventPlayer.setRespawnTime(2 if Current_Wave == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count) else (1 if Difficulty_Level == 3 else 4))
     else:
-        eventPlayer.teleport(PLAYER_SPAWN_POSITION())
+        eventPlayer.teleport(Brain_Positions[0] + vect(0, 1.5, 0))
 
 
 rule "[Mode]: Hero Change Teleport":
@@ -123,7 +121,7 @@ rule "[Mode]: Hero Change Teleport":
     @Condition len(Brain_Positions) > 0
 
     eventPlayer.Last_Teleported_Hero = eventPlayer.getHero()
-    eventPlayer.teleport(PLAYER_SPAWN_POSITION())
+    eventPlayer.teleport(Brain_Positions[0] + vect(0, 1.5, 0))
 
 
 rule "Player Resurrect - Move Dead Players to Brain Points":
@@ -134,4 +132,4 @@ rule "Player Resurrect - Move Dead Players to Brain Points":
 
     wait(1)
     if not eventPlayer.isAlive():
-        eventPlayer.teleport(PLAYER_SPAWN_POSITION())
+        eventPlayer.teleport(Brain_Positions[0] + vect(0, 1.5, 0))

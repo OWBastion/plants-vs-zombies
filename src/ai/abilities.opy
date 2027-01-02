@@ -33,7 +33,7 @@ rule "[ai]: Zombie Melee Bonus Damage":
     @Condition eventAbility == Button.MELEE
     @Condition eventDamage > 0
 
-    damage(victim, eventPlayer, zombieMeleeBonusDamage())
+    damage(victim, eventPlayer, ZOMBIE_MELEE_BONUS_FLAT + victim.getMaxHealth() * ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT / 100)
 
 
 rule "[ai]: Zombie Weapon Attack":
@@ -45,7 +45,11 @@ rule "[ai]: Zombie Weapon Attack":
     @Condition eventPlayer.getHero() in ZOMBIE_WEAPON_MELEE_HEROES
     @Condition not eventPlayer.Is_Boss
 
-    if zombieWeaponInRange():
+    if (
+        eventPlayer.Chase_Target_Player != null
+        and eventPlayer.Chase_Target_Player.isAlive()
+        and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+    ):
         eventPlayer.startForcingButton(Button.PRIMARY_FIRE)
     else:
         eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
@@ -181,10 +185,23 @@ rule "[ai]: Reinhardt Use Barrier":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.Is_Boss
 
-    if not zombieWeaponInRange():
+    if (
+        eventPlayer.Chase_Target_Player == null
+        or not eventPlayer.Chase_Target_Player.isAlive()
+        or distance(eventPlayer, eventPlayer.Chase_Target_Player) > (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+    ):
         wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
         eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-        waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or zombieWeaponInRange(), 4)
+        waitUntil(
+            not eventPlayer.isAlive()
+            or not Is_Attack_Phase
+            or (
+                eventPlayer.Chase_Target_Player != null
+                and eventPlayer.Chase_Target_Player.isAlive()
+                and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+            ),
+            4
+        )
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
@@ -200,10 +217,23 @@ rule "[ai]: Brigitte Use Barrier":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.Is_Boss
 
-    if not zombieWeaponInRange():
+    if (
+        eventPlayer.Chase_Target_Player == null
+        or not eventPlayer.Chase_Target_Player.isAlive()
+        or distance(eventPlayer, eventPlayer.Chase_Target_Player) > (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+    ):
         wait(random.uniform(0, 0.6), Wait.ABORT_WHEN_FALSE)
         eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-        waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or zombieWeaponInRange(), 4)
+        waitUntil(
+            not eventPlayer.isAlive()
+            or not Is_Attack_Phase
+            or (
+                eventPlayer.Chase_Target_Player != null
+                and eventPlayer.Chase_Target_Player.isAlive()
+                and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
+            ),
+            4
+        )
         eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     wait(1, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
@@ -327,6 +357,7 @@ rule "[ai]: Roadhog Use Breather":
         loop()
 
 
+# 链钩射程 20 米, 只钩当前追击目标(已朝向目标), 避免超距或朝脑子空钩浪费冷却。
 rule "[ai]: Roadhog Use Chain Hook":
     @Event eachPlayer
     @Team 1
@@ -410,7 +441,11 @@ rule "[ai]: venture Use Ability 1":
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.Is_Boss
-    @Condition not zombieInMeleeRange()
+    @Condition (
+        eventPlayer.Chase_Target_Player == null
+        or not eventPlayer.Chase_Target_Player.isAlive()
+        or distance(eventPlayer, eventPlayer.Chase_Target_Player) > ZOMBIE_MELEE_RANGE
+    )
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
@@ -423,7 +458,6 @@ rule "[ai]: venture Use Ability 1":
 # 大招: 名单内普通僵尸充能满且全场正在放大招的僵尸少于上限时才释放; 随机等 4~5 秒错开释放, 避免同帧攒满的一批僵尸同时按 Q 炸房。
 #!define AI_ULT_HEROES [Hero.LUCIO, Hero.ZENYATTA, Hero.BRIGITTE, Hero.MERCY]
 #!define AI_NORMAL_ULT_MAX_ACTIVE 5
-#!define zombieUsingUltCount() len(getLivingPlayers(Team.1).filter(lambda player: player.isUsingUltimate()))
 
 rule "[ai]: Use Ultimate":
     @Event eachPlayer
@@ -435,10 +469,10 @@ rule "[ai]: Use Ultimate":
     @Condition eventPlayer.getHero() in AI_ULT_HEROES
     @Condition eventPlayer.getUltCharge() == 100
     @Condition not eventPlayer.isUsingUltimate()
-    @Condition zombieUsingUltCount() < AI_NORMAL_ULT_MAX_ACTIVE
+    @Condition len(getLivingPlayers(Team.1).filter(lambda player: player.isUsingUltimate())) < AI_NORMAL_ULT_MAX_ACTIVE
 
     wait(random.uniform(4, 5), Wait.ABORT_WHEN_FALSE)
-    if zombieUsingUltCount() < AI_NORMAL_ULT_MAX_ACTIVE:
+    if len(getLivingPlayers(Team.1).filter(lambda player: player.isUsingUltimate())) < AI_NORMAL_ULT_MAX_ACTIVE:
         eventPlayer.startForcingButton(Button.ULTIMATE)
         wait(0.2, Wait.IGNORE_CONDITION)
         eventPlayer.stopForcingButton(Button.ULTIMATE)
@@ -473,12 +507,21 @@ rule "[ai]: ram Use Ability 1":
     @Condition eventPlayer.getAbilityCooldown(Button.ABILITY_1) == 0
     @Condition not eventPlayer.isUsingAbility1()
     @Condition Is_Attack_Phase
-    @Condition not zombieInMeleeRange()
+    @Condition (
+        eventPlayer.Chase_Target_Player == null
+        or not eventPlayer.Chase_Target_Player.isAlive()
+        or distance(eventPlayer, eventPlayer.Chase_Target_Player) > ZOMBIE_MELEE_RANGE
+    )
 
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
     eventPlayer.startForcingButton(Button.SECONDARY_FIRE)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or zombieInMeleeRange(), 4)
+    waitUntil(
+        not eventPlayer.isAlive()
+        or not Is_Attack_Phase
+        or (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE),
+        4
+    )
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
     if ruleCondition:
         loop()
@@ -498,7 +541,12 @@ rule "[ai]: Pharah Use Ability 1":
     wait(random.uniform(0.1, 0.6), Wait.ABORT_WHEN_FALSE)
     eventPlayer.forceButtonPress(Button.ABILITY_1)
     eventPlayer.startForcingButton(Button.JUMP)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS, 4)
+    waitUntil(
+        not eventPlayer.isAlive()
+        or not Is_Attack_Phase
+        or distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)) <= AI_BRAIN_LAND_RADIUS,
+        4
+    )
     eventPlayer.stopForcingButton(Button.JUMP)
     if ruleCondition:
         loop()
@@ -627,10 +675,20 @@ rule "[ai]: Mercy Valkyrie Flight":
     @Condition Is_Attack_Phase
     @Condition not eventPlayer.Is_Boss
     @Condition eventPlayer.isUsingUltimate()
-    @Condition (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() > AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS)
+    @Condition (
+        (eventPlayer.isInAir() and distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)) > AI_BRAIN_LAND_RADIUS)
+        or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) > AI_BRAIN_LAND_RADIUS)
+    )
 
     eventPlayer.startForcingButton(Button.JUMP)
-    waitUntil(not eventPlayer.isAlive() or not Is_Attack_Phase or not eventPlayer.isUsingUltimate() or (eventPlayer.isInAir() and aiHorizontalDistanceToBrain() <= AI_BRAIN_LAND_RADIUS) or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) <= AI_BRAIN_LAND_RADIUS), 20)
+    waitUntil(
+        not eventPlayer.isAlive()
+        or not Is_Attack_Phase
+        or not eventPlayer.isUsingUltimate()
+        or (eventPlayer.isInAir() and distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)) <= AI_BRAIN_LAND_RADIUS)
+        or (not eventPlayer.isInAir() and distance(eventPlayer, Brain_Positions[0]) <= AI_BRAIN_LAND_RADIUS),
+        20
+    )
     eventPlayer.stopForcingButton(Button.JUMP)
 
 

@@ -13,7 +13,14 @@ rule "Feska - Blood regeneration":
     Target_Player = eventPlayer
     Temp_Pool_Tag = Temp_Pool_Id.FLESH_REGENERATION
     feskaClearTempPoolsByTag()
-    Temp_Pool_Amount = ceil(feskaPoolGrowthValue() + feskaMaxHealth(eventPlayer) * 0.05)
+    Temp_Pool_Amount = ceil(
+        round(50 + 200 * min(max((Current_Wave - 1) / max((Total_Wave_Count - 1) / 2, 1), 0), 1))
+        + (
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ) * 0.05
+    )
     Temp_Pool_Expire = 0
     feskaAddTempPool()
     playEffect(getPlayers(Team.2), DynamicEffect.MOIRA_FADE_REAPPEAR, Color.PURPLE, eventPlayer, 1)

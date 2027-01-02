@@ -90,16 +90,14 @@ rule "[ai]: Set Bot Name":
 
 #!define AI_BRAIN_RUSH_HEROES [Hero.PHARAH, Hero.MERCY]
 #!define AI_BRAIN_LAND_RADIUS 2
-#!define aiHorizontalDistanceToBrain() distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z))
-#!define bossClosestLivingPlayer() (sorted(getLivingPlayers(Team.2), lambda player: distance(eventPlayer, player))[0] if getNumberOfLivingPlayers(Team.2) > 0 else null)
 
 def refreshTarget():
     @Name "//AI Refresh Target"
 
     # 小 BOSS 只找最近玩家交战, 不向脑子推进, 也不受"必须比僵尸更靠近脑子"的限制。
-    # 只取存活玩家, 避免尸体成为最近目标导致 bossHasTarget() 恒假、BOSS 停手发呆。
+    # 只取存活玩家, 避免尸体成为最近目标导致目标存活判断恒假、BOSS 停手发呆。
     if eventPlayer.Is_Boss:
-        eventPlayer.Chase_Target_Player = bossClosestLivingPlayer()
+        eventPlayer.Chase_Target_Player = sorted(getLivingPlayers(Team.2), lambda player: distance(eventPlayer, player))[0] if getNumberOfLivingPlayers(Team.2) > 0 else null
         if eventPlayer.Chase_Target_Player != null and (not eventPlayer.Chase_Target_Player.isAlive() or not eventPlayer.Chase_Target_Player.hasSpawned()):
             eventPlayer.Chase_Target_Player = null
         return
@@ -128,20 +126,11 @@ def AITarget():
 
 
 #!define AI_THROTTLE 0.85
-# 小 BOSS 的速度与停步距离按英雄职责在 vars.opy 中定义。
-#!define aiThrottle() (bossThrottle(eventPlayer.getHero()) if eventPlayer.Is_Boss else AI_THROTTLE)
-
 #!define ZOMBIE_MELEE_RANGE 3.5
-#!define zombieInMeleeRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= ZOMBIE_MELEE_RANGE)
-
 #!define ZOMBIE_MELEE_BONUS_FLAT 50
 #!define ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT 8
-#!define zombieMeleeBonusDamage() (ZOMBIE_MELEE_BONUS_FLAT + victim.getMaxHealth() * ZOMBIE_MELEE_BONUS_MAX_HP_PERCENT / 100)
-
+# 温斯顿电枪射程 8 米, 锤子与连枷按武器实际距离取 5 米。
 #!define ZOMBIE_WEAPON_MELEE_HEROES [Hero.REINHARDT, Hero.BRIGITTE, Hero.WINSTON]
-# 温斯顿电枪射程远大于挥击距离, 锤子与连枷按武器实际距离取 5 米。
-#!define zombieWeaponRange() (8 if eventPlayer.getHero() == Hero.WINSTON else 5)
-#!define zombieWeaponInRange() (eventPlayer.Chase_Target_Player != null and eventPlayer.Chase_Target_Player.isAlive() and distance(eventPlayer, eventPlayer.Chase_Target_Player) <= zombieWeaponRange())
 
 
 def AIMove():
@@ -156,8 +145,27 @@ def AIMove():
             eventPlayer.Boss_Anchored = true
             eventPlayer.stopForcingThrottle()
             return
-        if distance(eventPlayer, eventPlayer.Chase_Target_Player) > bossHoldDistance(eventPlayer.getHero()):
-            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), aiThrottle(), Relativity.TO_WORLD)
+        if (
+            distance(eventPlayer, eventPlayer.Chase_Target_Player) > (
+                0 if eventPlayer.getHero() in [Hero.RAMATTRA, Hero.REINHARDT]
+                else 2 if eventPlayer.getHero() in [Hero.JUNKER_QUEEN, Hero.BRIGITTE]
+                else 3 if eventPlayer.getHero() in [Hero.DOOMFIST, Hero.GENJI]
+                else 4 if eventPlayer.getHero() in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN]
+                else 5 if eventPlayer.getHero() in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY]
+                else 6 if eventPlayer.getHero() in [Hero.ZARYA, Hero.HUDSON]
+                else 7 if eventPlayer.getHero() == Hero.MEI
+                else 8 if eventPlayer.getHero() in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA]
+                else 13 if eventPlayer.getHero() == Hero.KIRIKO
+                else 12 if eventPlayer.getHero() == Hero.ANA
+                else 11 if eventPlayer.getHero() in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH]
+                else 10
+            )
+        ):
+            eventPlayer.startThrottleInDirection(
+                directionTowards(eventPlayer, eventPlayer.Chase_Target_Player),
+                (1 if eventPlayer.getHero() == Hero.JUNKER_QUEEN else 0.6 if eventPlayer.getHero() == Hero.MEI else 0.8),
+                Relativity.TO_WORLD
+            )
         else:
             eventPlayer.stopForcingThrottle()
         return
@@ -168,10 +176,10 @@ def AIMove():
             eventPlayer.startThrottleInDirection(directionTowards(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z)), AI_THROTTLE, Relativity.TO_WORLD)
         else:
             eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), Brain_Positions[0].getPosition()), 270)
-            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), aiThrottle(), Relativity.TO_WORLD)
+            eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, Brain_Positions[0].getPosition()), AI_THROTTLE, Relativity.TO_WORLD)
     else:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Chase_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 270)
-        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), aiThrottle(), Relativity.TO_WORLD)
+        eventPlayer.startThrottleInDirection(directionTowards(eventPlayer, eventPlayer.Chase_Target_Player), AI_THROTTLE, Relativity.TO_WORLD)
 
 
 def stuckCheck():
@@ -179,7 +187,25 @@ def stuckCheck():
 
     # 小 BOSS 没有向脑子推进的路径: 只在需要接近目标时检测卡住并原地起跳, 固定站位的卢西奥不检测。
     if eventPlayer.Is_Boss:
-        if eventPlayer.Boss_Anchored or eventPlayer.Chase_Target_Player == null or eventPlayer.Chase_Target_Player.isAlive() != true or distance(eventPlayer, eventPlayer.Chase_Target_Player) <= bossHoldDistance(eventPlayer.getHero()):
+        if (
+            eventPlayer.Boss_Anchored
+            or eventPlayer.Chase_Target_Player == null
+            or eventPlayer.Chase_Target_Player.isAlive() != true
+            or distance(eventPlayer, eventPlayer.Chase_Target_Player) <= (
+                0 if eventPlayer.getHero() in [Hero.RAMATTRA, Hero.REINHARDT]
+                else 2 if eventPlayer.getHero() in [Hero.JUNKER_QUEEN, Hero.BRIGITTE]
+                else 3 if eventPlayer.getHero() in [Hero.DOOMFIST, Hero.GENJI]
+                else 4 if eventPlayer.getHero() in [Hero.WINSTON, Hero.VENTURE, Hero.TORBJORN]
+                else 5 if eventPlayer.getHero() in [Hero.REAPER, Hero.HAZARD, Hero.ORISA, Hero.DVA, Hero.SYMMETRA, Hero.CASSIDY]
+                else 6 if eventPlayer.getHero() in [Hero.ZARYA, Hero.HUDSON]
+                else 7 if eventPlayer.getHero() == Hero.MEI
+                else 8 if eventPlayer.getHero() in [Hero.MAUGA, Hero.ROADHOG, Hero.MOIRA]
+                else 13 if eventPlayer.getHero() == Hero.KIRIKO
+                else 12 if eventPlayer.getHero() == Hero.ANA
+                else 11 if eventPlayer.getHero() in [Hero.BAPTISTE, Hero.ECHO, Hero.HANZO, Hero.PHARAH]
+                else 10
+            )
+        ):
             eventPlayer.No_Progress_Count = 0
             eventPlayer.Last_Progress_Position = eventPlayer.getPosition()
             return

@@ -1,9 +1,5 @@
 #!mainFile "../../../main.opy"
 
-#!define feskaCooldownGrowthPercent() min(20 + 5 * Current_Wave, 80)
-
-#!define feskaCooldownKeep(p) (0.5 if Tech_Id.COOLDOWN_LOOP in p.Owned_Tech_Ids else (100 - feskaCooldownGrowthPercent()) / 100)
-
 #!define FESKA_SLOT_ABILITY_1 0
 #!define FESKA_SLOT_ABILITY_2 1
 #!define FESKA_SLOT_SECONDARY 2
@@ -21,7 +17,7 @@ def feskaCompressCooldown():
     if Target_Player.Cooldown_Probe <= 0 or Target_Player.Cooldown_Probe > Target_Player.Cooldown_Last_Seen[Cooldown_Slot]:
         Target_Player.Cooldown_Applied[Cooldown_Slot] = false
     if Target_Player.Cooldown_Probe > 0 and not Target_Player.Cooldown_Applied[Cooldown_Slot] and not Cooldown_In_Use:
-        Target_Player.Cooldown_Probe = Target_Player.Cooldown_Probe * feskaCooldownKeep(Target_Player)
+        Target_Player.Cooldown_Probe = Target_Player.Cooldown_Probe * (0.5 if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids else (100 - min(20 + 5 * Current_Wave, 80)) / 100)
         Target_Player.setAbilityCooldown(Cooldown_Button, Target_Player.Cooldown_Probe)
         Target_Player.Cooldown_Applied[Cooldown_Slot] = true
     Target_Player.Cooldown_Last_Seen[Cooldown_Slot] = Target_Player.Cooldown_Probe

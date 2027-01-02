@@ -11,7 +11,7 @@ rule "Barrier - Eat Brain":
     @Condition (not eventPlayer.hasStatus(Status.INVINCIBLE) and not eventPlayer.hasStatus(Status.PHASED_OUT) and distance(eventPlayer, Brain_Positions[0]) <= 1) or getNumberOfLivingPlayers(Team.2) == 0
 
     wait(0.3, Wait.ABORT_WHEN_FALSE)
-    if endlessGoalReached():
+    if Endless_Enabled and Finished_Wave_Count >= Total_Wave_Count:
         declareTeamVictory(Team.2)
     else:
         declareTeamVictory(Team.1)
@@ -21,9 +21,9 @@ rule "Barrier - Win":
     @Condition not Debug_Enabled
     @Condition isGameInProgress()
     @Condition Is_Attack_Phase
-    @Condition Current_Wave == waveProgressionLimit()
+    @Condition Current_Wave == (ENDLESS_WAVE_LIMIT if Endless_Enabled else Total_Wave_Count)
     @Condition Wave_Attack_Time_Left == 0
-    @Condition not hasLivingBoss()
+    @Condition Boss_Player == null or not Boss_Player.hasSpawned()
     @Condition getNumberOfLivingPlayers(Team.2) > 0
 
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)

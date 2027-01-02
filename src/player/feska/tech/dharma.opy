@@ -10,9 +10,9 @@ rule "Feska - Dharma aura":
     @Event eachPlayer
     @Team 2
     @Condition isGameInProgress()
-    @Condition len(feskaDharmaHolders()) > 0 or Dharma_Mod_Id != null
+    @Condition len(getPlayers(Team.2).filter(lambda player: not player.isDummy() and Tech_Id.DHARMA in player.Owned_Tech_Ids)) > 0 or Dharma_Mod_Id != null
 
-    Player_List = feskaAliveDharmaHolders()
+    Player_List = getPlayers(Team.2).filter(lambda player: not player.isDummy() and Tech_Id.DHARMA in player.Owned_Tech_Ids and player.isAlive())
     Dharma_Holder = Player_List[0] if len(Player_List) > 0 else null
     if Dharma_Holder != Dharma_Mod_Owner:
         if Dharma_Mod_Id != null:

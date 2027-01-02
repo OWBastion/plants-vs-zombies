@@ -3,15 +3,30 @@
 def feskaRefreshMods():
     @Name "Feska - refresh damage modifiers"
 
-    # 复仇增伤直接写在 feskaDamagePercent 里, 修改器开启 DMGPERCENT 重算, 人数变化自动生效。
-    Feska_Percent_Cache = feskaDamagePercent(eventPlayer)
+    # 复仇增伤直接计入伤害百分比公式, 修改器开启 DMGPERCENT 重算, 人数变化自动生效。
+    Feska_Percent_Cache = (
+        (
+            100
+            + eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE]
+            + (20 if eventPlayer.Is_Alone else 0)
+            + (25 * (getNumberOfPlayers(Team.2) - getNumberOfLivingPlayers(Team.2)) if Tech_Id.REVENGE in eventPlayer.Owned_Tech_Ids else 0)
+            + eventPlayer.Missing_Health_Percent
+        )
+        * (0.1 if eventPlayer.Is_Modified_Version else 1)
+    )
     if eventPlayer.Damage_Modification_Id == null or eventPlayer.Damage_Modification_Percent != Feska_Percent_Cache:
         if eventPlayer.Damage_Modification_Id != null:
             stopDamageModification(eventPlayer.Damage_Modification_Id)
         startDamageModification(getPlayers(Team.1), eventPlayer, Feska_Percent_Cache, DamageReeval.RECEIVERS_DAMAGERS_AND_DMGPERCENT)
         eventPlayer.Damage_Modification_Id = getLastDamageModification()
         eventPlayer.Damage_Modification_Percent = Feska_Percent_Cache
-    Feska_Percent_Cache = feskaReceivedPercent(eventPlayer)
+    Feska_Percent_Cache = (
+        500 if eventPlayer.Is_Modified_Version
+        else 100 - min(
+            eventPlayer.Bonus_By_Stat[Stat_Bonus.DAMAGE_REDUCTION] + (15 if eventPlayer.Is_Alone else 0) + (40 if eventPlayer.Is_Resolute else 0) + eventPlayer.Missing_Health_Percent,
+            90
+        )
+    )
     if Feska_Percent_Cache >= 100 and not eventPlayer.Is_Modified_Version:
         if eventPlayer.Received_Modification_Id != null:
             stopDamageModification(eventPlayer.Received_Modification_Id)
@@ -28,7 +43,7 @@ def feskaRefreshMods():
 def feskaApplyUpgradeStats():
     @Name "Feska - apply upgrade stats"
 
-    eventPlayer.setMaxHealth(feskaHealthPercent(eventPlayer))
+    eventPlayer.setMaxHealth(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH])
     eventPlayer.setHealingDealt(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING])
     feskaRefreshMods()
 
@@ -115,14 +130,18 @@ def feskaDealCards():
         Legal_Max_Health = MAX_HERO_BASE_HEALTH * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100 + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
         for Loop_Index in range(floor(Target_Player.getNumberOfElims() / 20)):
             Legal_Max_Health += round(25 + 0.03 * Legal_Max_Health)
-        if feskaMaxHealth(Target_Player) > Legal_Max_Health + 50:
+        if (
+            Target_Player.Base_Max_Health * (100 + Target_Player.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + Target_Player.Heartsteel_Flat_Health
+            + 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR]
+        ) > Legal_Max_Health + 50:
             Target_Player.Is_Modified_Version = true
             feskaRefreshMods()
 
     Target_Player.Selected_Card_Index = 0
     Target_Player.Card_Rerolled_Flags = [false, false, false]
     Target_Player.Is_Card_Panel_Visible = true
-    if len(Target_Player.Owned_Tech_Ids) < MAX_TECH_COUNT and len(Target_Player.Owned_Tech_Ids) < feskaTechAllowance():
+    if len(Target_Player.Owned_Tech_Ids) < MAX_TECH_COUNT and len(Target_Player.Owned_Tech_Ids) < floor(Finished_Wave_Count / 2) + 1:
         Target_Player.Current_Choice_Kind = Choice_Kind.TECH
     elif len(Target_Player.Owned_Tech_Ids) == MAX_TECH_COUNT and Target_Player.Pending_Stat_Upgrade_Count > 0:
         Target_Player.Current_Choice_Kind = Choice_Kind.STAT_UPGRADE
@@ -171,7 +190,7 @@ def feskaRefreshInvalidCards():
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in Reserve_Cards_Cache)
         for Refresh_Index in range(3):
             Refresh_Tech_Id = Target_Player.Card_Upgrade_Ids[Refresh_Index]
-            if feskaTechCardInvalid(Target_Player.getHero(), Refresh_Tech_Id):
+            if not feskaTechHeroAllowed(Target_Player.getHero(), Refresh_Tech_Id) or feskaTechQuotaFull(Refresh_Tech_Id):
                 feskaTakeRefillCard()
                 if Refill_Tech_Id == null:
                     # 没有可补的牌: 放弃本轮选择, 下一帧由 Offer upgrade 按当前状态重新发牌。
@@ -184,7 +203,7 @@ def feskaRefreshInvalidCards():
         New_Reserve_Cards = []
         for Refresh_Index in range(len(Reserve_Cards_Cache)):
             Refresh_Tech_Id = Reserve_Cards_Cache[Refresh_Index]
-            if feskaTechCardInvalid(Target_Player.getHero(), Refresh_Tech_Id):
+            if not feskaTechHeroAllowed(Target_Player.getHero(), Refresh_Tech_Id) or feskaTechQuotaFull(Refresh_Tech_Id):
                 feskaTakeRefillCard()
                 if Refill_Tech_Id != null:
                     New_Reserve_Cards.append(Refill_Tech_Id)
@@ -218,7 +237,7 @@ def feskaAcquireTech():
     if Granted_Tech_Id == Tech_Id.HEARTSTEEL:
         Target_Player.Elimination_Baseline = Target_Player.getNumberOfElims()
     # 限量/唯一科技被选走后, 其他未被锁定的玩家手里(上屏或刷新预留)若还留着这张牌, 只替换那一张。
-    if feskaTechIsLimited(Granted_Tech_Id):
+    if Granted_Tech_Id in FESKA_LIMITED_TECH_IDS:
         Player_List = getPlayers(Team.2)
         for Loop_Index in range(len(Player_List)):
             if not Player_List[Loop_Index].isDummy() and Player_List[Loop_Index].Current_Choice_Kind == Choice_Kind.TECH and not Player_List[Loop_Index].Is_Choice_Locked and len(Player_List[Loop_Index].Card_Upgrade_Ids) == 3:
@@ -381,7 +400,7 @@ rule "Feska - Offer upgrade":
     @Condition not eventPlayer.Is_Choice_Locked
     @Condition eventPlayer.Current_Choice_Kind == Choice_Kind.NONE
     @Condition (
-        len(eventPlayer.Owned_Tech_Ids) < min(MAX_TECH_COUNT, feskaTechAllowance())
+        len(eventPlayer.Owned_Tech_Ids) < min(MAX_TECH_COUNT, floor(Finished_Wave_Count / 2) + 1)
         or (len(eventPlayer.Owned_Tech_Ids) == MAX_TECH_COUNT and eventPlayer.Pending_Stat_Upgrade_Count > 0)
     )
 
@@ -425,7 +444,7 @@ rule "Feska - Reroll card":
             if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
                 break
             Refresh_Tech_Id = eventPlayer.Candidate_Upgrade_Ids[0]
-            if not feskaTechCardInvalid(eventPlayer.getHero(), Refresh_Tech_Id):
+            if feskaTechHeroAllowed(eventPlayer.getHero(), Refresh_Tech_Id) and not feskaTechQuotaFull(Refresh_Tech_Id):
                 break
             eventPlayer.Candidate_Upgrade_Ids = eventPlayer.Candidate_Upgrade_Ids.slice(1, len(eventPlayer.Candidate_Upgrade_Ids) - 1)
         if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
@@ -479,7 +498,7 @@ rule "Feska - Confirm card":
             Granted_Tech_Is_Transmuted = true
         # 长按等待期间英雄或名额可能已经变化: 只替换不可用的那一张, 保留其余手牌与刷新预留,
         # 等玩家松开按键后再重新确认(避免把替换后的卡直接当作原选择确认)。
-        if feskaTechCardInvalid(eventPlayer.getHero(), eventPlayer.Chosen_Upgrade_Id):
+        if not feskaTechHeroAllowed(eventPlayer.getHero(), eventPlayer.Chosen_Upgrade_Id) or feskaTechQuotaFull(eventPlayer.Chosen_Upgrade_Id):
             Target_Player = eventPlayer
             feskaRefreshInvalidCards()
             smallMessage(eventPlayer, "该科技已不可用，已更换为其他科技")
@@ -584,10 +603,10 @@ rule "Feska - Restore stats on hero change or respawn":
         eventPlayer.stopForcingThrottle()
     elif Is_Attack_Phase:
         eventPlayer.startForcingThrottle(0, 0.01, 0, 0.01, 0, 0.01)
-    # setMaxHealth 的参数是百分比, 不是生命点数; 点数口径见 feskaMaxHealth。
-    eventPlayer.setMaxHealth(feskaHealthPercent(eventPlayer))
+    # setMaxHealth 的参数是百分比, 不是生命点数。
+    eventPlayer.setMaxHealth(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH])
     if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids or Tech_Id.HEARTSTEEL in eventPlayer.Owned_Tech_Ids:
-        eventPlayer.startScalingSize(feskaPlayerScale(eventPlayer), false)
+        eventPlayer.startScalingSize((2 if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids else 1) + 0.06 * eventPlayer.Heartsteel_Stacks, false)
     eventPlayer.setHealingDealt(100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING])
     eventPlayer.setHealingReceived(100 + 10 * eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALING_RECEIVED])
     if Tech_Id.NO_ULTIMATE in eventPlayer.Owned_Tech_Ids:
@@ -606,7 +625,19 @@ rule "Feska - Restore stats on hero change or respawn":
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setAmmo(0, 1)
     if eventPlayer.Is_Third_Person:
-        startThirdPersonCamera()
+        eventPlayer.startCamera(
+            raycastHitPosition(
+                eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5),
+                eventPlayer + Vector.UP * (distance(eventPlayer.getEyePosition(), eventPlayer) + 0.5) + eventPlayer.getFacingDirection() * (
+                    -3 * ((2 if Tech_Id.GIANT in eventPlayer.Owned_Tech_Ids else 1) + 0.06 * eventPlayer.Heartsteel_Stacks)
+                ),
+                null,
+                eventPlayer,
+                true
+            ),
+            eventPlayer + eventPlayer.getFacingDirection() * 100,
+            100
+        )
 
 
 rule "Feska - Invalidate hero on death":
@@ -783,12 +814,90 @@ rule "Feska - Selection HUD":
     hudSubheader(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "选择费斯卡科技（{0}/4）".format(len(localPlayer.Owned_Tech_Ids) + 1) if localPlayer.Current_Choice_Kind == Choice_Kind.TECH else "属性强化（待选 {0} 次）".format(localPlayer.Pending_Stat_Upgrade_Count), HudPosition.TOP, 2, Color.YELLOW, HudReeval.VISIBILITY_AND_STRING)
     hudSubtext(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0} 切换    长按 {1} 确认".format(inputBindingString(Button.MELEE), inputBindingString(Button.CROUCH)), HudPosition.TOP, 3, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
     hudSubtext(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0} 刷新    {1} 隐藏".format(inputBindingString(Button.RELOAD), inputBindingString(Button.INTERACT)), HudPosition.TOP, 4, Color.WHITE, HudReeval.VISIBILITY_AND_STRING)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 0 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_NAME]), feskaCardPosition(1.7, 0.4), 2.2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 0 else Color.WHITE, SpecVisibility.NEVER)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[0] else 1), feskaCardPosition(1.7, -0.15), 1.1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 0 else Color.WHITE, SpecVisibility.NEVER)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 1 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_NAME]), feskaCardPosition(0, 0.4), 2.2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 1 else Color.WHITE, SpecVisibility.NEVER)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[1] else 1), feskaCardPosition(0, -0.15), 1.1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 1 else Color.WHITE, SpecVisibility.NEVER)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 2 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]), feskaCardPosition(-1.7, 0.4), 2.2, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE, SpecVisibility.NEVER)
-    createInWorldText(localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [], "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[2] else 1), feskaCardPosition(-1.7, -0.15), 1.1, Clip.NONE, WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR, Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE, SpecVisibility.NEVER)
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 0 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_NAME]),
+        localPlayer.getEyePosition() + 30 * (
+            1.7 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + 0.4 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        2.2,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 0 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[0]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[0] else 1),
+        localPlayer.getEyePosition() + 30 * (
+            1.7 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + -0.15 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        1.1,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 0 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 1 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_NAME]),
+        localPlayer.getEyePosition() + 30 * (
+            0 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + 0.4 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        2.2,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 1 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[1]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[1] else 1),
+        localPlayer.getEyePosition() + 30 * (
+            0 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + -0.15 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        1.1,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 1 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "▶ 【{0}】 ◀".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]) if localPlayer.Selected_Card_Index == 2 else "【{0}】".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_NAME]),
+        localPlayer.getEyePosition() + 30 * (
+            -1.7 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + 0.4 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        2.2,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
+    createInWorldText(
+        localPlayer if localPlayer.Current_Choice_Kind != Choice_Kind.NONE and localPlayer.Is_Card_Panel_Visible else [],
+        "{0}\n\n刷新 {1}/1".format(Upgrade_Catalog[localPlayer.Card_Upgrade_Ids[2]][UPGRADE_COLUMN_DESCRIPTION], 0 if localPlayer.Card_Rerolled_Flags[2] else 1),
+        localPlayer.getEyePosition() + 30 * (
+            -1.7 * worldVector(Vector.LEFT, localPlayer, Transform.ROTATION)
+            + -0.15 * directionFromAngles(localPlayer.getHorizontalFacingAngle(), localPlayer.getVerticalFacingAngle() - 90)
+            + 3 * localPlayer.getFacingDirection()
+        ),
+        1.1,
+        Clip.NONE,
+        WorldTextReeval.VISIBILITY_POSITION_STRING_AND_COLOR,
+        Color.YELLOW if localPlayer.Selected_Card_Index == 2 else Color.WHITE,
+        SpecVisibility.NEVER
+    )
 
 
 rule "Feska - Stat lifesteal":

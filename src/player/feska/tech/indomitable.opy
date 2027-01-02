@@ -10,7 +10,14 @@ rule "Feska - Indomitable":
     @Condition eventPlayer.isAlive()
     @Condition Tech_Id.INDOMITABLE in eventPlayer.Owned_Tech_Ids
 
-    eventPlayer.Missing_Health_Percent = round(feskaMissingHealthPercent(eventPlayer))
+    eventPlayer.Missing_Health_Percent = round(
+        min(max(100 - 100 * eventPlayer.getHealth() / max(
+            eventPlayer.Base_Max_Health * (100 + eventPlayer.Bonus_By_Stat[Stat_Bonus.HEALTH]) / 100
+            + eventPlayer.Heartsteel_Flat_Health
+            + 25 * eventPlayer.Bonus_By_Stat[Stat_Bonus.ARMOR],
+            1
+        ), 0), 100)
+    )
     feskaRefreshMods()
     wait(0.25, Wait.ABORT_WHEN_FALSE)
     if ruleCondition:
