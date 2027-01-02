@@ -2,8 +2,9 @@
 
 # 共用临时生命池表。调用前必须先把目标玩家赋给全局 Target_Player;
 # 入参用 Temp_Pool_Tag / Temp_Pool_Amount / Temp_Pool_Expire 传递(OverPy 子程序没有参数)。
-# 一条记录 = 一个池。整池重建型来源(光子护盾/血肉再生/反应装甲/坚定)先按标签清旧记录再加;
+# 一条记录 = 一个池。整池重建型来源(光子护盾/血肉再生/反应装甲/坚定)按标签移除旧记录再加;
 # 叠加型来源(痛苦疗愈每次受击)直接追加, 由 "Feska - Temp pool expiry" 逐条移除。
+# 整池重建只允许在固定触发点发生(每波开始、选牌确认、复活或换英雄), 不再逐帧轮询重建。
 
 def feskaAddTempPool():
     @Name "Feska - add temp pool"
@@ -76,7 +77,6 @@ def feskaApplyArmorPool():
             removeHealthPool(Target_Player.Armor_Health_Pool)
         Target_Player.addHealthPool(Health.ARMOR, 25 * Target_Player.Bonus_By_Stat[Stat_Bonus.ARMOR], true, false)
         Target_Player.Armor_Health_Pool = getLastCreatedHealthPool()
-        feskaApplySteadfastPool()
 
 
 def feskaApplyHeartsteelPool():
@@ -110,7 +110,17 @@ def feskaApplyReactivePool():
         Temp_Pool_Amount = feskaReactiveArmor(Target_Player)
         Temp_Pool_Expire = 0
         feskaAddTempPool()
+
+
+def feskaApplyWavePools():
+    @Name "Feska - apply wave pools"
+
+    # 整池重建统一入口: 按当前最大生命/护甲重算, 每个来源先移除自己 tag 的旧池再添加新池。
+    # 只由固定触发点调用, 不放进逐帧规则, 避免变身等导致旧句柄失效时反复叠加。
+    if Target_Player.isAlive():
+        feskaApplyReactivePool()
         feskaApplySteadfastPool()
+        feskaApplyShieldToPlayer()
 
 
 rule "Feska - Temp pool expiry":

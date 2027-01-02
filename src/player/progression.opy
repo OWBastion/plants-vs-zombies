@@ -60,14 +60,14 @@ def feskaApplyOnePunchAttackLocks():
     Target_Player.setMeleeEnabled(true)
 
 
-def feskaRefreshShields():
-    @Name "Feska - refresh photon shields"
+def feskaRefreshWavePools():
+    @Name "Feska - refresh wave pools"
 
-    if len(feskaTechHolders(Tech_Id.SHIELD)) > 0:
-        Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy())
-        for Loop_Index in range(len(Player_List)):
-            Target_Player = Player_List[Loop_Index]
-            feskaApplyShieldToPlayer()
+    # 每波开始为所有存活玩家重建整池型额外生命(反应装甲/坚定/光子护盾), 按当前属性重算并补满。
+    Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy())
+    for Loop_Index in range(len(Player_List)):
+        Target_Player = Player_List[Loop_Index]
+        feskaApplyWavePools()
 
 
 # 科技共用的技能冷却扣减: 调用方先设置 Cooldown_Reduce_Buttons 与 Cooldown_Reduce_Amount。
@@ -214,10 +214,8 @@ def feskaAcquireTech():
     if Granted_Tech_Is_Transmuted:
         Target_Player.Transmuted_Tech_Ids.append(Granted_Tech_Id)
     feskaCreateTechEffect()
-    if Granted_Tech_Id == Tech_Id.SHIELD:
-        # 护盾只给持有者本人, 直接对当前玩家建池。
-        feskaApplyShieldToPlayer()
-    elif Granted_Tech_Id == Tech_Id.HEARTSTEEL:
+    # 额外生命池不在这里建: 选牌确认末尾统一经 feskaApplyWavePools 按当前属性重建。
+    if Granted_Tech_Id == Tech_Id.HEARTSTEEL:
         Target_Player.Elimination_Baseline = Target_Player.getNumberOfElims()
     # 限量/唯一科技被选走后, 其他未被锁定的玩家手里(上屏或刷新预留)若还留着这张牌, 只替换那一张。
     if feskaTechIsLimited(Granted_Tech_Id):
@@ -523,6 +521,7 @@ rule "Feska - Confirm card":
     elif eventPlayer.Chosen_Upgrade_Id == Stat_Upgrade_Id.OMNIVAMP:
         eventPlayer.Bonus_By_Stat[Stat_Bonus.OMNIVAMP] += FESKA_STAT_OMNIVAMP_PERCENT
     Target_Player = eventPlayer
+    feskaApplyWavePools()
     smallMessage(eventPlayer, "已选择：{0}".format(Upgrade_Catalog[eventPlayer.Chosen_Upgrade_Id][UPGRADE_COLUMN_NAME]))
     eventPlayer.Card_Upgrade_Ids = []
     eventPlayer.Candidate_Upgrade_Ids = []
@@ -602,7 +601,7 @@ rule "Feska - Restore stats on hero change or respawn":
     Target_Player = eventPlayer
     feskaApplyArmorPool()
     feskaApplyHeartsteelPool()
-    feskaApplyShieldToPlayer()
+    feskaApplyWavePools()
     feskaRefreshMods()
     if Tech_Id.METHODICAL in eventPlayer.Owned_Tech_Ids:
         eventPlayer.setAmmo(0, 1)
@@ -629,7 +628,7 @@ rule "Feska - Wave start":
 
     wait(0.016)
     getPlayers(Team.2).Victory_Will_Used_This_Wave = false
-    feskaRefreshShields()
+    feskaRefreshWavePools()
 
 
 rule "Feska - Wave end cleanup":
