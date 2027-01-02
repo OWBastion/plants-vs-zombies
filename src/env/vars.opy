@@ -84,6 +84,8 @@ globalvar Boss_Lucio_Crossfade_At
 globalvar Zombie_Ult_Next_At
 # 修改版基础血量检测的合法上限临时值; 追加在末尾以免改变已有变量槽位。
 globalvar Legal_Max_Health
+# 限量科技名额过滤循环的当前科技; 追加在末尾以免改变已有变量槽位。
+globalvar Limited_Tech
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1

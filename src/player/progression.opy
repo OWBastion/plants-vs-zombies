@@ -61,7 +61,7 @@ def feskaApplyOnePunchAttackLocks():
 def feskaRefreshShields():
     @Name "Feska - refresh photon shields"
 
-    if len(shieldTechHolders()) > 0:
+    if len(feskaTechHolders(Tech_Id.SHIELD)) > 0:
         Player_List = getLivingPlayers(Team.2).filter(lambda player: not player.isDummy())
         for Loop_Index in range(len(Player_List)):
             Target_Player = Player_List[Loop_Index]
@@ -87,16 +87,11 @@ def feskaBuildPool():
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SILVER_BULLET)
         if Target_Player.getMaxAmmo(0) <= 10 or Target_Player.getMaxAmmo(0) > 150:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.METHODICAL)
-        if len(shieldTechHolders()) > 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SHIELD)
-        if len(feskaDharmaHolders()) > 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DHARMA)
-        if feskaUltimateBotFull():
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.ULTIMATE_BOT)
-        if feskaDeathRattleFull():
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.DEATH_RATTLE)
-        if feskaConduitFull():
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.INFERNAL_CONDUIT)
+        # 限量科技名额已满时从候选池剔除, 名单与上限统一来自 unique.opy。
+        for Loop_Index in range(len(FESKA_LIMITED_TECH_IDS)):
+            Limited_Tech = FESKA_LIMITED_TECH_IDS[Loop_Index]
+            if feskaTechQuotaFull(Limited_Tech):
+                Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Limited_Tech)
         if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
             Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
         if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
