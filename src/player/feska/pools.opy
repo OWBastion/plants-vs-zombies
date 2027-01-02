@@ -10,17 +10,14 @@ def feskaAddTempPool():
 
     # 先判存活: addHealthPool 对死亡玩家无效, 记下来的会是空句柄, 到期移除时才炸。
     if Target_Player.isAlive():
+        # 同 Health 类型与是否可恢复的标签共用一个 addHealthPool 调用; Health Type 是枚举常量槽, 不能用变量中转。
         if Temp_Pool_Tag == Temp_Pool_Id.SHIELD:
             Target_Player.addHealthPool(Health.SHIELDS, Temp_Pool_Amount, true, false)
-        elif Temp_Pool_Tag == Temp_Pool_Id.FLESH_REGENERATION:
-            Target_Player.addHealthPool(Health.NORMAL, Temp_Pool_Amount, false, false)
-        elif Temp_Pool_Tag == Temp_Pool_Id.REACTIVE:
-            Target_Player.addHealthPool(Health.ARMOR, Temp_Pool_Amount, true, false)
-        elif Temp_Pool_Tag == Temp_Pool_Id.STEADFAST:
+        elif Temp_Pool_Tag in [Temp_Pool_Id.REACTIVE, Temp_Pool_Id.STEADFAST]:
             Target_Player.addHealthPool(Health.ARMOR, Temp_Pool_Amount, true, false)
         elif Temp_Pool_Tag == Temp_Pool_Id.PAINFUL_HEALING:
             Target_Player.addHealthPool(Health.NORMAL, Temp_Pool_Amount, true, false)
-        elif Temp_Pool_Tag == Temp_Pool_Id.BERSERK:
+        elif Temp_Pool_Tag in [Temp_Pool_Id.FLESH_REGENERATION, Temp_Pool_Id.BERSERK]:
             Target_Player.addHealthPool(Health.NORMAL, Temp_Pool_Amount, false, false)
         # 上面必须覆盖全部标签。漏配时 getLastCreatedHealthPool() 会拿到上一个池,
         Target_Player.Temp_Pool_Ids.append(Temp_Pool_Tag)

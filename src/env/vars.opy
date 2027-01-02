@@ -189,7 +189,7 @@ enum Tech_Id:
     # 63、64 为属性强化（生命汲取、全能吸血）的目录槽位。
     INFERNAL_CONDUIT = 65
 
-# 新增标签必须在 feskaAddTempPool 里补一条对应 Health 类型的 addHealthPool 分支, 否则池不会被创建。
+# 新增标签必须在 feskaAddTempPool 里归入对应 Health 类型与是否可恢复的分支, 否则池不会被创建成预期类型。
 enum Temp_Pool_Id:
     SHIELD = 0
     FLESH_REGENERATION
