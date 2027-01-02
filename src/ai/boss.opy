@@ -121,13 +121,10 @@ rule "Boss - Defeated":
     @Team 1
     @Condition eventPlayer.Is_Boss
 
-    Boss_Player = null
     if eventPlayer.Boss_Regen_HoT_Id != null:
         stopHealingOverTime(eventPlayer.Boss_Regen_HoT_Id)
         eventPlayer.Boss_Regen_HoT_Id = null
-    if Boss_Damage_Modification_Id != null:
-        stopDamageModification(Boss_Damage_Modification_Id)
-        Boss_Damage_Modification_Id = null
+    bossClearActive()
     if bossRole(Boss_Hero) == BOSS_ROLE_TANK:
         Player_List = getPlayers(Team.1).filter(lambda player: not player.Is_Boss and player.Boss_Armor_Pool != null)
         for Loop_Index in range(len(Player_List)):
@@ -142,10 +139,7 @@ rule "Boss - Reconcile missing boss":
     @Condition Boss_Player != null
     @Condition not Boss_Player.hasSpawned()
 
-    if Boss_Damage_Modification_Id != null:
-        stopDamageModification(Boss_Damage_Modification_Id)
-        Boss_Damage_Modification_Id = null
-    Boss_Player = null
+    bossClearActive()
 
 
 rule "Boss - Refill ultimate":

@@ -1,5 +1,16 @@
 #!mainFile "../main.opy"
 
+# 本文件先于 ai/boss.opy 编译, BOSS 激活状态清理放在这里供两边共用:
+# 停止 BOSS 增伤修改器并清空句柄与当前 BOSS 玩家。波次级状态(Boss_Hero 等)由波次规则另行清理。
+def bossClearActive():
+    @Name "Boss - clear active"
+
+    if Boss_Damage_Modification_Id != null:
+        stopDamageModification(Boss_Damage_Modification_Id)
+        Boss_Damage_Modification_Id = null
+    Boss_Player = null
+
+
 rule "Players - Round Lead Time Start":
     @Condition isAssemblingHeroes() or isGameInProgress()
     @Condition Current_Wave < waveProgressionLimit()
@@ -7,10 +18,7 @@ rule "Players - Round Lead Time Start":
 
     waitUntil(not isAssemblingHeroes() and isGameInProgress(), 999999986991104)
     destroyAllDummies()
-    if Boss_Damage_Modification_Id != null:
-        stopDamageModification(Boss_Damage_Modification_Id)
-        Boss_Damage_Modification_Id = null
-    Boss_Player = null
+    bossClearActive()
     Boss_Hero = null
     Boss_Spawned_Wave = 0
     Boss_Ult_Ready_At = 0
@@ -58,10 +66,7 @@ rule "Players - Round Attack End":
     getPlayers(Team.1).disableRespawn()
     waitUntil(getNumberOfLivingPlayers(Team.1) == 0, 30)
     destroyAllDummies()
-    if Boss_Damage_Modification_Id != null:
-        stopDamageModification(Boss_Damage_Modification_Id)
-        Boss_Damage_Modification_Id = null
-    Boss_Player = null
+    bossClearActive()
     getPlayers(Team.2).filter(lambda player: not player.isDummy() and len(player.Owned_Tech_Ids) == MAX_TECH_COUNT).Pending_Stat_Upgrade_Count += 1
     Finished_Wave_Count = Current_Wave
     Is_Attack_Phase = false
