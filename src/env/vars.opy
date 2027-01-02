@@ -98,6 +98,8 @@ globalvar Conduit_Keep_Stacks
 globalvar Conduit_Keep_Expires
 globalvar Conduit_Keep_Next
 globalvar Conduit_Tick_Expires
+# 单卡替换/刷新时当前处理的科技 id, 避免把候选数组下标表达式重复展开进英雄资格宏; 追加在末尾以免改变已有变量槽位。
+globalvar Refresh_Tech_Id
 
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1

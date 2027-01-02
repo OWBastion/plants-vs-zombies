@@ -170,7 +170,8 @@ def feskaRefreshInvalidCards():
         feskaBuildPool()
         Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade not in Reserve_Cards_Cache)
         for Refresh_Index in range(3):
-            if feskaTechCardInvalid(Target_Player.getHero(), Target_Player.Card_Upgrade_Ids[Refresh_Index]):
+            Refresh_Tech_Id = Target_Player.Card_Upgrade_Ids[Refresh_Index]
+            if feskaTechCardInvalid(Target_Player.getHero(), Refresh_Tech_Id):
                 feskaTakeRefillCard()
                 if Refill_Tech_Id == null:
                     # 没有可补的牌: 放弃本轮选择, 下一帧由 Offer upgrade 按当前状态重新发牌。
@@ -182,13 +183,14 @@ def feskaRefreshInvalidCards():
                 Target_Player.Seen_Tech_Ids.append(Refill_Tech_Id)
         New_Reserve_Cards = []
         for Refresh_Index in range(len(Reserve_Cards_Cache)):
-            if feskaTechCardInvalid(Target_Player.getHero(), Reserve_Cards_Cache[Refresh_Index]):
+            Refresh_Tech_Id = Reserve_Cards_Cache[Refresh_Index]
+            if feskaTechCardInvalid(Target_Player.getHero(), Refresh_Tech_Id):
                 feskaTakeRefillCard()
                 if Refill_Tech_Id != null:
                     New_Reserve_Cards.append(Refill_Tech_Id)
                     # 预留牌未上屏, 不进 Seen_Tech_Ids; 被刷新换出时再记。
             else:
-                New_Reserve_Cards.append(Reserve_Cards_Cache[Refresh_Index])
+                New_Reserve_Cards.append(Refresh_Tech_Id)
         Target_Player.Candidate_Upgrade_Ids = New_Reserve_Cards
 
 
@@ -422,7 +424,10 @@ rule "Feska - Reroll card":
         smallMessage(eventPlayer, "这张卡已刷新过")
     else:
         for Loop_Index in range(len(eventPlayer.Candidate_Upgrade_Ids)):
-            if len(eventPlayer.Candidate_Upgrade_Ids) == 0 or not feskaTechCardInvalid(eventPlayer.getHero(), eventPlayer.Candidate_Upgrade_Ids[0]):
+            if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
+                break
+            Refresh_Tech_Id = eventPlayer.Candidate_Upgrade_Ids[0]
+            if not feskaTechCardInvalid(eventPlayer.getHero(), Refresh_Tech_Id):
                 break
             eventPlayer.Candidate_Upgrade_Ids = eventPlayer.Candidate_Upgrade_Ids.slice(1, len(eventPlayer.Candidate_Upgrade_Ids) - 1)
         if len(eventPlayer.Candidate_Upgrade_Ids) == 0:
