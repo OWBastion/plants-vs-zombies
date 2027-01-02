@@ -2,7 +2,7 @@
 
 #!define HELL_EXCLUDED_AI_HEROES [Hero.MERCY, Hero.JUNO]
 
-rule "Copyright (c) 2025 他又（aka Teakowa）":
+rule "Copyright (c) 2024-2027 他又（aka Teakowa）":
     disableInspector()
     Tank_Hero_Pool = getTankHeroes()
     Damage_Hero_Pool = getDamageHeroes()
@@ -12,6 +12,11 @@ rule "Copyright (c) 2025 他又（aka Teakowa）":
     Damage_Hero_Pool.remove(Hero.VENTURE)
     if getCurrentMap() == Map.EICHENWALDE:
         Tank_Hero_Pool.remove(Hero.ROADHOG)
+
+        
+rule STR_LICENSE_PERMIT:
+    @Disabled
+    @Delimiter
 
 
 rule "Initialize global variables":

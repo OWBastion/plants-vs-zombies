@@ -101,6 +101,8 @@ globalvar Conduit_Tick_Expires
 # 单卡替换/刷新时当前处理的科技 id, 避免把候选数组下标表达式重复展开进英雄资格宏; 追加在末尾以免改变已有变量槽位。
 globalvar Refresh_Tech_Id
 
+#!define STR_LICENSE_PERMIT "在原作者许可的前提下，可基于本模式及其代码进行非商用二次创作与发布"
+
 #!define UPGRADE_COLUMN_NAME 0
 #!define UPGRADE_COLUMN_DESCRIPTION 1
 #!define UPGRADE_COLUMN_KIND 2
