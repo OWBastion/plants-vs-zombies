@@ -37,7 +37,7 @@ rule "Boss - Promote first zombie":
     Boss_Hero = eventPlayer.getHero()
     eventPlayer.Is_Boss = true
     eventPlayer.Boss_Anchored = false
-    eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+    eventPlayer.Boss_Target_Player = bossClosestLivingPlayer()
     eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
     eventPlayer.stopForcingButton(Button.PRIMARY_FIRE)
     eventPlayer.stopForcingButton(Button.SECONDARY_FIRE)
@@ -232,7 +232,7 @@ rule "Boss - Refresh target":
     @Condition bossTargetRefreshReady()
 
     eventPlayer.Boss_Target_Next_At = getTotalTimeElapsed() + 0.2
-    eventPlayer.Boss_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+    eventPlayer.Boss_Target_Player = bossClosestLivingPlayer()
     eventPlayer.Boss_Target_Distance = distance(eventPlayer, eventPlayer.Boss_Target_Player) if eventPlayer.Boss_Target_Player != null else 999999
     if bossHasTarget() and eventPlayer.getHero() not in [Hero.KIRIKO, Hero.MOIRA, Hero.MERCY, Hero.ZENYATTA]:
         eventPlayer.startFacing(directionTowards(eventPlayer.getEyePosition(), eventPlayer.Boss_Target_Player.getEyePosition() - vect(0, 0.3, 0)), 360)

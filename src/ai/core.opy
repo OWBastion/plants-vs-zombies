@@ -91,14 +91,15 @@ rule "[ai]: Set Bot Name":
 #!define AI_BRAIN_RUSH_HEROES [Hero.PHARAH, Hero.MERCY]
 #!define AI_BRAIN_LAND_RADIUS 2
 #!define aiHorizontalDistanceToBrain() distance(eventPlayer.getPosition(), vect(Brain_Positions[0].x, eventPlayer.getPosition().y, Brain_Positions[0].z))
+#!define bossClosestLivingPlayer() (sorted(getLivingPlayers(Team.2), lambda player: distance(eventPlayer, player))[0] if getNumberOfLivingPlayers(Team.2) > 0 else null)
 
 def refreshTarget():
     @Name "//AI Refresh Target"
 
     # 小 BOSS 只找最近玩家交战, 不向脑子推进, 也不受"必须比僵尸更靠近脑子"的限制。
-    # 原生 getClosestPlayer 直接取最近的玩家, 省掉 filter + sorted(lambda) 的全量排序开销。
+    # 只取存活玩家, 避免尸体成为最近目标导致 bossHasTarget() 恒假、BOSS 停手发呆。
     if eventPlayer.Is_Boss:
-        eventPlayer.Chase_Target_Player = getClosestPlayer(eventPlayer, Team.2)
+        eventPlayer.Chase_Target_Player = bossClosestLivingPlayer()
         if eventPlayer.Chase_Target_Player != null and (not eventPlayer.Chase_Target_Player.isAlive() or not eventPlayer.Chase_Target_Player.hasSpawned()):
             eventPlayer.Chase_Target_Player = null
         return
