@@ -81,23 +81,13 @@ def feskaBuildPool():
     if Target_Player.Tech_Pool_Base_Hero != Target_Player.getHero() or len(Target_Player.Tech_Pool_Base) == 0:
         feskaBuildBasePool()
     if Target_Player.Current_Choice_Kind == Choice_Kind.TECH:
-        Target_Player.Candidate_Upgrade_Ids = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not (upgrade == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in Target_Player.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in Target_Player.Owned_Tech_Ids)) and not (upgrade in [Tech_Id.FREEZE_ALL, Tech_Id.ULTIMATE_CHARGE] and Tech_Id.NO_ULTIMATE in Target_Player.Owned_Tech_Ids))
-        # 弹匣上限随英雄脚本变化, 不进静态抽池, 每次发牌按当前读数过滤。
-        if Target_Player.getMaxAmmo(0) <= 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.SILVER_BULLET)
-        if Target_Player.getMaxAmmo(0) <= 10 or Target_Player.getMaxAmmo(0) > 150:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.METHODICAL)
+        # 单次过滤完成全部随局面变化的条件; 弹匣上限随英雄脚本变化, 不进静态抽池, 每次发牌按当前读数判断。
+        Target_Player.Candidate_Upgrade_Ids = Target_Player.Tech_Pool_Base.filter(lambda upgrade: upgrade not in Target_Player.Owned_Tech_Ids and upgrade not in Target_Player.Seen_Tech_Ids and not feskaTechConflict(Target_Player, upgrade) and not (upgrade == Tech_Id.SILVER_BULLET and Target_Player.getMaxAmmo(0) <= 0) and not (upgrade == Tech_Id.METHODICAL and (Target_Player.getMaxAmmo(0) <= 10 or Target_Player.getMaxAmmo(0) > 150)) and not (upgrade == Tech_Id.PANDORA_BOX and len(Target_Player.Owned_Tech_Ids) == 0))
         # 限量科技名额已满时从候选池剔除, 名单与上限统一来自 unique.opy。
         for Loop_Index in range(len(FESKA_LIMITED_TECH_IDS)):
             Limited_Tech = FESKA_LIMITED_TECH_IDS[Loop_Index]
             if feskaTechQuotaFull(Limited_Tech):
                 Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Limited_Tech)
-        if Tech_Id.COOLDOWN_LOOP in Target_Player.Owned_Tech_Ids:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP_GROWTH)
-        if Tech_Id.COOLDOWN_LOOP_GROWTH in Target_Player.Owned_Tech_Ids:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.COOLDOWN_LOOP)
-        if len(Target_Player.Owned_Tech_Ids) == 0:
-            Target_Player.Candidate_Upgrade_Ids = Target_Player.Candidate_Upgrade_Ids.filter(lambda upgrade: upgrade != Tech_Id.PANDORA_BOX)
     else:
         Target_Player.Candidate_Upgrade_Ids = Stat_Catalog_Indexes
 
@@ -463,13 +453,7 @@ rule "Feska - Confirm card":
             waitUntil(not eventPlayer.isHoldingButton(Button.CROUCH))
             eventPlayer.Is_Choice_Locked = false
             return
-        if eventPlayer.Chosen_Upgrade_Id == Tech_Id.NO_ULTIMATE and (Tech_Id.ULTIMATE_CHARGE in eventPlayer.Owned_Tech_Ids or Tech_Id.FREEZE_ALL in eventPlayer.Owned_Tech_Ids):
-            smallMessage(eventPlayer, "与已持有的科技冲突")
-            eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
-            eventPlayer.Is_Card_Panel_Visible = true
-            eventPlayer.Is_Choice_Locked = false
-            return
-        if (eventPlayer.Chosen_Upgrade_Id == Tech_Id.COOLDOWN_LOOP and Tech_Id.COOLDOWN_LOOP_GROWTH in eventPlayer.Owned_Tech_Ids) or (eventPlayer.Chosen_Upgrade_Id == Tech_Id.COOLDOWN_LOOP_GROWTH and Tech_Id.COOLDOWN_LOOP in eventPlayer.Owned_Tech_Ids):
+        if feskaTechConflict(eventPlayer, eventPlayer.Chosen_Upgrade_Id):
             smallMessage(eventPlayer, "与已持有的科技冲突")
             eventPlayer.Current_Choice_Kind = Choice_Kind.NONE
             eventPlayer.Is_Card_Panel_Visible = true
